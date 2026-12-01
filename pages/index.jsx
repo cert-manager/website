@@ -86,11 +86,19 @@ function Home({ router }) {
 
                 </Link>
                 <span className="block mt-5">
-                  It was proudly &nbsp;
-                  <Link href="https://www.jetstack.io/blog/cert-manager-cncf/" target="_blank">
+                  It was proudly{' '}
+                  <a
+                    href="https://web.archive.org/web/20201117131043/https://blog.jetstack.io/blog/cert-manager-cncf/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
                     donated
+                  </a>
+                  {' '}to the CNCF in 2020, and is now a{' '}
+                  <Link href="/announcements/2024/11/12/cert-manager-graduation">
+                    CNCF Graduated project
                   </Link>
-                  &nbsp; to CNCF in 2020.
+                  .
                 </span>
               </p>
             </div>
