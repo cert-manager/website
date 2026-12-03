@@ -51,7 +51,6 @@ following conditions:
     ```
 
 6. You need to be a developer on the (private) project https://github.com/jetstack/jetstack-secure. For now, only Palo Alto employees are able to do that. This is required for publishing the regular Helm chart.
-7. You need to have "write" access to the https://quay.io/jetstack organization. only Palo Alto employees are able to do that. This is required for publishing the OCI Helm chart.
 
 This guide applies for versions of cert-manager released using `make`, which is every version from cert-manager 1.8 and newer.
 
@@ -78,40 +77,26 @@ First, ensure that you have all the tools required to perform a cert-manager rel
    commit of `cmrel` that you ran. Do not build `cmrel` from a local checkout: any uncommitted or
    untracked file makes the build "dirty" and the publish job will refuse to run it.
 
-3. Clone the `cert-manager/release` repo. `cmrel` does not need it; the Helm chart step later on
-   runs a script from it:
-
-   ```bash
-   # Don't clone it from inside the cert-manager repo folder.
-   git clone https://github.com/cert-manager/release
-   ```
-
-4. Install the [`gcloud`](https://cloud.google.com/sdk/) CLI.
-5. [Login](https://cloud.google.com/sdk/docs/authorizing#running_gcloud_auth_login)
+3. Install the [`gcloud`](https://cloud.google.com/sdk/) CLI.
+4. [Login](https://cloud.google.com/sdk/docs/authorizing#running_gcloud_auth_login)
    to `gcloud`:
 
    ```bash
    gcloud auth application-default login
    ```
 
-6. Make sure `gcloud` points to the cert-manager-release project:
+5. Make sure `gcloud` points to the cert-manager-release project:
 
    ```bash
    gcloud config set project cert-manager-release
    export CLOUDSDK_CORE_PROJECT=cert-manager-release # this is used by cmrel
    ```
 
-7. Get a GitHub access token [here](https://github.com/settings/tokens)
+6. Get a GitHub access token [here](https://github.com/settings/tokens)
    with no scope ticked. It is used only by the `release-notes` CLI to
    avoid API rate limiting since it will go through all the PRs one by one.
 
-8. Ensure that you have `gsutil` installed; it's part of the Google Cloud SDK.
-
-9. Ensure you have `cosign` installed. See [the cosign installation instructions](https://docs.sigstore.dev/cosign/system_config/installation/).
-
-10. Ensure you have permissions to push to the OCI Helm chart registry, `quay.io/jetstack/charts`. You may need to run commands from [Helm's documentation](https://helm.sh/docs/topics/registries/#commands-for-working-with-registries).
-    Specifically, you will need to have run `helm registry login -u=USERNAME -p=PASSWORD quay.io` to authenticate with the registry.
-    Credentials can be obtained from the `quay.io` web UI if you're already a member of the `jetstack` organization on Quay.
+7. Ensure that you have `gsutil` installed; it's part of the Google Cloud SDK.
 
 ## Minor releases
 
@@ -443,8 +428,8 @@ page if a step is missing or if it is outdated.
        Build URL in the output of this command.
 
     3. Now publish the release artifacts for real. The following command will
-       publish the artifacts to GitHub, `Quay.io` and to our [Helm chart
-       repository](https://charts.jetstack.io):
+       publish the artifacts to GitHub and `Quay.io`, including the signed OCI
+       Helm chart at `quay.io/jetstack/charts/cert-manager`:
 
        ```bash
        cmrel publish --nomock --release-name "$RELEASE_VERSION"
@@ -452,15 +437,8 @@ page if a step is missing or if it is outdated.
 
        :::info
 
-       ⏰ Upon completion there will be:
-       <ol>
-       <li>
-          <a href="https://github.com/cert-manager/cert-manager/releases">A draft release of cert-manager on GitHub</a>
-       </li>
-       <li>
-          <a href="https://github.com/jetstack/jetstack-charts/pulls">A pull request containing the new Helm chart</a>
-       </li>
-       </ol>
+       ⏰ Upon completion there will be
+       <a href="https://github.com/cert-manager/cert-manager/releases">a draft release of cert-manager on GitHub</a>.
 
        :::
 
@@ -478,16 +456,27 @@ page if a step is missing or if it is outdated.
 
     4. Click "Publish" to make the GitHub release live.
 
-12. Merge the pull request containing the Helm chart:
+12. Check the Helm chart in the OCI registry:
+
+    `cmrel publish --nomock` pushed the chart to `quay.io/jetstack/charts/cert-manager`, signed it with cosign and
+    checked the signature. It also created a tag without the `v` prefix.
+
+    ```bash
+    crane manifest quay.io/jetstack/charts/cert-manager:$RELEASE_VERSION
+    ```
+
+    Look for config, content and provenance layers in the output.
+
+13. Merge the pull request containing the Helm chart:
 
     Important: This PR can currently only be merged by Palo Alto employees, but we're aiming to fix that soon. Changing this
     will involve us coming up with a plan for migrating where our Helm charts are stored and ensuring we don't break anyone.
 
-    The Helm charts for cert-manager are served using Cloudflare pages
+    The Helm charts at `https://charts.jetstack.io` are served using Cloudflare pages
     and the Helm chart files and metadata are stored in the [Jetstack charts repository](https://github.com/jetstack/jetstack-charts).
-    The `cmrel publish --nomock` step (above) will have created a PR in this repository which you now have to review and merge, as follows:
+    An hourly job in that repository copies new charts from the OCI registry and opens a PR, which you now have to review and merge, as follows:
 
-    1. [Visit the pull request](https://github.com/jetstack/jetstack-charts/pulls)
+    1. [Visit the pull request](https://github.com/jetstack/jetstack-charts/pulls). It can take up to an hour to appear.
     2. Review the changes
     3. Fix any failing checks
     4. Test the chart
@@ -497,26 +486,8 @@ page if a step is missing or if it is outdated.
         4. Ensure install succeeds and all components are running
         5. Tear down the kind cluster `kind delete cluster --name release`
     5. Merge the PR
-    6. Check that the [cert-manager Helm chart is visible on ArtifactHUB](https://artifacthub.io/packages/helm/cert-manager/cert-manager).
-
-13. Upload the Helm chart to the OCI registry:
-
-    1. Run the following command to upload the Helm chart to the OCI registry, and sign it with cosign:
-
-       ```bash
-       # Must be run from the "cert-manager/release" repo folder.
-       ./hack/push_and_sign_chart.sh
-       ```
-
-       This command will also check the cosign signature it creates. In addition, it creates a non-V-prefixed tag to enable easier `helm upgrade` commands.
-
-    2. Check that the Helm chart is available in the OCI registry by running:
-
-       ```bash
-       crane manifest quay.io/jetstack/charts/cert-manager:$RELEASE_VERSION
-       ```
-
-       Look for config, content and provenance layers in the output.
+    6. **(final release and patch release)** Check that the [cert-manager Helm chart is visible on ArtifactHUB](https://artifacthub.io/packages/helm/cert-manager/cert-manager).
+       ArtifactHUB does not list alpha and beta versions.
 
 14. (**final releases**) Merge the "Docs Freeze" PR.
 
