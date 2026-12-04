@@ -714,9 +714,7 @@ spec:
 
 ### Supported Annotations on ListenerSet
 
-When both Gateway and ListenerSet have cert-manager annotations, ListenerSet
-annotations take precedence over the Gateway annotations for the listeners
-defined in that ListenerSet.
+When both Gateway and ListenerSet have cert-manager annotations, ListenerSet annotations take precedence over the Gateway annotations for the listeners defined in that ListenerSet. The exception is `cert-manager.io/issuer-kind` and `cert-manager.io/issuer-group`: when they are set on the Gateway, the Gateway values are used. See [Annotations inherited from the parent Gateway](#annotations-inherited-from-the-parent-gateway).
 
 ListenerSet resources support the same cert-manager annotations as Gateway
 resources. See the [Supported Annotations](#supported-annotations) section
@@ -725,6 +723,31 @@ above.
 In addition, ListenerSet supports the following annotation:
 
 - `acme.cert-manager.io/http01-parentreffallback`: when set to `"true"`, cert-manager uses the ListenerSet's `spec.parentRef` (the parent Gateway) as the `parentRef` on the HTTPRoute it creates to serve ACME HTTP-01 challenges, instead of the ListenerSet itself.
+
+### Annotations inherited from the parent Gateway
+
+A ListenerSet inherits some cert-manager annotations from its parent Gateway, so a platform team can set them once on a shared Gateway instead of on every ListenerSet:
+
+- `cert-manager.io/cluster-issuer` and `cert-manager.io/issuer`, when the ListenerSet sets neither of them.
+- `cert-manager.io/issuer-kind` and `cert-manager.io/issuer-group`, when they are set on the Gateway. These replace any values set on the ListenerSet.
+- `cert-manager.io/private-key-algorithm` and `cert-manager.io/private-key-size`, as a pair: they are only inherited when the ListenerSet sets neither of them, so an algorithm from the ListenerSet is never combined with a size from the Gateway.
+
+Other annotations are not inherited and must be set on the ListenerSet itself.
+
+For example, to use ECDSA P-256 keys for all ListenerSets attached to a shared Gateway:
+
+```yaml
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: eg
+  namespace: envoy-gateway-system
+  annotations:
+    cert-manager.io/private-key-algorithm: ECDSA
+    cert-manager.io/private-key-size: "256"
+```
+
+Changing these annotations on the Gateway changes the private key of every Certificate that inherits them, so all of those Certificates are reissued.
 
 ### HTTPS-only ListenerSet with shared Gateway HTTP listener
 
