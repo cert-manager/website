@@ -11,6 +11,21 @@ cert-manager 1.22 includes:
 
 ## Major Themes
 
+### Try the external Vault issuer
+
+The Vault issuer is moving out of cert-manager and into its own project,
+[vault-issuer](https://github.com/cert-manager/vault-issuer).
+This is the first step of the [issuer migration](https://github.com/cert-manager/community/blob/main/ROADMAP.md#issuer-migration) in the cert-manager roadmap.
+
+You can now try vault-issuer next to cert-manager.
+It uses your existing Vault `Issuer` and `ClusterIssuer` resources, so you do not need to change them.
+See [Trying the external Vault issuer](../../configuration/vault.md#trying-the-external-vault-issuer) for the steps.
+
+> ⚠️ vault-issuer is not yet ready for production use.
+> The Vault issuer that is built in to cert-manager is still the default, and nothing changes unless you follow those steps.
+
+Please try it in a test cluster and [report any problems](https://github.com/cert-manager/vault-issuer/issues).
+
 ### TODO
 
 ## Community
