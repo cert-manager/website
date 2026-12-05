@@ -263,6 +263,7 @@ authenticating to Vault which are detailed below.
 | [Token](https://developer.hashicorp.com/vault/docs/auth/token)           | [B. Authenticating with a Vault Token](#b-authenticating-with-a-token)       |
 | [JWT/OIDC](https://developer.hashicorp.com/vault/docs/auth/jwt/oidc-providers/kubernetes) | [C. Authenticating with Kubernetes Service Accounts](#c-authenticating-with-kubernetes-service-accounts) > [Use JWT/OIDC Auth](#option-1-vault-authentication-method-use-jwtoidc-auth)              |
 | [Kubernetes](https://developer.hashicorp.com/vault/docs/auth/kubernetes)                  | [C. Authenticating with Kubernetes Service Accounts](#c-authenticating-with-kubernetes-service-accounts) > [Use Kubernetes Auth](#option-2-vault-authentication-method-use-kubernetes-auth) |
+| [AWS](https://developer.hashicorp.com/vault/docs/auth/aws)                | [D. Authenticating with AWS IAM](#d-authenticating-with-aws-iam)             |
 
 ### A. Authenticating via an AppRole
 
@@ -640,6 +641,196 @@ spec:
 > When using `audiences`, the JWT will still include the generated audience
 > `vault://namespace/issuer-name` or `vault://cluster-issuer`. The generated
 > audience is useful for restricting access to a Vault role to a certain issuer.
+
+### D. Authenticating with AWS IAM
+
+ℹ️ This documentation works for cert-manager >= v1.21.0.
+
+The [Vault AWS auth method](https://developer.hashicorp.com/vault/docs/auth/aws#iam-auth-method)
+allows cert-manager to authenticate to Vault with an AWS IAM identity, so that
+no long-lived Vault credential has to be stored in the cluster. cert-manager
+signs an AWS STS `GetCallerIdentity` request with the credentials of the
+identity and sends it to Vault, which asks AWS who signed it and then checks the
+answer against a Vault role.
+
+First, enable the AWS auth method in Vault, and create a role that is bound to
+the IAM role that cert-manager will use. The IAM role is created in the options
+below. The `token_policies` must allow signing with the `path` of your issuer:
+
+```shell
+vault auth enable aws
+
+vault write auth/aws/role/cert-manager \
+    auth_type=iam \
+    bound_iam_principal_arn=arn:aws:iam::123456789012:role/cert-manager-vault \
+    token_policies=pki_int
+```
+
+> ℹ️ When it writes the role, Vault looks up the unique ID of the IAM role, so the
+> Vault server needs AWS credentials that are allowed to call `iam:GetRole`. On a
+> Vault server without them, the command fails with `unable to resolve ARN ... to
+> internal ID`. Add `resolve_aws_unique_ids=false` to skip the lookup, and Vault
+> then matches the ARN of the role instead of its unique ID.
+
+The `role` field of the issuer is the name of this Vault role. The login goes to
+the path `/v1/auth/aws/login` by default. If you enabled the auth method at
+another path, for example with `vault auth enable -path=aws-prod aws`, set
+`mountPath: /v1/auth/aws-prod`.
+
+> ⚠️ In cert-manager 1.21, an issuer that does not set `mountPath` sends the
+> login to the wrong path (`/v1/v1/auth/aws/login`) and fails. Set
+> `mountPath: auth/aws` as a workaround. The fix,
+> [`cert-manager/cert-manager#9609`](https://github.com/cert-manager/cert-manager/pull/9609),
+> is not in a 1.21 release yet.
+
+You can also make Vault check that the request was meant for it, by setting a
+header value in Vault, and the same value in the issuer as `vaultHeaderValue`.
+cert-manager sends it in the `X-Vault-AWS-IAM-Server-ID` header of the signed
+request, which stops a signed request from being replayed against another Vault
+server:
+
+```shell
+vault write auth/aws/config/client iam_server_id_header_value=vault.example.com
+```
+
+Where cert-manager gets the AWS credentials from depends on the option:
+
+- [Option 1. Use a ServiceAccount (IRSA)](#option-1-aws-credentials-use-a-serviceaccount-irsa)
+- [Option 2. Use ambient credentials](#option-2-aws-credentials-use-ambient-credentials)
+
+#### Option 1. AWS Credentials: Use a ServiceAccount (IRSA)
+
+With `serviceAccountRef`, cert-manager requests a token for a Kubernetes
+ServiceAccount and exchanges it for temporary AWS credentials, using
+[IAM Roles for Service Accounts (IRSA)](https://docs.aws.amazon.com/eks/latest/userguide/iam-roles-for-service-accounts.html).
+The ServiceAccount is in the same namespace as the `Issuer`, or in the
+`Cluster Resource Namespace` in the case of a `ClusterIssuer`. It works for an
+`Issuer` and for a `ClusterIssuer`, and does not need the ambient credentials
+flags of [Option 2](#option-2-aws-credentials-use-ambient-credentials).
+
+The IAM role (`cert-manager-vault` in this example) needs a trust policy that
+lets the OIDC provider of your cluster assume it for the ServiceAccount. It
+does not need any permissions of its own, because Vault only asks AWS who the
+caller is:
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Principal": {
+        "Federated": "arn:aws:iam::123456789012:oidc-provider/oidc.eks.eu-west-1.amazonaws.com/id/EXAMPLED539D4633E53DE1B71EXAMPLE"
+      },
+      "Action": "sts:AssumeRoleWithWebIdentity",
+      "Condition": {
+        "StringEquals": {
+          "oidc.eks.eu-west-1.amazonaws.com/id/EXAMPLED539D4633E53DE1B71EXAMPLE:aud": "sts.amazonaws.com",
+          "oidc.eks.eu-west-1.amazonaws.com/id/EXAMPLED539D4633E53DE1B71EXAMPLE:sub": "system:serviceaccount:application-1:vault-issuer"
+        }
+      }
+    }
+  ]
+}
+```
+
+cert-manager needs permission to create a token for the ServiceAccount, in the
+same way as for the Kubernetes auth method above:
+
+```shell
+kubectl create serviceaccount -n application-1 vault-issuer
+```
+```yaml
+# rbac.yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: vault-issuer
+  namespace: application-1
+rules:
+  - apiGroups: ['']
+    resources: ['serviceaccounts/token']
+    resourceNames: ['vault-issuer']
+    verbs: ['create']
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: vault-issuer
+  namespace: application-1
+subjects:
+  - kind: ServiceAccount
+    name: cert-manager
+    namespace: cert-manager
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: vault-issuer
+```
+
+Then create the issuer. `iamRoleArn` is required when `serviceAccountRef` is set:
+
+```yaml
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata:
+  name: vault-issuer
+  namespace: application-1
+spec:
+  vault:
+    path: pki_int/sign/application-1
+    server: https://vault.example.com:8200
+    auth:
+      aws:
+        role: cert-manager
+        mountPath: auth/aws
+        region: eu-west-1
+        iamRoleArn: arn:aws:iam::123456789012:role/cert-manager-vault
+        serviceAccountRef:
+          name: vault-issuer
+```
+
+The token that cert-manager requests has the audience `sts.amazonaws.com`, which
+AWS requires, and it expires after 10 minutes. Extra audiences can be added to
+`serviceAccountRef.audiences`.
+
+#### Option 2. AWS Credentials: Use ambient credentials
+
+Without `serviceAccountRef`, cert-manager uses the AWS credentials that are
+available to the cert-manager controller Pod itself, such as
+[EKS Pod Identity](https://docs.aws.amazon.com/eks/latest/userguide/pod-identities.html),
+IRSA on the cert-manager ServiceAccount, or an EC2 instance profile. These are
+the ambient credentials that are described for
+[Route53](./acme/dns01/route53.md#ambient-credentials), and the IAM role of the
+controller is the role that the Vault role has to be bound to.
+
+> ⚠️ By default, cert-manager only uses ambient credentials for `ClusterIssuer`
+> resources, not for `Issuer` resources. An `Issuer` that does not set
+> `serviceAccountRef` is refused with the error
+> `cannot authenticate to Vault using ambient AWS credentials`, so that a user
+> who can create an `Issuer` cannot sign in to Vault with the identity of
+> cert-manager. It is possible, but not recommended, to allow it by setting the
+> `--issuer-ambient-credentials` flag of the controller to true.
+
+```yaml
+apiVersion: cert-manager.io/v1
+kind: ClusterIssuer
+metadata:
+  name: vault-issuer
+spec:
+  vault:
+    path: pki_int/sign/example-dot-com
+    server: https://vault.example.com:8200
+    auth:
+      aws:
+        role: cert-manager
+        mountPath: auth/aws
+```
+
+The `region` is optional. If the controller has the `AWS_REGION` or
+`AWS_DEFAULT_REGION` environment variable, the region of the issuer is ignored,
+and if there is no region at all, `us-east-1` is used, because the AWS STS
+endpoint is global.
 
 ## Verifying the issuer Deployment
 
