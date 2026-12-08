@@ -11,6 +11,23 @@ cert-manager 1.22 includes:
 
 ## Major Themes
 
+### Experimental: use the external Vault issuer
+
+The Vault issuer is moving out of cert-manager and into its own project,
+[vault-issuer](https://github.com/cert-manager/vault-issuer).
+This is the first step of the [issuer migration](https://github.com/cert-manager/community/blob/main/ROADMAP.md#issuer-migration) in the cert-manager roadmap.
+
+The Helm chart has a new option, `externalIssuers.vault`.
+When you set it to `true`, the chart installs vault-issuer next to cert-manager and turns off the built-in Vault signing controllers.
+vault-issuer uses your existing Vault `Issuer` and `ClusterIssuer` resources, so you do not need to change them.
+See [Using the external Vault issuer](../../configuration/vault.md#using-the-external-vault-issuer) for the steps and the known limitations.
+
+> ⚠️ This option is experimental and vault-issuer is not yet ready for production use.
+> The option is `false` by default, and the Vault issuer that is built in to cert-manager is still the default.
+
+Please try it in a test cluster and [report any problems](https://github.com/cert-manager/vault-issuer/issues).
+([#9566](https://github.com/cert-manager/cert-manager/pull/9566))
+
 ### TODO
 
 ## Community
