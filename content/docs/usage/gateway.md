@@ -106,7 +106,7 @@ kind: Gateway
 metadata:
   name: example
   annotations:
-    cert-manager.io/issuer: foo
+    cert-manager.io/issuer: my-issuer
 spec:
   gatewayClassName: foo
   listeners:
@@ -332,7 +332,7 @@ spec:
     group: cert-manager.io
   dnsNames:
     - example.com # From listener 1.
-    - *.example.com # From listener 2 and 3.
+    - "*.example.com" # From listener 2 and 3.
   secretName: example-com-tls
 ---
 apiVersion: cert-manager.io/v1
@@ -477,7 +477,7 @@ metadata:
   name: example
   annotations:
     # custom configuration
-    venafi.cert-manager.io/custom-fields: `[ {"name": "field-name", "value": "field value"}]`
+    venafi.cert-manager.io/custom-fields: '[ {"name": "field-name", "value": "field value"}]'
 ```
 
 ## ListenerSet

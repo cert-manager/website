@@ -221,7 +221,7 @@ kind: Ingress
 metadata:
   annotations:
     # custom configuration
-    venafi.cert-manager.io/custom-fields: `[ {"name": "field-name", "value": "field value"}]`
+    venafi.cert-manager.io/custom-fields: '[ {"name": "field-name", "value": "field value"}]'
   name: myIngress
   namespace: myIngress
 ```
