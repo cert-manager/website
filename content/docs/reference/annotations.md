@@ -84,7 +84,8 @@ allows the `cainjector` to inject secret `CA certificate` contents into other ob
 
 this annotation allows you to configure `spec.dnsNames` field for
 the Certificate to be generated.
-Supports comma-separated values e.g. "example.com,example.org"
+Supports comma-separated values e.g. "example.com,example.org".
+Available on Ingress and Gateway since cert-manager `v1.21.0`.
 
 ## cert-manager.io/certificate-name
 - [CertificateRequest](../usage/certificaterequest.md)
@@ -138,7 +139,8 @@ must match exactly. Available since cert-manager `v1.21.0`.
 
 this annotation allows you to configure `spec.ipAddresses` field for
 the Certificate to be generated.
-Supports comma-separated values e.g. "198.51.100.1,198.51.100.2"
+Supports comma-separated values e.g. "198.51.100.1,198.51.100.2".
+Available since cert-manager `v1.21.0`.
 
 ## cert-manager.io/issuer-group
 - [Ingress](../usage/ingress.md)

@@ -169,7 +169,7 @@ meet the following requirements:
 | `tls.mode`                        | Must be set to `Terminate`. `Passthrough` is not supported.                                                |
 | `tls.certificateRefs[].name`      | Cannot be left empty.                                                                                      |
 | `tls.certificateRefs[].kind`      | If specified, must be set to `Secret`.                                                                     |
-| `tls.certificateRefs[].group`     | If specified, must be set to `""` (the core API group).                                                    |
+| `tls.certificateRefs[].group`     | If specified, must be `""` (recommended) or `core`.                                                        |
 | `tls.certificateRefs[].namespace` | If specified, must be the same as the Gateway.                                                             |
 
 In the following example, the first four listener blocks will not be used to
@@ -243,7 +243,7 @@ spec:
         certificateRefs:
           - name: example-com-tls # ✅ Required.
             kind: Secret  # ✅ Optional. "Secret" is the only valid value.
-            group: "" # ✅ Optional. "" is the only valid value.
+            group: "" # ✅ Optional. "" means the core API group.
 ```
 
 cert-manager has skipped over the first four listener blocks and has created a
@@ -483,7 +483,8 @@ generating Certificate resources:
 > ⚠️ cert-manager does not update an existing Certificate when you only change one of
 > these annotations: `issuer-group`, `ip-sans`, `email-sans`, `subject-*`, `usages`,
 > `renew-before-percentage`, `secret-template` or `http01-parentreffallback`. Make the
-> matching change on the Certificate as well.
+> matching change on the Certificate as well. The same applies to annotations that are
+> [copied to the Certificate](#copy-annotations-to-the-certificate).
 
 ## Copy annotations to the Certificate
 
