@@ -660,3 +660,128 @@ vault-issuer  True    Vault verified  2m
 
 Certificates are now ready to be requested by using the Vault issuer named
 `vault-issuer` within the `sandbox` namespace.
+
+## Using the external Vault issuer
+
+> ℹ️ This feature is available in cert-manager `>= v1.22.0`.
+
+> ⚠️ This feature is experimental. vault-issuer is under active development and is not yet ready for production use.
+> Try it in a test cluster and please [report any problems](https://github.com/cert-manager/vault-issuer/issues).
+
+The Vault issuer is moving out of cert-manager and into its own project,
+[vault-issuer](https://github.com/cert-manager/vault-issuer).
+The [cert-manager roadmap](https://github.com/cert-manager/community/blob/main/ROADMAP.md#issuer-migration)
+explains why, and when each step is planned.
+
+vault-issuer is a separate controller.
+It uses the same `Issuer` and `ClusterIssuer` resources,
+and the same `vault` configuration that is described on this page.
+You do not need to change your resources to use it.
+
+By default, the Vault issuer that is built in to cert-manager signs your certificates.
+The cert-manager Helm chart has an option, `externalIssuers.vault`,
+which installs vault-issuer to do that work.
+
+### Enabling vault-issuer
+
+Set `externalIssuers.vault` to `true` in the cert-manager Helm chart:
+
+```bash
+helm upgrade cert-manager oci://quay.io/jetstack/charts/cert-manager \
+  --version <your-cert-manager-version> \
+  --namespace cert-manager \
+  --reset-then-reuse-values \
+  --set externalIssuers.vault=true
+```
+
+This does two things:
+
+- It installs vault-issuer in the same namespace as cert-manager, as part of the cert-manager Helm release.
+- It turns off the built-in Vault signing controllers,
+  by adding `--controllers=-certificaterequests-issuer-vault,-certificatesigningrequests-issuer-vault`
+  to the cert-manager controller.
+  If you already set `--controllers` in `extraArgs`, both flags apply.
+
+vault-issuer runs from its own image, `quay.io/jetstack/vault-issuer`.
+If your cluster pulls images from a private registry, mirror that image too.
+
+### If cert-manager is not in the `cert-manager` namespace
+
+A Vault `ClusterIssuer` refers to Secrets in the [Cluster Resource Namespace](./README.md#cluster-resource-namespace).
+vault-issuer must look for them in the same namespace as cert-manager does,
+and it looks in `cert-manager` unless you tell it otherwise.
+
+If you installed cert-manager in another namespace, or you set `clusterResourceNamespace`,
+you must also set `vault-issuer.app.issuer.clusterResourceNamespace` to the same namespace:
+
+```bash
+helm upgrade cert-manager oci://quay.io/jetstack/charts/cert-manager \
+  --version <your-cert-manager-version> \
+  --namespace my-certs \
+  --reset-then-reuse-values \
+  --set externalIssuers.vault=true \
+  --set vault-issuer.app.issuer.clusterResourceNamespace=my-certs
+```
+
+If the two namespaces differ, Helm stops with an error which names the value to set:
+
+```text
+Error: ... vault-issuer.app.issuer.clusterResourceNamespace is "cert-manager" but cert-manager's clusterResourceNamespace is "my-certs"; they must match for Vault ClusterIssuers to find their Secrets.
+```
+
+### Configuring vault-issuer
+
+Put values for vault-issuer under the `vault-issuer` key of the cert-manager Helm values.
+For example:
+
+```yaml
+externalIssuers:
+  vault: true
+
+vault-issuer:
+  app:
+    logLevel: 2
+```
+
+The [vault-issuer Helm chart](https://github.com/cert-manager/vault-issuer/blob/main/deploy/charts/vault-issuer/README.md)
+lists all the values.
+
+vault-issuer does not use the image registry, image pull secrets or labels
+that you configured for cert-manager. Configure them again under `vault-issuer`.
+
+### Checking that vault-issuer signs your certificates
+
+Request a new certificate from a Vault issuer and look at its `CertificateRequest`:
+
+```bash
+$ kubectl get certificaterequest -n sandbox -o wide
+NAME          APPROVED  DENIED  READY  ISSUER        REQUESTER                                        STATUS                                    AGE
+example-1     True              True   vault-issuer  system:serviceaccount:cert-manager:cert-manager  Succeeded signing the CertificateRequest  5s
+```
+
+The status `Succeeded signing the CertificateRequest` comes from vault-issuer.
+The built-in Vault issuer reports `Certificate fetched from issuer successfully`.
+
+Certificates from your other issuers are not affected.
+
+### Known limitations
+
+- Both cert-manager and vault-issuer check each Vault `Issuer` and `ClusterIssuer`,
+  and both set its `Ready` condition.
+  See [cert-manager issue 9688](https://github.com/cert-manager/cert-manager/issues/9688).
+
+### Going back to the built-in Vault issuer
+
+Set `externalIssuers.vault` to `false`:
+
+```bash
+helm upgrade cert-manager oci://quay.io/jetstack/charts/cert-manager \
+  --version <your-cert-manager-version> \
+  --namespace cert-manager \
+  --reset-then-reuse-values \
+  --set externalIssuers.vault=false
+```
+
+Helm removes vault-issuer and the built-in Vault signing controllers start again.
+Certificates that vault-issuer signed remain valid.
+The built-in Vault issuer signs them again when they are next renewed.
