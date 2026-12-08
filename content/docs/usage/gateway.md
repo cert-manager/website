@@ -40,7 +40,7 @@ the Ingress API.
 
 :::info
 
-⚠️  **ListenerSet support** is now available in cert-manager v1.20.0-beta.0+.
+⚠️  **ListenerSet support** is available as an alpha feature in cert-manager v1.20 and later.
 This enables self-service TLS configuration for application developers without
 requiring edit access to Gateway resources. See the [ListenerSet
 section](#listenerset) below for details.
@@ -54,13 +54,16 @@ following diagram (source: https://gateway-api.sigs.k8s.io):
 
 :::info
 
-📌  This feature requires the installation of the [Gateway API bundle](https://gateway-api.sigs.k8s.io/guides/getting-started/#installing-gateway-api) and passing an
-additional flag to the cert-manager controller.
+📌  This feature requires the installation of the [Gateway API bundle](https://gateway-api.sigs.k8s.io/guides/getting-started/#installing-gateway-api) and enabling
+Gateway API support in the cert-manager controller.
 
-To install v1.4.1 Gateway API bundle (CRDs associated with a version of Gateway API), run the following command:
+cert-manager 1.21 is tested with Gateway API v1.6.0. Before installing the bundle, check which
+versions your Gateway controller supports, and whether it already installs the CRDs for you.
+
+To install the v1.6.0 Gateway API bundle (CRDs associated with a version of Gateway API), run the following command:
 
 ```sh
-kubectl apply --server-side -f https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.4.1/standard-install.yaml
+kubectl apply --server-side -f https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.6.0/standard-install.yaml
 ```
 
 Since cert-manager 1.15, the Gateway API support is no longer gated behind a
@@ -82,6 +85,9 @@ The corresponding Helm command is:
 helm upgrade --install cert-manager oci://quay.io/jetstack/charts/cert-manager --namespace cert-manager \
   --set config.gatewayAPI.enabled=true
 ```
+
+The `gatewayAPI` settings were added in cert-manager `v1.21.0`. On older versions, use
+`config.enableGatewayAPI` instead of `config.gatewayAPI.enabled`.
 
 The Gateway API CRDs should either be installed before cert-manager starts or
 the cert-manager Deployment should be restarted after installing the Gateway API
@@ -156,14 +162,15 @@ cert-manager skips any listener block that cannot be used for generating a
 Certificate. For a listener block to be used for creating a Certificate, it must
 meet the following requirements:
 
-|           Field                |                         Requirement                         |
-|--------------------------------|-------------------------------------------------------------|
-| `hostname`                     | Must not be empty.                                          |
-| `tls.mode`                     | Must be set to `Terminate`. `Passthrough` is not supported. |
-| `tls.certificateRef.name`      | Cannot be left empty.                                       |
-| `tls.certificateRef.kind`      | If specified, must be set to `Secret`.                      |
-| `tls.certificateRef.group`     | If specified, must be set to `core`.                        |
-| `tls.certificateRef.namespace` | If specified, must be the same as the Gateway.            |
+| Field                             | Requirement                                                                                                |
+|-----------------------------------|------------------------------------------------------------------------------------------------------------|
+| `hostname`                        | Must not be empty.                                                                                         |
+| `protocol`                        | Must be `HTTPS`, `TLS`, or a protocol listed in the `gatewayAPI.extraProtocols` setting (since `v1.21.0`). |
+| `tls.mode`                        | Must be set to `Terminate`. `Passthrough` is not supported.                                                |
+| `tls.certificateRefs[].name`      | Cannot be left empty.                                                                                      |
+| `tls.certificateRefs[].kind`      | If specified, must be set to `Secret`.                                                                     |
+| `tls.certificateRefs[].group`     | If specified, must be set to `""` (the core API group).                                                    |
+| `tls.certificateRefs[].namespace` | If specified, must be the same as the Gateway.                                                             |
 
 In the following example, the first four listener blocks will not be used to
 generate Certificate resources:
@@ -199,7 +206,7 @@ spec:
     - name: example-3
       hostname: example.com
       port: 8443
-      protocol: HTTPS
+      protocol: TLS
       tls:
         mode: Passthrough
         certificateRefs:
@@ -260,7 +267,7 @@ spec:
 ### Two listeners with the same Secret name
 
 The same Secret name can be re-used in multiple TLS blocks, regardless of the
-hostname. Let us imagine that you have these two listeners:
+hostname. Let us imagine that you have these four listeners:
 
 ```yaml
 apiVersion: gateway.networking.k8s.io/v1
@@ -302,7 +309,7 @@ spec:
         certificateRefs:
           - name: example-com-tls
 
-   # Listener 4: different Secret name.
+    # Listener 4: different Secret name.
     - name: example-4
       hostname: site.org
       port: 443
@@ -315,8 +322,11 @@ spec:
 
 cert-manager will create two Certificates since two Secret names are used:
 `example-com-tls` and `site-org-tls`. Note the Certificate's `dnsNames` contains
-a single occurrence of `*.example.com ` for both listener 2 and 3 (the
+a single occurrence of `*.example.com` for both listener 2 and 3 (the
 `hostname` values are de-duplicated).
+
+> ℹ️ De-duplication was added in cert-manager `v1.21.2`. In earlier versions, the
+> duplicate `dnsNames` cause ACME issuance to fail.
 
 The two Certificates look like this:
 
@@ -378,6 +388,16 @@ generating Certificate resources:
 - `cert-manager.io/common-name`: (optional) this annotation allows you to
   configure `spec.commonName` for the Certificate to be generated.
 
+- `cert-manager.io/alt-names`: (optional) this annotation allows you to add extra
+  DNS names to the `spec.dnsNames` field for the Certificate to be generated, in
+  addition to the listener hostnames. Supports comma-separated values e.g.
+  "example.com,example.org". Available since cert-manager `v1.21.0`.
+
+- `cert-manager.io/ip-sans`: (optional) this annotation allows you to
+  configure `spec.ipAddresses` field for the Certificate to be generated.
+  Supports comma-separated values e.g. "198.51.100.1,198.51.100.2".
+  Available since cert-manager `v1.21.0`.
+
 - `cert-manager.io/email-sans`: (optional) this annotation allows you to
   configure `spec.emailAddresses` field for the Certificate to be generated.
   Supports comma-separated values e.g. "me@example.com,you@example.com"
@@ -412,7 +432,7 @@ generating Certificate resources:
 
 - `cert-manager.io/subject-serialnumber`: (optional) this annotation allows you to
   configure `spec.subject.serialNumber` field for the Certificate to be generated.
-  Supports comma-separated values e.g. "10978342379280287615,1111144445555522228888"
+  Accepts a single value e.g. "10978342379280287615"
 
 - `cert-manager.io/duration`: (optional) this annotation allows you to
   configure `spec.duration` field for the Certificate to be generated.
@@ -420,13 +440,17 @@ generating Certificate resources:
 - `cert-manager.io/renew-before`: (optional) this annotation allows you to
   configure `spec.renewBefore` field for the Certificate to be generated.
 
+- `cert-manager.io/renew-before-percentage`: (optional) this annotation allows you to
+  configure `spec.renewBeforePercentage` field for the Certificate to be generated.
+  Cannot be used together with `cert-manager.io/renew-before`.
+
 - `cert-manager.io/usages`: (optional) this annotation allows you to configure
   `spec.usages` field for the Certificate to be generated. Pass a string with
   comma-separated values i.e "key agreement,digital signature, server auth"
 
 - `cert-manager.io/revision-history-limit`: (optional) this annotation allows you to
   configure `spec.revisionHistoryLimit` field to limit the number of CertificateRequests to be kept for a Certificate.
-  Minimum value is 1. If unset all CertificateRequests will be kept.
+  Minimum value is 1. If unset, only the most recent CertificateRequest is kept.
 
 - `cert-manager.io/private-key-algorithm`: (optional) this annotation allows you to
   configure `spec.privateKey.algorithm` field to set the algorithm for private key generation for a Certificate.
@@ -445,6 +469,21 @@ generating Certificate resources:
 - `cert-manager.io/private-key-rotation-policy`: (optional) this annotation allows you to
   configure `spec.privateKey.rotationPolicy` field to set the rotation policy of the private key for a Certificate.
   Valid values are `Never` and `Always`. If unset a rotation policy `Always` will be used.
+
+- `cert-manager.io/secret-template`: (optional) this annotation allows you to
+  configure `spec.secretTemplate` field for the Certificate to be generated, which sets
+  labels and annotations on the resulting Secret. The value must be JSON
+  e.g. `'{"labels": {"team": "platform"}}'`.
+
+- `cert-manager.io/ignore-tls-listeners`: (optional) this annotation allows you to
+  exclude listeners, so that cert-manager does not create Certificates for them.
+  Supports comma-separated listener names e.g. "example-1,example-2". The names must
+  match exactly. Available since cert-manager `v1.21.0`.
+
+> ⚠️ cert-manager does not update an existing Certificate when you only change one of
+> these annotations: `issuer-group`, `ip-sans`, `email-sans`, `subject-*`, `usages`,
+> `renew-before-percentage`, `secret-template` or `http01-parentreffallback`. Make the
+> matching change on the Certificate as well.
 
 ## Copy annotations to the Certificate
 
@@ -537,6 +576,10 @@ helm upgrade --install cert-manager oci://quay.io/jetstack/charts/cert-manager \
   --set config.gatewayAPI.enableListenerSet=true \
   --set config.featureGates.ListenerSets=true
 ```
+
+On cert-manager v1.20, use `config.enableGatewayAPI` and
+`config.enableGatewayAPIListenerSet` instead of the `config.gatewayAPI` settings. The
+`ListenerSets` feature gate is the same.
 
 After installation, restart cert-manager to ensure it picks up the new CRDs:
 
@@ -720,9 +763,11 @@ above.
 
 In addition, ListenerSet supports the following annotation:
 
-- `acme.cert-manager.io/http01-parentreffallback`: when set to `"true"`, cert-manager uses the ListenerSet's `spec.parentRef` (the parent Gateway) as the `parentRef` on the HTTPRoute it creates to serve ACME HTTP-01 challenges, instead of the ListenerSet itself.
+- `acme.cert-manager.io/http01-parentreffallback`: when set to `"true"`, cert-manager uses the ListenerSet's `spec.parentRef` (the parent Gateway) as the `parentRef` on the HTTPRoute it creates to serve ACME HTTP-01 challenges, instead of the ListenerSet itself. Available since cert-manager `v1.21.0`.
 
 ### HTTPS-only ListenerSet with shared Gateway HTTP listener
+
+> ℹ️ This feature was added in cert-manager `v1.21.0`.
 
 In the [Self-Service TLS with ListenerSet and HTTP-01](#example-self-service-tls-with-listenerset-and-http-01) example, the ListenerSet includes its own HTTP listener for ACME HTTP-01 challenges.
 
