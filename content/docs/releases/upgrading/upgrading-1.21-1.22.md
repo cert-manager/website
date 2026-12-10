@@ -19,7 +19,10 @@ Before upgrading cert-manager from 1.21 to 1.22, please read the following impor
    **Before you upgrade**, check any admission policy written against the old
    default. A policy that pins the ECDSA key size — for example an
    approver-policy `maxSize` of `256` — will deny the new P-384 requests once
-   affected Certificates start renewing.
+   affected Certificates start renewing. Also check any limit on key type or
+   curve at your issuer or CA, for example the `AllowedKeyAlgorithms` of an
+   AWS ACM ACME endpoint. If the CA will not sign a P-384 request, the renewal
+   fails and the certificate eventually expires.
 
    > 📖 See [ECDSA default key size](#ecdsa-default-key-size) below for the
    > full details, and
@@ -70,19 +73,31 @@ spec:
 ```
 
 For Certificates managed by the Ingress or Gateway shim, set the
-`cert-manager.io/private-key-size` annotation on the Ingress or Gateway
-instead, because the shim overwrites manual edits to the Certificate it
-manages. See [Securing Ingress Resources](../../usage/ingress.md) and
+`cert-manager.io/private-key-size` annotation on the Ingress, Gateway or
+ListenerSet that owns the Certificate instead, because the shim overwrites
+manual edits to the Certificate it manages. A ListenerSet does not inherit
+this annotation from its parent Gateway, so set it on the ListenerSet itself.
+See [Securing Ingress Resources](../../usage/ingress.md) and
 [Securing Gateway Resources](../../usage/gateway.md).
 
 ### Rolling back
 
-An older cert-manager that does not know P-384 is now the default will treat
-the new P-384 keys as not matching their spec and re-key them back to P-256,
-which is the same disruption in the other direction.
+A cert-manager release older than v1.22 expects a P-256 key when
+`spec.privateKey.size` is unset. After a rollback, it treats the P-384 key of
+each such Certificate as not matching the spec, and those Certificates all
+become not `Ready` at once:
 
-If required to roll back, consider pinning `spec.privateKey.size` on any Certificate
-where a re-key would matter.
+- With `rotationPolicy: Always`, cert-manager re-issues each of them with a
+  new P-256 key.
+- With `rotationPolicy: Never`, cert-manager cannot replace the key. The
+  Certificate stays not `Ready` and stops renewing, with a
+  `CannotRegenerateKey` event, until you change it.
+
+To avoid this, set `spec.privateKey.size: 384` on those Certificates — the
+size of the key they already hold — *before* you roll back. For Certificates
+managed by the Ingress or Gateway shim, set the
+`cert-manager.io/private-key-size: "384"` annotation on the Ingress, Gateway
+or ListenerSet that owns the Certificate instead.
 
 ## Next Steps
 

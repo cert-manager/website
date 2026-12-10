@@ -448,7 +448,8 @@ generating Certificate resources:
   The ECDSA default changed from `256` to `384` in cert-manager v1.22; existing keys are not replaced by the upgrade
   (see [Upgrading from v1.21 to v1.22](../releases/upgrading/upgrading-1.21-1.22.md)).
   Because the Gateway shim overwrites manual edits to the Certificate it manages, set this annotation on the Gateway
-  rather than editing `spec.privateKey.size` on the Certificate.
+  or ListenerSet that owns the Certificate, rather than editing `spec.privateKey.size` on the Certificate.
+  A ListenerSet does not inherit this annotation from its parent Gateway.
 
 - `cert-manager.io/private-key-rotation-policy`: (optional) this annotation allows you to
   configure `spec.privateKey.rotationPolicy` field to set the rotation policy of the private key for a Certificate.
