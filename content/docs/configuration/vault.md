@@ -3,6 +3,10 @@ title: Vault
 description: 'cert-manager configuration: Vault Issuers'
 ---
 
+> ⚠️ *Warning*: We have begun the process of migrating the in-tree vault issuer
+> to an external vault issuer project [here](https://github.com/cert-manager/vault-issuer).
+> This project is still maintained by cert-manager. Refer to [external-issuer](#external-issuer) for what changes.
+
 The `Vault` `Issuer` represents the certificate authority
 [Vault](https://www.vaultproject.io/) - a multi-purpose secret store that can be
 used to sign certificates for your Public Key Infrastructure (PKI). Vault is an
@@ -660,3 +664,17 @@ vault-issuer  True    Vault verified  2m
 
 Certificates are now ready to be requested by using the Vault issuer named
 `vault-issuer` within the `sandbox` namespace.
+
+## External Issuer
+
+Enabling the external issuer is a toggle on the cert-manager helm chart as shown below:
+
+```yaml
+externalIssuers:
+    vault: true
+
+# More vault-issuer controller options
+vault-issuer: {}
+```
+
+Refer to [issuer migration announcement](/announcements/2026/12/10/external-issuer-migration) for updates related to vault issuer migration and change in default values.
