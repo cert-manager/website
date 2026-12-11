@@ -43,6 +43,13 @@ to secure internal services, and need to solve challenges using a different ingr
 to that of the ingress. If not specified and the `acme-http01-edit-in-place` annotation is
 not set, this defaults to the `http01.ingress.ingressClassName` defined in the Issuer resource.
 
+## acme.cert-manager.io/http01-parentreffallback
+
+- [ListenerSet](../usage/gateway.md#listenerset)
+
+When set to `"true"`, the ACME HTTP-01 solver attaches its temporary HTTPRoute to
+the parent Gateway instead of the ListenerSet. Available since cert-manager `v1.21.0`.
+
 ## acme.cert-manager.io/http01-parentrefkind
 
 - [Certificate](../usage/certificate.md)
@@ -72,10 +79,13 @@ allows the `cainjector` to inject secret `CA certificate` contents into other ob
 
 ## cert-manager.io/alt-names
 - [Certificate](../usage/certificate.md)
+- [Ingress](../usage/ingress.md)
+- [Gateway](../usage/gateway.md)
 
 this annotation allows you to configure `spec.dnsNames` field for
 the Certificate to be generated.
-Supports comma-separated values e.g. "example.com,example.org"
+Supports comma-separated values e.g. "example.com,example.org".
+Available on Ingress and Gateway since cert-manager `v1.21.0`.
 
 ## cert-manager.io/certificate-name
 - [CertificateRequest](../usage/certificaterequest.md)
@@ -115,13 +125,22 @@ this annotation allows you to configure `spec.emailAddresses` field for
 the Certificate to be generated.
 Supports comma-separated values e.g. "me@example.com,you@example.com"
 
+## cert-manager.io/ignore-tls-listeners
+- [Gateway](../usage/gateway.md)
+
+this annotation allows you to exclude listeners on a Gateway or ListenerSet, so
+that cert-manager does not create Certificates for them.
+Supports comma-separated listener names e.g. "example-1,example-2". The names
+must match exactly. Available since cert-manager `v1.21.0`.
+
 ## cert-manager.io/ip-sans
 - [Ingress](../usage/ingress.md)
 - [Gateway](../usage/gateway.md)
 
 this annotation allows you to configure `spec.ipAddresses` field for
 the Certificate to be generated.
-Supports comma-separated values e.g. "198.51.100.1,198.51.100.2"
+Supports comma-separated values e.g. "198.51.100.1,198.51.100.2".
+Available since cert-manager `v1.21.0`.
 
 ## cert-manager.io/issuer-group
 - [Ingress](../usage/ingress.md)
@@ -249,7 +268,7 @@ Certificate to be generated.
 
 this annotation allows you to configure `spec.revisionHistoryLimit` field to
 limit the number of CertificateRequests to be kept for a Certificate.
-Minimum value is 1. If unset all CertificateRequests will be kept.
+Minimum value is 1. If unset, only the most recent CertificateRequest is kept.
 
 ## cert-manager.io/secret-template
 - [Ingress](../usage/ingress.md)
@@ -312,7 +331,7 @@ Supports comma-separated values e.g. "Province 1,Province 2"
 this annotation allows you to
 configure `spec.subject.serialNumber` field for the Certificate to be
 generated.
-Supports comma-separated values e.g. "10978342379280287615,1111144445555522228888"
+Accepts a single value e.g. "10978342379280287615"
 
 ## cert-manager.io/subject-streetaddresses
 - [Ingress](../usage/ingress.md)

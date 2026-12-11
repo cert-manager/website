@@ -244,13 +244,16 @@ improvements over the Ingress API.
 
 :::info
 
-📌  This feature requires the installation of the [Gateway API bundle](https://gateway-api.sigs.k8s.io/guides/getting-started/#installing-gateway-api) and passing an
-additional flag to the cert-manager controller.
+📌  This feature requires the installation of the [Gateway API bundle](https://gateway-api.sigs.k8s.io/guides/getting-started/#installing-gateway-api) and enabling
+Gateway API support in the cert-manager controller.
 
-To install v1.4.1 Gateway API bundle (CRDs associated with a version of Gateway API), run the following command:
+cert-manager 1.21 is tested with Gateway API v1.6.0. Before installing the bundle, check which
+versions your Gateway controller supports, and whether it already installs the CRDs for you.
+
+To install the v1.6.0 Gateway API bundle (CRDs associated with a version of Gateway API), run the following command:
 
 ```sh
-kubectl apply --server-side -f https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.4.1/standard-install.yaml
+kubectl apply --server-side -f https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.6.0/standard-install.yaml
 ```
 
 Since cert-manager 1.15, the Gateway API support is no longer gated behind a
@@ -272,6 +275,9 @@ The corresponding Helm command is:
 helm upgrade --install cert-manager oci://quay.io/jetstack/charts/cert-manager --namespace cert-manager \
   --set config.gatewayAPI.enabled=true
 ```
+
+The `gatewayAPI` settings were added in cert-manager `v1.21.0`. On older versions, use
+`config.enableGatewayAPI` instead of `config.gatewayAPI.enabled`.
 
 The Gateway API CRDs should either be installed before cert-manager starts or
 the cert-manager Deployment should be restarted after installing the Gateway API

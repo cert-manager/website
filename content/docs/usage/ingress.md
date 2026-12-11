@@ -157,7 +157,7 @@ trigger `Certificate` resources to be automatically created:
 
 - `cert-manager.io/subject-serialnumber`: (optional) this annotation allows you to
   configure `spec.subject.serialNumber` field for the Certificate to be generated.
-  Supports comma-separated values e.g. "10978342379280287615,1111144445555522228888"
+  Accepts a single value e.g. "10978342379280287615"
 
 - `cert-manager.io/duration`: (optional) this annotation allows you to
   configure `spec.duration` field for the Certificate to be generated.
@@ -171,7 +171,7 @@ trigger `Certificate` resources to be automatically created:
 
 - `cert-manager.io/revision-history-limit`: (optional) this annotation allows you to
   configure `spec.revisionHistoryLimit` field to limit the number of CertificateRequests to be kept for a Certificate.
-  Minimum value is 1. If unset all CertificateRequests will be kept.
+  Minimum value is 1. If unset, only the most recent CertificateRequest is kept.
 
 - `cert-manager.io/private-key-algorithm`: (optional) this annotation allows you to
   configure `spec.privateKey.algorithm` field to set the algorithm for private key generation for a Certificate.
@@ -221,7 +221,7 @@ kind: Ingress
 metadata:
   annotations:
     # custom configuration
-    venafi.cert-manager.io/custom-fields: `[ {"name": "field-name", "value": "field value"}]`
+    venafi.cert-manager.io/custom-fields: '[ {"name": "field-name", "value": "field value"}]'
   name: myIngress
   namespace: myIngress
 ```
