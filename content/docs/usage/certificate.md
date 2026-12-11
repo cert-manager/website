@@ -300,7 +300,7 @@ spec:
     permitted:
       dnsDomains: ["example1.com", "example2.com"]
       ipRanges: ["10.10.0.0/16"]
-      emailAddress: ["example@example.org"]
+      emailAddresses: ["example@example.org"]
     excluded:
       ipRanges: ["10.10.0.0/24"]
 ```
