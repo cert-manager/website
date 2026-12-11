@@ -32,16 +32,34 @@ cert-manager 1.22 includes:
 
 ## Major Themes
 
-### ECDSA Certificates default to P-384
+### ECDSA Certificates now default to P-384
 
 > ⚠️ Potentially breaking change
 
-A Certificate with `spec.privateKey.algorithm: ECDSA` and no `spec.privateKey.size` now gets a P-384 key instead of a P-256 key
+The default curve for ECDSA private keys has changed from P-256 to P-384. This
+affects Certificates that set `spec.privateKey.algorithm: ECDSA` without
+setting `spec.privateKey.size`. P-256 remains fully supported; only the
+implicit default changes
 ([cert-manager/cert-manager#9685](https://github.com/cert-manager/cert-manager/pull/9685)).
 
-Existing certificates keep their P-256 key until they are next issued.
-If a CA or a client in your environment does not accept P-384, set `size: 256` explicitly on those Certificates before you upgrade.
+Following Chrome's [announcement](https://blog.google/security/keeping-https-connections-safe-in-chrome/)
+that it will distrust CAs using P-256, recent cryptographic developments make
+it prudent to be wary of 256-bit elliptic curves for ECC.
 
+P-384 is the new default, in line with the minimum requirements for CAs detailed
+in the Chrome announcement.
+
+A longer term replacement for ECDSA signatures is ML-DSA; using different curves is a stop-gap.
+For more details on ML-DSA, see [Post-quantum certificates (ML-DSA)](../../usage/post-quantum.md).
+
+Upgrading does not re-issue anything by itself: a stored P-256 key still
+satisfies a Certificate that leaves `spec.privateKey.size` unset, so affected
+Certificates stay `Ready` and keep their current key and certificate until
+they are next issued.
+
+> 📖 Read [Upgrading from v1.21 to v1.22](../upgrading/upgrading-1.21-1.22.md)
+> for how to move a Certificate sooner, how to stay on P-256, and what to
+> check before upgrading.
 ### ECDSA and Ed25519 Certificates no longer request `key encipherment`
 
 > ⚠️ Action required
