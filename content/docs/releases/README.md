@@ -35,7 +35,7 @@ Dates in the future are not firm commitments and are subject to change.
 cert-manager 1.22 is late. We planned to release it in November 2026.
 The first pre-release, `v1.22.0-alpha.0`, was published on November 24, 18 days later than planned.
 Two things held it up: Go security fixes that had to be merged first, and changes to the tooling that we use to publish releases.
-The beta release is next, and we then allow about a week for testing before the final release.
+The beta release, `v1.22.0-beta.0`, was published on December 10, and we allow about a week for testing before the final release.
 You can follow progress, and see what is left to do, in the [1.22 release tracker](https://github.com/cert-manager/cert-manager/issues/9553).
 
 We list cert-manager releases on [GitHub](https://github.com/cert-manager/cert-manager/releases),
