@@ -27,7 +27,7 @@ export default function Header() {
         </div>
       </div>
       <div className="text-center p-4 bg-blue-1 text-white">
-        NEW: Get project updates on
+        Get project updates on
         <Button
           href={
             'https://twitter.com/CertManager/'
