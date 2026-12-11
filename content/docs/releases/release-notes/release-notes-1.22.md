@@ -26,6 +26,7 @@ cert-manager 1.22 includes:
 - ECDSA Certificates now default to the P-384 curve instead of P-256
 - ECDSA and Ed25519 Certificates with no `spec.usages` no longer request `key encipherment`
 - Stricter validation of Certificates, CertificateRequests and Issuers in the webhook and the CA and SelfSigned issuers
+- The CA and SelfSigned issuers no longer sign custom extended key usage OIDs
 - `cnameStrategy: Follow` no longer follows CNAME records synthesized by a wildcard record
 - ACME HTTP-01 solver images older than v1.22 crash when the controller uses a non-default log format
 
@@ -75,13 +76,37 @@ In most cases an existing resource that already breaks the new rule can still be
   [cert-manager/cert-manager#9109](https://github.com/cert-manager/cert-manager/pull/9109)).
 - The webhook rejects a DNS-01 solver that sets `acmeDNS` together with another provider
   ([cert-manager/cert-manager#9623](https://github.com/cert-manager/cert-manager/pull/9623)).
-- The CA and SelfSigned issuers reject a CSR that contains an unrecognized extended key usage OID.
-  Only hand-built CSRs in CertificateRequest and CertificateSigningRequest resources are affected
-  ([cert-manager/cert-manager#9676](https://github.com/cert-manager/cert-manager/pull/9676)).
 - PEM blocks with the wrong label are rejected, even if their contents are valid
   ([cert-manager/cert-manager#9156](https://github.com/cert-manager/cert-manager/pull/9156)).
 - `spec.literalSubject` follows RFC 4514 more strictly, after an upgrade of go-ldap
   ([cert-manager/cert-manager#9127](https://github.com/cert-manager/cert-manager/pull/9127)).
+
+### The CA and SelfSigned issuers no longer sign custom extended key usage OIDs
+
+> ⚠️ Potentially breaking change
+
+The CA and SelfSigned issuers now reject a CSR that contains an extended key usage OID that cert-manager does not recognize
+([cert-manager/cert-manager#9676](https://github.com/cert-manager/cert-manager/pull/9676)).
+The request fails with the reason `SigningError` (CA) or `ErrorGenerating` (SelfSigned).
+
+Until now, you could build a CSR by hand with a custom OID, put it in a CertificateRequest, and these issuers signed it with the OID.
+That was never a designed feature.
+The OID was not checked against `spec.usages`, so an approver could not see it.
+
+You are affected if you create CertificateRequest or CertificateSigningRequest resources with hand-built CSRs that contain such an OID.
+The custom OIDs that users have asked for include the MongoDB cluster and client roles, the Open Connectivity Foundation device identity, and Active Directory smart card logon.
+
+You are not affected if:
+
+- you only use Certificate resources. cert-manager builds those CSRs from `spec.usages`, which has no custom OIDs;
+- you use the Vault, Venafi or ACME issuers, or an external issuer. They forward the CSR, and the CA behind them decides.
+
+There is now no way to get a custom extended key usage OID from the CA or SelfSigned issuers.
+To fix a failing request, remove the OID from the CSR or use an issuer that supports it.
+
+We want to design a supported way to request these OIDs.
+If you need one, please add the OID and the issuer that you use to
+[cert-manager/cert-manager#7751](https://github.com/cert-manager/cert-manager/issues/7751), where we are collecting the use cases.
 
 ### ML-DSA (post-quantum) private keys
 

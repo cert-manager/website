@@ -60,11 +60,17 @@ Upgrading does not reissue your existing certificates. Most of these changes tak
    - a `spec.literalSubject` that does not follow RFC 4514;
    - PEM blocks whose label does not match their contents.
 
+   > 📖 Read [Stricter validation](../release-notes/release-notes-1.22.md#stricter-validation)
+   > for more information.
+
    The CA and SelfSigned issuers also reject a CSR that contains an
    unrecognized extended key usage OID. This only affects CertificateRequest
-   and CertificateSigningRequest resources with hand-built CSRs.
+   and CertificateSigningRequest resources with hand-built CSRs. If you rely
+   on these issuers to sign a custom OID, there is no replacement yet: remove
+   the OID from the CSR or use another issuer, and tell us what you need in
+   [cert-manager/cert-manager#7751](https://github.com/cert-manager/cert-manager/issues/7751).
 
-   > 📖 Read [Stricter validation](../release-notes/release-notes-1.22.md#stricter-validation)
+   > 📖 Read [The CA and SelfSigned issuers no longer sign custom extended key usage OIDs](../release-notes/release-notes-1.22.md#the-ca-and-selfsigned-issuers-no-longer-sign-custom-extended-key-usage-oids)
    > for more information.
 
 4. **`cnameStrategy: Follow` no longer follows CNAME records synthesized by a
