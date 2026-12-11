@@ -669,7 +669,12 @@ either of these options:
    so they cannot build up, and they are cheaper for Vault to create. Vault
    recommends batch tokens for machine authentication.
 2. **Use a short TTL.** Set `token_ttl` on the role. cert-manager uses the
-   token immediately, so one minute is enough.
+   token immediately, so a short TTL such as one minute is normally enough.
+   Choose a TTL that is longer than the slowest Vault request you expect.
+
+You can set `token_type` and `token_ttl` on AppRole, Kubernetes and JWT roles.
+The Kubernetes and JWT role examples on this page use `ttl`, which is a
+deprecated name for `token_ttl`.
 
 For example, for an AppRole:
 
