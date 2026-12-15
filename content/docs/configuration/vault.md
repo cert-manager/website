@@ -641,6 +641,60 @@ spec:
 > `vault://namespace/issuer-name` or `vault://cluster-issuer`. The generated
 > audience is useful for restricting access to a Vault role to a certain issuer.
 
+### Limiting the number of Vault tokens
+
+cert-manager logs in to Vault every time it checks an issuer and every time it
+signs a certificate. It uses the Vault token from that login once and does not
+revoke it.
+
+By default the login returns a
+[service token](https://developer.hashicorp.com/vault/docs/concepts/tokens#service-tokens),
+which Vault stores until its TTL expires. If the role in the Vault auth method
+does not set a TTL, Vault uses its
+[default lease TTL](https://developer.hashicorp.com/vault/docs/configuration#default_lease_ttl),
+which is 32 days unless your Vault administrator has changed it. These unused
+tokens can build up in Vault, especially if you sign many certificates.
+
+This applies when cert-manager logs in with an AppRole or with a Kubernetes
+ServiceAccount. It does not apply to
+[token authentication](#b-authenticating-with-a-token), where you supply the
+token.
+
+You can avoid the build-up by changing the role in the Vault auth method. Use
+either of these options:
+
+1. **Use batch tokens.** Set `token_type=batch` on the role. Vault does not
+   store
+   [batch tokens](https://developer.hashicorp.com/vault/docs/concepts/tokens#batch-tokens),
+   so they cannot build up, and they are cheaper for Vault to create. Vault
+   recommends batch tokens for machine authentication.
+2. **Use a short TTL.** Set `token_ttl` on the role. cert-manager uses the
+   token immediately, so a short TTL such as one minute is normally enough.
+   Choose a TTL that is longer than the slowest Vault request you expect.
+
+You can set `token_type` and `token_ttl` on AppRole, Kubernetes and JWT roles.
+The Kubernetes and JWT role examples on this page use `ttl`, which is a
+deprecated name for `token_ttl`.
+
+For example, for an AppRole:
+
+```bash
+vault write auth/approle/role/vault-issuer-role \
+    token_policies=vault-issuer \
+    token_type=batch \
+    token_ttl=1m
+```
+
+The two options work together: a batch token is not stored, and the short TTL
+limits how long a leaked token can be used.
+
+> ⚠️ Check the `generate_lease` setting of your Vault PKI role before you
+> shorten the token TTL. If `generate_lease` is `true`, Vault attaches a lease
+> to each certificate, and Vault
+> [revokes the leases of a token](https://developer.hashicorp.com/vault/docs/concepts/tokens#token-time-to-live-periodic-tokens-and-explicit-max-ttls)
+> when the token expires. That revokes the certificate. `generate_lease` is
+> `false` by default.
+
 ## Verifying the issuer Deployment
 
 Once the Vault issuer has been deployed, it will be marked as ready if the
