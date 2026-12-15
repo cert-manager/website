@@ -734,7 +734,7 @@ A ListenerSet inherits some cert-manager annotations from its parent Gateway, so
 
 Other annotations are not inherited and must be set on the ListenerSet itself.
 
-For example, to use ECDSA P-256 keys for all ListenerSets attached to a shared Gateway:
+For example, to use ECDSA P-384 keys for all ListenerSets attached to a shared Gateway:
 
 ```yaml
 apiVersion: gateway.networking.k8s.io/v1
@@ -744,7 +744,7 @@ metadata:
   namespace: envoy-gateway-system
   annotations:
     cert-manager.io/private-key-algorithm: ECDSA
-    cert-manager.io/private-key-size: "256"
+    cert-manager.io/private-key-size: "384"
 ```
 
 Changing these annotations on the Gateway changes the private key of every Certificate that inherits them, so all of those Certificates are reissued.
