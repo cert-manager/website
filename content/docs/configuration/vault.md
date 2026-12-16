@@ -3,6 +3,11 @@ title: Vault
 description: 'cert-manager configuration: Vault Issuers'
 ---
 
+> ⚠️ *Warning*: We have begun the process of migrating the in-tree vault issuer
+> to an external vault issuer project [here](https://github.com/cert-manager/vault-issuer).
+> This project is still maintained by cert-manager. Refer to [external-issuer](#using-the-external-vault-issuer) for what changes.
+
+
 The `Vault` `Issuer` represents the certificate authority
 [Vault](https://www.vaultproject.io/) - a multi-purpose secret store that can be
 used to sign certificates for your Public Key Infrastructure (PKI). Vault is an
