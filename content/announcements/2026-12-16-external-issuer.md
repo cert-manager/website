@@ -7,7 +7,7 @@ date: "2026-12-16T09:00:00Z"
 
 Cert-Manager has officially begun the process of migrating in-tree issuers to an external issuer based off of [issuer-lib](https://github.com/cert-manager/issuer-lib). Issuer-lib is a library developed and maintained by cert-manager specifically for the purpose of building external issuers.
 
-In this post, we intend to explain to briefly explain why this is a necessary step and how the migration will work over the next releases.
+In this post, we briefly explain why this is a necessary step and how the migration will work over the next releases.
 
 ## Background
 
