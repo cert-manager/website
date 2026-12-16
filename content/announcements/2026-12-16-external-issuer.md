@@ -23,7 +23,7 @@ To alleviate these challenges, cert-manager maintainers decided to move to exter
 
     * `Sign`: The Sign function is used by the CertificateRequest controller. If it returns a normal error, the Sign function will be retried as long as we have not spent more than the configured MaxRetryDuration after the certificate request was created.
 
-* Cert-Manager helm chart provides a map `externalIssuers` that would have a list of known in-tree issuers that are ready for external testing. Enabling this for an issuer would mean that it would disable these in-tree certificaterequests and certificatesigningrequests controllers. This is highlighted [here](https://github.com/cert-manager/cert-manager/blob/819b68c4924e4bf996e2c81ff55e63df3acf99e8/deploy/charts/cert-manager/templates/deployment.yaml#L117).
+* The cert-manager Helm chart provides a map, `externalIssuers`, of the in-tree issuers that are ready for external testing. Enabling it for an issuer installs the external issuer as part of the cert-manager Helm release, and disables the in-tree `certificaterequests` and `certificatesigningrequests` controllers for that issuer. This is highlighted [here](https://github.com/cert-manager/cert-manager/blob/819b68c4924e4bf996e2c81ff55e63df3acf99e8/deploy/charts/cert-manager/templates/deployment.yaml#L117). See [Using the external Vault issuer](https://cert-manager.io/docs/configuration/vault/#using-the-external-vault-issuer) for how to try it.
 
 ## Migration Status
 
