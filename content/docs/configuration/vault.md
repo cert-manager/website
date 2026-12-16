@@ -669,24 +669,36 @@ vault write auth/aws/role/cert-manager \
 > ℹ️ When it writes the role, Vault looks up the unique ID of the IAM role, so the
 > Vault server needs AWS credentials that are allowed to call `iam:GetRole`. On a
 > Vault server without them, the command fails with `unable to resolve ARN ... to
-> internal ID`. Add `resolve_aws_unique_ids=false` to skip the lookup, and Vault
-> then matches the ARN of the role instead of its unique ID.
+> internal ID`. You can add `resolve_aws_unique_ids=false` to skip the lookup, but
+> then:
+>
+> - Vault matches the role by its ARN. If the IAM role is deleted and a new role
+>   is created with the same name, the new role can log in to this Vault role.
+> - `bound_iam_principal_arn` must leave out any IAM path. A role such as
+>   `role/team/cert-manager-vault` has to be written as `role/cert-manager-vault`.
+>
+> Vault does not allow changing the setting from `true` to `false` on a role that
+> exists, so choose it when you create the role. See
+> [`resolve_aws_unique_ids`](https://developer.hashicorp.com/vault/api-docs/auth/aws#resolve_aws_unique_ids)
+> in the Vault documentation.
 
 The role accepts `token_type` and `token_ttl`, like the roles of the other
 methods. cert-manager uses the token of each login once, so see
 [Limiting the number of Vault tokens](#limiting-the-number-of-vault-tokens) for
 how to keep unused tokens from building up.
 
-The `role` field of the issuer is the name of this Vault role. The login goes to
-the path `/v1/auth/aws/login` by default. If you enabled the auth method at
-another path, for example with `vault auth enable -path=aws-prod aws`, set
-`mountPath: /v1/auth/aws-prod`.
+The `role` field of the issuer is the name of this Vault role. If you enabled
+the auth method at another path, for example with
+`vault auth enable -path=aws-prod aws`, replace `auth/aws` in the Vault commands
+on this page with that path, and set `mountPath: auth/aws-prod` in the issuer.
+The form without the `/v1` prefix works on cert-manager 1.21 and on 1.22.
 
-> ⚠️ In cert-manager 1.21, an issuer that does not set `mountPath` sends the
-> login to the wrong path (`/v1/v1/auth/aws/login`) and fails. Set
-> `mountPath: auth/aws` as a workaround. The fix,
+> ⚠️ In cert-manager 1.21, an issuer that does not set `mountPath`, or that sets
+> it with the `/v1` prefix, such as `/v1/auth/aws-prod`, sends the login to the
+> wrong path (`/v1/v1/auth/aws-prod/login`) and fails. Write the mount path
+> without the prefix, for example `mountPath: auth/aws`. The fix,
 > [`cert-manager/cert-manager#9609`](https://github.com/cert-manager/cert-manager/pull/9609),
-> is not in a 1.21 release yet.
+> is in v1.22.0. From that release, the default and the `/v1/...` form work too.
 
 You can also make Vault check that the request was meant for it, by setting a
 header value in Vault, and the same value in the issuer as `vaultHeaderValue`.
@@ -697,6 +709,31 @@ server:
 ```shell
 vault write auth/aws/config/client iam_server_id_header_value=vault.example.com
 ```
+
+cert-manager signs the request for the regional STS endpoint of its region, for
+example `https://sts.eu-west-1.amazonaws.com/`. Vault sends the signed request
+to the global endpoint `https://sts.amazonaws.com`, unless it is configured
+otherwise. AWS rejects a request that was signed for any region other than
+`us-east-1` at that endpoint, and the login fails with
+`SignatureDoesNotMatch: Credential should be scoped to a valid region`. Tell
+Vault to use the region of the request:
+
+```shell
+vault write auth/aws/config/client use_sts_region_from_client=true
+```
+
+Or set the endpoint of one region yourself:
+
+```shell
+vault write auth/aws/config/client \
+    sts_endpoint=https://sts.eu-west-1.amazonaws.com \
+    sts_region=eu-west-1
+```
+
+The region that cert-manager signs for is the `region` of the issuer, or the
+`AWS_REGION` of the controller in the case of ambient credentials. EKS Pod
+Identity and IRSA add `AWS_REGION` to the controller Pod, so this applies to
+you when the cluster is not in `us-east-1`.
 
 Where cert-manager gets the AWS credentials from depends on the option:
 
@@ -810,12 +847,17 @@ the ambient credentials that are described for
 controller is the role that the Vault role has to be bound to.
 
 > ⚠️ By default, cert-manager only uses ambient credentials for `ClusterIssuer`
-> resources, not for `Issuer` resources. An `Issuer` that does not set
-> `serviceAccountRef` is refused with the error
+> resources, not for `Issuer` resources. Since cert-manager v1.21.2, an `Issuer`
+> that does not set `serviceAccountRef` is refused with the error
 > `cannot authenticate to Vault using ambient AWS credentials`, so that a user
 > who can create an `Issuer` cannot sign in to Vault with the identity of
 > cert-manager. It is possible, but not recommended, to allow it by setting the
 > `--issuer-ambient-credentials` flag of the controller to true.
+>
+> cert-manager v1.21.0 and v1.21.1 do not make this check. In those releases an
+> `Issuer` without `serviceAccountRef` uses the ambient credentials of the
+> controller. Upgrade to v1.21.2 or later before you give the controller ambient
+> AWS credentials.
 
 ```yaml
 apiVersion: cert-manager.io/v1
@@ -834,8 +876,8 @@ spec:
 
 The `region` is optional. If the controller has the `AWS_REGION` or
 `AWS_DEFAULT_REGION` environment variable, the region of the issuer is ignored,
-and if there is no region at all, `us-east-1` is used, because the AWS STS
-endpoint is global.
+and if there is no region at all, cert-manager signs for `us-east-1`. See the
+note about the STS endpoint of Vault above.
 
 ### Limiting the number of Vault tokens
 
