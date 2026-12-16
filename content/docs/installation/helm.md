@@ -147,6 +147,49 @@ helm install example example_chart \
 
 The above example will install cert-manager into the security namespace.
 
+#### Keeping the standard resource and container names
+
+Set `fullnameOverride` and `nameOverride` when your dependency uses an alias other than `cert-manager`.
+Helm uses the alias as the chart name of the subchart, and the cert-manager chart builds its names from the chart name.
+Without the overrides, your resources get different names than a plain `helm install cert-manager`.
+
+For example, with `alias: upstream` and the release name `cert-manager`, the controller Deployment is named `cert-manager-upstream` and its container `upstream-controller`.
+Different names break anything that refers to them, such as `kubectl logs -c`, `VerticalPodAutoscaler` container policies, policy exceptions and kustomize patches.
+They also matter when you move an existing cert-manager release into an umbrella chart: Kubernetes merges containers by name, so applying the renamed container next to the existing one leaves the Pod running two controllers.
+
+- `fullnameOverride` sets the names of the Deployments, Services, ServiceAccounts and other resources.
+- `nameOverride` sets the `app.kubernetes.io/name` label and the prefix of the container names.
+  It must be a valid DNS label: lower-case letters, digits and `-`, starting and ending with a letter or digit.
+
+Container names follow `nameOverride` only in releases that include [cert-manager#9705](https://github.com/cert-manager/cert-manager/pull/9705).
+In earlier releases, container names always use the chart name or alias.
+
+Below is an example `Chart.yaml` that uses the alias `upstream`:
+
+```yaml
+apiVersion: v2
+name: example_chart
+description: A Helm chart with cert-manager as subchart
+type: application
+version: 0.1.0
+appVersion: "0.1.0"
+dependencies:
+  - name: cert-manager
+    version: [[VAR::cert_manager_latest_version]]
+    repository: oci://quay.io/jetstack/charts
+    alias: upstream
+```
+
+Set both overrides under the alias in `values.yaml`:
+
+```yaml
+upstream: # the alias of your dependency in Chart.yaml
+  fullnameOverride: cert-manager
+  nameOverride: cert-manager
+```
+
+When you install the umbrella chart with the release name `cert-manager`, the resources and containers have the same names as a plain `helm install cert-manager`: for example, the Deployment `cert-manager` with the container `cert-manager-controller`, and the Deployment `cert-manager-webhook` with the container `cert-manager-webhook`.
+
 ## Output YAML
 
 Instead of directly installing cert-manager using Helm, a static YAML manifest can be created using the [Helm template command](https://helm.sh/docs/helm/helm_template/).
