@@ -13,7 +13,7 @@ In this post, we briefly explain why this is a necessary step and how the migrat
 
 Cert-Manager, historically, has several [in-tree issuers](https://cert-manager.io/docs/configuration/issuers/) like acme-issuer, vault-issuer, ca-issuer etc. These issuers introduce their own set of dependencies that make the cert-manager binary larger and also more prone to supply chain vulnerabilities. To make matters worse, issuers like acme also have different kinds of solvers that have their own providers that actually solve the challenge. These expose us to various cloud dependencies that have more frequent updates than the core dependencies cert-manager requires.
 
-To alleviate these challenges, cert-manager maintainers decided to move to external issuers and migrate all the in-tree issuers one at a time. This was approved [here](https://github.com/cert-manager/community/pull/73) and agreed upon the community.
+To alleviate these challenges, cert-manager maintainers decided to move to external issuers and migrate all the in-tree issuers one at a time. This was approved [here](https://github.com/cert-manager/community/pull/73) and agreed upon by the community.
 
 ## Approach
 
