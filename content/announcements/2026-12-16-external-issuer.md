@@ -29,4 +29,4 @@ To alleviate these challenges, cert-manager maintainers decided to move to exter
 
 This list will be updated as and when the migration of issuers proceed.
 
-* [Vault](https://github.com/cert-manager/vault-issuer): Vault issuer will be available for external issuer testing in v1.22. This option would be disabled by default i.e. cert-manager will still continue to ship in-tree vault issuer. However, this will change in the future with releases corresponding to v1.23 - v1.24.
+* [Vault](https://github.com/cert-manager/vault-issuer): Vault issuer will be available for external issuer testing in v1.22. This option is disabled by default, i.e. cert-manager still ships the in-tree Vault issuer and uses it unless you opt in. The [roadmap](https://github.com/cert-manager/community/blob/main/ROADMAP.md#issuer-migration) plans to make the external Vault issuer the default in v1.24 and to remove the in-tree Vault issuer in v1.26.
