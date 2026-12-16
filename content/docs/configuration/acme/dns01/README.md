@@ -200,6 +200,7 @@ Links to these providers along with their documentation are below:
 - [`cert-manager-webhook-loopia`](https://github.com/Identitry/cert-manager-webhook-loopia)
 - [`cert-manager-webhook-nameocean`](https://github.com/NameOcean/cert-manager-webhook-nameocean)
 - [`cert-manager-webhook-netcup`](https://github.com/aellwein/cert-manager-webhook-netcup)
+- [`cert-manager-webhook-noderings`](https://github.com/noderings/cert-manager-webhook-noderings)
 - [`cert-manager-webhook-oci`](https://gitlab.com/dn13/cert-manager-webhook-oci) (Oracle Cloud Infrastructure)
 - [`cert-manager-webhook-ovh`](https://github.com/aureq/cert-manager-webhook-ovh)
 - [`cert-manager-webhook-opentelekomcloud`](https://github.com/akyriako/cert-manager-webhook-opentelekomcloud)
