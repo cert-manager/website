@@ -15,7 +15,7 @@ following conditions:
 
 1. The relevant [testgrid dashboard](https://testgrid.k8s.io/cert-manager) should not be failing for the release you're trying to perform.
 2. The cert-manager [`govulncheck` GitHub Action](https://github.com/cert-manager/cert-manager/actions/workflows/govulncheck.yaml) must be passing on the branch you're trying to release. If necessary, run `make verify-govulncheck` locally.
-3. The release process **takes about 40 minutes**. You must have time to complete all the steps.
+3. The release process **takes about 40 minutes**, plus up to an hour waiting for the Helm chart pull request to appear in jetstack-charts. You must have time to complete all the steps.
 4. You need to have the GitHub `admin` permission on the cert-manager project.
    To check that you have the `admin` role, run:
 
@@ -75,7 +75,7 @@ First, ensure that you have all the tools required to perform a cert-manager rel
    Always install it this way, immediately before a release, so that you have the latest commit.
    The binary carries its own Cloud Build config, and the privileged publish job installs the exact
    commit of `cmrel` that you ran. Do not build `cmrel` from a local checkout: any uncommitted or
-   untracked file makes the build "dirty" and the publish job will refuse to run it.
+   untracked file makes the build "dirty", and `cmrel publish` will refuse to submit the publish job.
 
 3. Install the [`gcloud`](https://cloud.google.com/sdk/) CLI.
 4. [Login](https://cloud.google.com/sdk/docs/authorizing#running_gcloud_auth_login)
@@ -96,7 +96,7 @@ First, ensure that you have all the tools required to perform a cert-manager rel
    with no scope ticked. It is used only by the `release-notes` CLI to
    avoid API rate limiting since it will go through all the PRs one by one.
 
-7. Ensure that you have `gsutil` installed; it's part of the Google Cloud SDK.
+7. Install [`crane`](https://github.com/google/go-containerregistry/blob/main/cmd/crane/README.md), which you use to check the Helm chart in the OCI registry.
 
 ## Minor releases
 
