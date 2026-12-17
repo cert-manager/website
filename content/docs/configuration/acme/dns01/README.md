@@ -138,18 +138,19 @@ _acme-challenge.bar.example.com	IN	CNAME	_acme-challenge.less-privileged.example
 With this configuration cert-manager will follow CNAME records recursively in order to determine
 which DNS zone to update during DNS01 challenges.
 
-> ⚠️ With `cnameStrategy: Follow`, cert-manager follows *any* CNAME record
-> found at `_acme-challenge.<domain>`, including one synthesized by a
-> wildcard record. For example, a record like
-> `*.example.com IN CNAME lb.example.org` also answers CNAME queries for
-> `_acme-challenge.example.com`, so cert-manager will try to create the
-> challenge TXT record at `lb.example.org` — typically failing with an error
-> such as Route 53's
+> ⚠️ Since cert-manager v1.22, `cnameStrategy: Follow` does not follow a CNAME
+> record that a wildcard record synthesizes for `_acme-challenge.<domain>`.
+> For example, a record like `*.example.com IN CNAME lb.example.org` also
+> answers CNAME queries for `_acme-challenge.example.com`, but cert-manager
+> creates the challenge TXT record at `_acme-challenge.example.com` in that
+> domain's own zone instead of at `lb.example.org`. To delegate challenges to
+> another zone, create an explicit CNAME record at `_acme-challenge.<domain>`
+> whose target differs from the wildcard record's target. cert-manager treats a
+> CNAME whose target matches the wildcard record's target as synthesized, and
+> does not follow it.
+> cert-manager v1.21 and earlier follow synthesized CNAME records, and then
+> typically fail with an error such as Route 53's
 > `RRSet with DNS name lb.example.org. is not permitted in zone example.com.`.
-> To avoid this, create an explicit record at `_acme-challenge.<domain>`
-> (an exact-match name prevents wildcard synthesis), or use the default
-> `cnameStrategy: None` if you are not delegating challenges to another
-> zone.
 
 
 ## Supported DNS01 providers

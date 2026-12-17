@@ -232,8 +232,9 @@ spec:
     # defaults to RSA 2048 if privateKey is omitted.
     algorithm: ECDSA
     size: 256
-  # ACM rejects the key encipherment usage for ECDSA keys, but cert-manager
-  # requests it by default. Set the usages explicitly to leave it out.
+  # ACM rejects the key encipherment usage for ECDSA keys. cert-manager v1.22
+  # and later leave it out by default; on v1.21 and earlier, set the usages
+  # explicitly to leave it out.
   usages:
     - digital signature
     - server auth
@@ -266,7 +267,8 @@ These problems are specific to ACM ACME endpoints:
 - **The Order fails with `urn:ietf:params:acme:error:dns`.**
   The validation CNAME record has been removed or changed. Recreate it.
 - **The Order fails with `badCSR` and `Disallowed Key Usage: keyEncipherment`.**
-  The Certificate uses an ECDSA key with cert-manager's default usages.
+  The Certificate uses an ECDSA key with the default usages of cert-manager v1.21 or earlier,
+  or sets `key encipherment` in `usages`.
   Set `usages` to `digital signature` and `server auth`, as shown in Step 6.
 - **The Order fails with `urn:ietf:params:acme:error:unauthorized` or a similar rejection.**
   The requested domain is not covered by a `VALID` domain validation on this endpoint,
