@@ -162,10 +162,17 @@ See [Securing Ingress Resources](../../usage/ingress.md) and
 
 ### Rolling back
 
-A cert-manager release older than v1.22 expects a P-256 key when
-`spec.privateKey.size` is unset. After a rollback, it treats the P-384 key of
-each such Certificate as not matching the spec, and those Certificates all
-become not `Ready` at once:
+If you need to roll back, roll back to cert-manager v1.21.4 or later.
+v1.21.4 accepts a P-384 key when `spec.privateKey.size` is unset, so it does
+not re-issue or block the Certificates that moved to P-384 on v1.22.
+Those Certificates keep their P-384 key until they are next issued. v1.21
+still generates P-256 keys by default, so with `rotationPolicy: Always` they
+return to P-256 at their next renewal.
+
+A cert-manager release older than v1.21.4 expects a P-256 key when
+`spec.privateKey.size` is unset. After a rollback to one of those releases, it
+treats the P-384 key of each such Certificate as not matching the spec, and
+those Certificates all become not `Ready` at once:
 
 - With `rotationPolicy: Always`, cert-manager re-issues each of them with a
   new P-256 key.
@@ -173,11 +180,11 @@ become not `Ready` at once:
   Certificate stays not `Ready` and stops renewing, with a
   `CannotRegenerateKey` event, until you change it.
 
-To avoid this, set `spec.privateKey.size: 384` on those Certificates — the
-size of the key they already hold — *before* you roll back. For Certificates
-managed by the Ingress or Gateway shim, set the
-`cert-manager.io/private-key-size: "384"` annotation on the Ingress, Gateway
-or ListenerSet that owns the Certificate instead.
+If you must roll back to a release older than v1.21.4, first set
+`spec.privateKey.size: 384` on those Certificates, which is the size of the
+key they already hold. For Certificates managed by the Ingress or Gateway
+shim, set the `cert-manager.io/private-key-size: "384"` annotation on the
+Ingress, Gateway or ListenerSet that owns the Certificate instead.
 
 ## Next Steps
 
