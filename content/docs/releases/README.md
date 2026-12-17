@@ -28,7 +28,7 @@ should be stable enough to run.
 
 | Release  | Release Date | End of Life     | [Supported Kubernetes / OpenShift Versions][s] | [Tested Kubernetes Versions][test] |
 |:--------:|:------------:|:---------------:|:----------------------------------------------:|:----------------------------------:|
-| 1.23     | ~Apr 2027    | Release of 1.25 | TBD                                             | TBD                                 |
+| 1.23     | ~Apr 2027    | Release of 1.25 | TBD                                            | TBD                                |
 
 Dates in the future are not firm commitments and are subject to change.
 
