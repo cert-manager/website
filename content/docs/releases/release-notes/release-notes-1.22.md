@@ -93,6 +93,7 @@ See [Post-quantum cryptography](../../usage/post-quantum.md) for how to enable i
   ([cert-manager/cert-manager#9060](https://github.com/cert-manager/cert-manager/pull/9060)).
   The new `status.acme.ari.certID` field lets cert-manager fetch ARI again after each issuance
   ([cert-manager/cert-manager#9203](https://github.com/cert-manager/cert-manager/pull/9203)).
+  See [ACME Renewal Information (ARI)](../../configuration/acme/README.md#acme-renewal-information-ari) for how to enable ARI.
 - **DNS-01 nameservers per solver:** a new `nameservers` field on the DNS-01 solver overrides the global `--dns01-recursive-nameservers` flag. It accepts plain DNS and DNS-over-HTTPS addresses
   ([cert-manager/cert-manager#8766](https://github.com/cert-manager/cert-manager/pull/8766)).
 - **Wildcard CNAMEs:** `cnameStrategy: Follow` no longer follows a CNAME that a wildcard record such as `*.example.com` synthesizes.
