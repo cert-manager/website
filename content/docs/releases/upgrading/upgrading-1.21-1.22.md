@@ -5,7 +5,12 @@ description: 'cert-manager installation: Upgrading v1.21 to v1.22'
 
 Before upgrading cert-manager from 1.21 to 1.22, please read the following important notes about breaking changes in 1.22.
 
-Upgrading does not reissue your existing certificates. Most of these changes take effect when a Certificate is next issued, or when you next edit it.
+Upgrading does not reissue most existing certificates. Most of these changes take effect when a Certificate is next issued, or when you next edit it. There are four exceptions:
+
+- A Certificate whose `spec.nameConstraints` changed since it was last issued is reissued ([cert-manager/cert-manager#9626](https://github.com/cert-manager/cert-manager/pull/9626)).
+- If you upgrade from v1.21.3 or earlier, a Certificate managed by the Ingress, Gateway or ListenerSet shim whose DNS names contain duplicates is updated, which can trigger a reissue ([cert-manager/cert-manager#9627](https://github.com/cert-manager/cert-manager/pull/9627)).
+- A Certificate managed by the Ingress, Gateway or ListenerSet shim whose `cert-manager.io/alt-names` annotation has whitespace after a comma is updated, which can trigger a reissue ([cert-manager/cert-manager#9306](https://github.com/cert-manager/cert-manager/pull/9306)).
+- If you enable the alpha `ListenerSets` feature gate, a Certificate managed by the ListenerSet shim is updated, which can trigger a reissue, if its parent Gateway sets `cert-manager.io/private-key-algorithm` or `cert-manager.io/private-key-size` and the ListenerSet sets neither, because a ListenerSet now inherits them ([cert-manager/cert-manager#9684](https://github.com/cert-manager/cert-manager/pull/9684)). To keep the current key, set `cert-manager.io/private-key-algorithm: RSA` on the ListenerSet before you upgrade, and also `cert-manager.io/private-key-size` if the Certificate does not use the default RSA size of 2048, so that the ListenerSet does not inherit the Gateway's values.
 
 1. **The default curve for ECDSA private keys has changed from P-256 to P-384.**
 
@@ -13,7 +18,7 @@ Upgrading does not reissue your existing certificates. Most of these changes tak
    without setting `spec.privateKey.size`. P-256 remains fully supported; only
    the implicit default has changed.
 
-   **Upgrading does not re-issue anything by itself.** A stored P-256 key still
+   **This change does not re-issue anything by itself.** A stored P-256 key still
    satisfies a Certificate that leaves `spec.privateKey.size` unset, so
    affected Certificates stay `Ready` and keep their current key and
    certificate. They move to P-384 the next time they are issued.
@@ -37,8 +42,22 @@ Upgrading does not reissue your existing certificates. Most of these changes tak
    requests only the `digital signature` key usage, as RFC 8813 and RFC 8410
    require. Previously it also requested `key encipherment`.
 
+   Certificates managed by the Ingress or Gateway shim always have
+   `spec.usages` set. In v1.22 the shim sets `digital signature` only when the
+   Ingress, Gateway or ListenerSet sets `cert-manager.io/private-key-algorithm`
+   to `ECDSA` or `Ed25519` and does not set `cert-manager.io/usages`. The shim
+   does not change the usages of a Certificate it created before the upgrade,
+   so that Certificate keeps requesting `key encipherment` until the shim
+   updates it for another reason. To move it sooner, delete the Certificate,
+   let the shim re-create it, and then run `cmctl renew` on it. If the
+   controller runs with `--enable-certificate-owner-ref` (Helm value
+   `enableCertificateOwnerRef: true`), deleting the Certificate also deletes
+   its Secret, so the Ingress or Gateway has no certificate until the new one
+   is issued.
+
    External issuers that check the CSR key usages with the cert-manager
-   library will reject these requests until they are updated. This includes
+   library will reject requests from ECDSA and Ed25519 Certificates with no
+   `spec.usages` until they are updated. This includes
    issuers built with issuer-lib that call `CertificateTemplate()`
    ([cert-manager/issuer-lib#572](https://github.com/cert-manager/issuer-lib/issues/572)).
    If you use such an issuer, check that it has been updated before you
@@ -51,6 +70,10 @@ Upgrading does not reissue your existing certificates. Most of these changes tak
        - digital signature
        - key encipherment
    ```
+
+   Certificates managed by the Ingress or Gateway shim are not affected,
+   because the shim always sets `spec.usages`, and the CertificateRequest
+   carries those usages.
 
    > 📖 Read [ECDSA and Ed25519 Certificates no longer request `key encipherment`](../release-notes/release-notes-1.22.md#ecdsa-and-ed25519-certificates-no-longer-request-key-encipherment)
    > for more information.
@@ -69,8 +92,23 @@ Upgrading does not reissue your existing certificates. Most of these changes tak
    - invalid CIDRs in `spec.nameConstraints`;
    - a `windowDuration` that is not greater than 0 in `spec.renewal.windows`;
    - a DNS-01 solver that sets `acmeDNS` together with another provider;
-   - a `spec.literalSubject` that does not follow RFC 4514;
-   - PEM blocks whose label does not match their contents.
+   - a `spec.literalSubject` that does not follow RFC 4514.
+
+   The `spec.literalSubject` check also applies to Certificates that already
+   exist. cert-manager parses `spec.literalSubject` whenever it creates a CSR,
+   and the webhook checks it on every update. So a Certificate whose
+   `literalSubject` no longer parses fails to renew, and cannot be updated
+   until you fix the field. Check the `spec.literalSubject` of your existing
+   Certificates, not only your manifests.
+
+   cert-manager also rejects PEM certificate data that contains a block not
+   labelled `CERTIFICATE` (or the legacy `X509 CERTIFICATE` or
+   `X.509 CERTIFICATE`), and a CSR whose block is not labelled
+   `CERTIFICATE REQUEST` (or the legacy `NEW CERTIFICATE REQUEST`), even if
+   the block's contents are valid. This applies wherever cert-manager reads
+   the data, for example a CA Issuer's Secret or a cainjector source, not only
+   in the webhook, so the exception for existing resources does not apply.
+   Check those Secrets before you upgrade.
 
    > 📖 Read [Stricter validation](../release-notes/release-notes-1.22.md#stricter-validation)
    > for more information.
@@ -80,7 +118,9 @@ Upgrading does not reissue your existing certificates. Most of these changes tak
 
    If you delegate DNS-01 challenges with a wildcard record such as
    `*.example.com`, create an explicit CNAME record at
-   `_acme-challenge.<domain>` instead.
+   `_acme-challenge.<domain>` instead. Its target must differ from the
+   wildcard record's target: cert-manager treats a CNAME whose target matches
+   the wildcard record's target as synthesized, and does not follow it.
 
    > 📖 Read [ACME](../release-notes/release-notes-1.22.md#acme) for more
    > information.
@@ -155,8 +195,14 @@ spec:
 For Certificates managed by the Ingress or Gateway shim, set the
 `cert-manager.io/private-key-size` annotation on the Ingress, Gateway or
 ListenerSet that owns the Certificate instead, because the shim overwrites
-manual edits to the Certificate it manages. A ListenerSet does not inherit
-this annotation from its parent Gateway, so set it on the ListenerSet itself.
+manual edits to the Certificate it manages. A ListenerSet inherits
+`cert-manager.io/private-key-algorithm` and `cert-manager.io/private-key-size`
+from its parent Gateway as a pair, and only when it sets neither of them. If a
+ListenerSet sets neither, set the size on the parent Gateway. If it sets
+either one, set both on the ListenerSet: a ListenerSet that sets only
+`cert-manager.io/private-key-size` does not inherit `ECDSA` from the Gateway,
+so the shim treats the size as an RSA key size, rejects `256` with a
+`BadConfig` event, and stops updating the ListenerSet's Certificates.
 See [Securing Ingress Resources](../../usage/ingress.md) and
 [Securing Gateway Resources](../../usage/gateway.md).
 
@@ -168,6 +214,14 @@ not re-issue or block the Certificates that moved to P-384 on v1.22.
 Those Certificates keep their P-384 key until they are next issued. v1.21
 still generates P-256 keys by default, so with `rotationPolicy: Always` they
 return to P-256 at their next renewal.
+
+If you enabled the `ListenerSets` feature gate, v1.21 does not apply the parent
+Gateway's `cert-manager.io/private-key-algorithm` and
+`cert-manager.io/private-key-size` annotations to a ListenerSet. A Certificate
+that got them from the Gateway is updated to the ListenerSet's own annotations
+(by default an RSA key) and reissued. To avoid this, before you roll back, set
+the annotations that the ListenerSet inherits from the Gateway on the
+ListenerSet itself, with the Gateway's values.
 
 A cert-manager release older than v1.21.4 expects a P-256 key when
 `spec.privateKey.size` is unset. After a rollback to one of those releases, it
