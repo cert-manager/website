@@ -332,8 +332,8 @@ Once an X.509 certificate has been issued, cert-manager will calculate the renew
 In addition to `spec.renewBefore` and `spec.renewBeforePercentage`, cert-manager supports
 configuring *when* renewal is allowed to happen by using `spec.renewal`.
 
-This is useful when you want certificate renewals to happen only during approved maintenance
-periods, business hours, or other time windows.
+This is useful when you prefer certificate renewals to happen at particular times, such as
+off-peak hours or business hours. Renewal windows express a preference, not a guarantee.
 
 #### Overview
 
@@ -397,12 +397,30 @@ cert-manager first calculates the certificate's renewal time in the usual way:
 - or using `spec.renewBefore`
 - or using `spec.renewBeforePercentage`
 
-If `spec.renewal.windows` is configured, cert-manager will only renew the certificate during
-one of the matching windows. Each window starts at the time matched by `cron` and remains open
+If `spec.renewal.windows` is configured, cert-manager renews the certificate during
+one of the matching windows, if one opens before the certificate expires. Each window starts at the time matched by `cron` and remains open
 for `windowDuration`.
 
 If multiple windows are configured, renewal may happen in any matching window that occurs after
 the calculated renewal time and before the certificate expires.
+
+#### Renewal windows and ACME Renewal Information (ARI)
+
+ACME Renewal Information ([RFC 9773](https://www.rfc-editor.org/rfc/rfc9773)) lets an ACME
+server suggest when to renew a certificate. cert-manager supports it behind the `ACMEUseARI`
+feature gate, which is disabled by default.
+
+When ARI is in use, the suggested window from the ACME server takes precedence over
+`spec.renewal.windows`. cert-manager uses a renewal window only if it coincides with the
+suggested window. Otherwise it renews within the suggested window, even though no renewal
+window is open.
+
+This matters most for short-lived certificates, where a weekly renewal window can easily
+miss the suggested window.
+
+How ARI and renewal windows should work together is still being decided, in
+[#9639](https://github.com/cert-manager/cert-manager/issues/9639). Please comment there if
+you use both.
 
 #### Disabling automatic renewal
 
