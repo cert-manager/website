@@ -14,7 +14,7 @@ Available Commands:
   help        Help about any command
 
 Flags:
-  -h, --help                           help for startupapicheck
+  -h, --help[=true|false]              help for startupapicheck
       --log-flush-frequency duration   Maximum number of seconds between log flushes (default 5s)
       --logging-format string          Sets the log format. Permitted formats: "json" (gated by LoggingBetaOptions), "text". (default "text")
   -v, --v Level[=2]                    number for the log level verbosity
