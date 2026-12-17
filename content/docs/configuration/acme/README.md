@@ -185,6 +185,89 @@ which in the case of Let's Encrypt, is the `classic` profile.
 
 [rfc]: https://datatracker.ietf.org/doc/draft-aaron-acme-profiles/
 
+### ACME Renewal Information (ARI)
+
+> ℹ️ This feature is available in cert-manager `>= v1.21.0`.
+> It is an alpha feature and is disabled by default.
+
+An ACME server *may* suggest when each certificate should be renewed.
+This lets the server spread renewals over time, and ask for an early renewal
+when it plans to revoke a certificate.
+
+To use it, enable the `ACMEUseARI` feature gate on the cert-manager controller:
+
+```yaml
+# values.yaml
+config:
+  featureGates:
+    ACMEUseARI: true
+```
+
+The corresponding Helm command is:
+
+```sh
+helm upgrade --install cert-manager oci://quay.io/jetstack/charts/cert-manager \
+  --namespace cert-manager \
+  --set config.featureGates.ACMEUseARI=true
+```
+
+No change to your `Issuer` or `ClusterIssuer` is needed.
+
+You can find out if your ACME server supports ARI by downloading the directory object.
+For example:
+
+```bash
+curl -fsSL https://acme-staging-v02.api.letsencrypt.org/directory
+```
+
+If ARI is supported you will see "renewalInfo" among the fields of the JSON object.
+If it is not supported, cert-manager renews the certificate at the usual time,
+which is set by `renewBefore` or `renewBeforePercentage`.
+
+When the feature gate is enabled and the ACME server supports ARI:
+
+- cert-manager asks the server for the suggested renewal window of each certificate,
+  and asks again as often as the server requests.
+- It chooses a random time inside that window and renews the certificate then.
+  The `renewBefore` and `renewBeforePercentage` fields are not used.
+- The renewal order tells the server which certificate it replaces.
+
+The `Certificate` status shows what the server suggested:
+
+```yaml
+status:
+  renewalTime: "2026-03-03T09:43:19Z"
+  acme:
+    ari:
+      suggestedWindow:
+        start: "2026-03-02T00:00:00Z"
+        end: "2026-03-07T00:00:00Z"
+      lastChecked: "2026-01-01T00:00:00Z"
+      nextCheck: "2026-01-01T06:00:00Z"
+```
+
+If cert-manager cannot fetch the renewal information, it records the error in
+`status.acme.ari.lastError` and in a Warning event on the `Certificate`.
+
+To turn ARI off for one issuer, set `renewalInformationSource` to `None`.
+This field is available in cert-manager `>= v1.22.0`:
+
+```yaml
+apiVersion: cert-manager.io/v1
+kind: ClusterIssuer
+metadata:
+  name: letsencrypt-staging
+spec:
+  acme:
+    server: https://acme-staging-v02.api.letsencrypt.org/directory
+    renewalInformationSource: None
+```
+
+> ⚠️ When ARI is in use, the suggested window takes precedence over `spec.renewal.windows`.
+> See [Renewal windows and ACME Renewal Information](../../usage/certificate.md#renewal-windows-and-acme-renewal-information-ari).
+>
+> 📖 Read [RFC 9773: ACME Renewal Information](https://www.rfc-editor.org/rfc/rfc9773) to learn more.
+
 ### External Account Bindings
 
 cert-manager supports using External Account Bindings with your ACME account.

@@ -408,7 +408,9 @@ the calculated renewal time and before the certificate expires.
 
 ACME Renewal Information ([RFC 9773](https://www.rfc-editor.org/rfc/rfc9773)) lets an ACME
 server suggest when to renew a certificate. cert-manager supports it behind the `ACMEUseARI`
-feature gate, which is disabled by default.
+feature gate, which is disabled by default. See
+[ACME Renewal Information](../configuration/acme/README.md#acme-renewal-information-ari)
+for how to enable it.
 
 When ARI is in use, the suggested window from the ACME server takes precedence over
 `spec.renewal.windows`. cert-manager uses a renewal window only if it coincides with the
