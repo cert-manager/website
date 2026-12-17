@@ -44,9 +44,15 @@ networkPolicy:
   egress:
 
   # Required: Kubernetes API requests.
-  # Use port 6443 on OpenShift clusters.
+  # Port 443 is the port of the `kubernetes` Service.
+  # Port 6443 is the port that the API server listens on in many clusters,
+  # including OpenShift, kubeadm and kind clusters.
+  # Some network plugins apply the policy after the Service address has been
+  # translated to the API server address, so both ports are needed.
   - ports:
     - port: 443
+      protocol: TCP
+    - port: 6443
       protocol: TCP
 
   # Required: DNS look ups.
