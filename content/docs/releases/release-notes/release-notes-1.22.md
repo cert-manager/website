@@ -5,25 +5,11 @@ description: 'cert-manager release notes: cert-manager 1.22'
 
 cert-manager is the easiest way to automatically manage certificates in Kubernetes and OpenShift clusters.
 
-cert-manager 1.22 includes:
+cert-manager 1.22 changes the default ECDSA curve to P-384, adds alpha support for ML-DSA (post-quantum) private keys, and adds an experimental Helm option to use the external Vault issuer.
+It also gives you more control over ACME Renewal Information (ARI) and DNS-01 checks, and it validates Certificates and Issuers more strictly.
 
-**New features:**
-- Alpha support for ML-DSA (post-quantum) private keys, behind the `MLDSAPrivateKeys` feature gate
-- Per-issuer control of ACME Renewal Information (ARI) with `renewalInformationSource`, and `status.acme.ari.certID` on Certificates
-- Per-solver DNS-01 propagation check nameservers, including DNS-over-HTTPS
-- An optional `workspaceID` field on the Venafi NGTS issuer
-- An experimental Helm option, `externalIssuers.vault`, which installs the external [vault-issuer](https://github.com/cert-manager/vault-issuer) in place of the in-tree Vault issuer
-- Configurable PEM size limits on the webhook
-- Metrics for dynamically generated serving certificates, and a `certmanager_build_info` metric
-- An `EXPIRATION` column in `kubectl get certificate -o wide`
-- A PROXY protocol listener option on the ACME HTTP-01 solver
-
-**Breaking and potentially breaking changes:**
-- ECDSA Certificates now default to the P-384 curve instead of P-256
-- ECDSA and Ed25519 Certificates with no `spec.usages` no longer request `key encipherment`
-- Stricter validation of Certificates, CertificateRequests and Issuers
-- `cnameStrategy: Follow` no longer follows CNAME records synthesized by a wildcard record
-- ACME HTTP-01 solver images older than v1.22 crash when the controller uses a non-default log format
+Some of these changes can break an existing setup.
+Read [Upgrading from v1.21 to v1.22](../upgrading/upgrading-1.21-1.22.md) before you upgrade.
 
 ## Major Themes
 
