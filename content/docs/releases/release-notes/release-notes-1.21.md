@@ -147,7 +147,7 @@ v1.22 changes the default ECDSA curve to P-384.
 v1.21.4 accepts a P-384 key when `spec.privateKey.size` is not set, so it does not re-issue or block those Certificates after a rollback.
 If you need to roll back from v1.22, roll back to v1.21.4 or later.
 
-It also fixes several ACME bugs, most of them in the alpha ARI feature.
+It also fixes several ACME bugs, two of them in the alpha ARI feature.
 It updates Go and several dependencies to fix reported security vulnerabilities,
 including [CVE-2026-97054](https://pkg.go.dev/vuln/GO-2026-6859) in `net/http`.
 
@@ -160,14 +160,14 @@ Changes since `v1.21.3`:
 ### Bug or Regression
 
 - A Certificate with `algorithm: ECDSA` and no `size` now accepts an existing P-384 private key, so that a rollback from cert-manager v1.22 does not re-issue or block such Certificates. ([`#9765`](https://github.com/cert-manager/cert-manager/pull/9765), [`@wallrj`](https://github.com/wallrj))
-- ACME: when the `ACMEUseARI` feature gate is enabled, the trigger controller no longer fails on a Certificate with no `status.renewalTime` when it writes the `Issuing` condition message. ([`#9748`](https://github.com/cert-manager/cert-manager/pull/9748), [`@mvanhorn`](https://github.com/mvanhorn))
+- The trigger controller's `Issuing` condition and event message now names the renewal time that triggered the renewal, instead of reading `renewal was scheduled at <nil>` when `status.renewalTime` is not set. ([`#9748`](https://github.com/cert-manager/cert-manager/pull/9748), [`@mvanhorn`](https://github.com/mvanhorn))
 - ACME: when the `ACMEUseARI` feature gate is enabled, retry a renewal Order without `replaces` when the ACME server rejects it as `unauthorized`, as Let's Encrypt does if the replaced certificate was issued to another account, instead of failing the Order ([`#9746`](https://github.com/cert-manager/cert-manager/pull/9746), [`@usmanmateen`](https://github.com/usmanmateen))
 - The readiness controller no longer records a false "ACME client for issuer not initialised/available" error (or Warning event) for ARI before an issuer's ACME account is ready. ([`#9747`](https://github.com/cert-manager/cert-manager/pull/9747), [`@NUAAwqy`](https://github.com/NUAAwqy))
 - Fixed ACME order finalization against servers that omit the `Location` header from the finalize response, such as Pebble v2.9.0 and later. Previously each finalization failed once and was retried, and the retry could mark the Order as failed.
   The ACME client interface in `pkg/acme/client` gains a `CreateCertFromOrder` method, and `CreateOrderCert` is deprecated. ([`#9558`](https://github.com/cert-manager/cert-manager/pull/9558), [`@wallrj-cyberark`](https://github.com/wallrj-cyberark))
 - Fixed a bug that left `status.acme.uri` empty on ACME Issuers and ClusterIssuers when the ACME server does not return the account's contact email, as is the case with Let's Encrypt. ([`#9762`](https://github.com/cert-manager/cert-manager/pull/9762), [`@wallrj`](https://github.com/wallrj))
 - Fixed an issue where rotating a Certificate's next private key while a CertificateRequest was in flight could mark the issuance as failed and delay it by a backoff, instead of waiting for the request to be rebuilt against the new key. ([`#9554`](https://github.com/cert-manager/cert-manager/pull/9554), [`@thc1006`](https://github.com/thc1006))
-- The Ingress, Gateway and ListenerSet shims deduplicate SANs after merging hosts and annotations, preserving first-seen order. DNS names and email addresses use exact-string comparison; IP addresses use parsed-address comparison. Existing Certificates with duplicate DNS names are updated. This can trigger re-issuance when the current CertificateRequest contains the duplicate names. IP-only differences do not trigger an update, so existing duplicate IP SANs can remain until another compared field changes. ([`#9733`](https://github.com/cert-manager/cert-manager/pull/9733), [`@askalf`](https://github.com/askalf))
+- The Ingress, Gateway and ListenerSet shims deduplicate SANs after merging hosts and annotations, preserving first-seen order. DNS names and email addresses use exact-string comparison; IP addresses use parsed-address comparison. Existing Certificates with duplicate DNS names are updated. This can trigger re-issuance when the current CertificateRequest contains the duplicate names. IP-only and email-only differences do not trigger an update, so existing duplicate IP and email SANs can remain until another compared field changes. ([`#9733`](https://github.com/cert-manager/cert-manager/pull/9733), [`@askalf`](https://github.com/askalf))
 
 ### Other (Cleanup or Flake)
 
@@ -175,7 +175,7 @@ Changes since `v1.21.3`:
 - Upgrade Go to 1.27.5. Projects that import the cert-manager Go module at v1.21 now need Go 1.27. ([`#9707`](https://github.com/cert-manager/cert-manager/pull/9707), [`@wallrj`](https://github.com/wallrj))
 - Bump `golang.org/x/net` to v0.64.0 to fix reported security vulnerabilities ([`#9531`](https://github.com/cert-manager/cert-manager/pull/9531), [`#9729`](https://github.com/cert-manager/cert-manager/pull/9729))
 - Bump `github.com/go-jose/go-jose/v4` to v4.1.6 to fix reported security vulnerabilities ([`#9528`](https://github.com/cert-manager/cert-manager/pull/9528))
-- Bump `golang.org/x/crypto` to v0.59.0 to fix a reported security vulnerability ([`#9584`](https://github.com/cert-manager/cert-manager/pull/9584))
+- Bump `golang.org/x/crypto` to v0.60.0 to fix a reported security vulnerability ([`#9584`](https://github.com/cert-manager/cert-manager/pull/9584), [`#9729`](https://github.com/cert-manager/cert-manager/pull/9729))
 - Bump `go.opentelemetry.io/otel/sdk` to v1.47.0 to fix a reported security vulnerability ([`#9603`](https://github.com/cert-manager/cert-manager/pull/9603))
 - Bump `github.com/go-openapi/swag/yamlutils` to v0.27.1 to fix a reported security vulnerability ([`#9738`](https://github.com/cert-manager/cert-manager/pull/9738))
 - Update distroless base images ([`#9516`](https://github.com/cert-manager/cert-manager/pull/9516), [`#9543`](https://github.com/cert-manager/cert-manager/pull/9543), [`#9570`](https://github.com/cert-manager/cert-manager/pull/9570), [`#9596`](https://github.com/cert-manager/cert-manager/pull/9596), [`#9642`](https://github.com/cert-manager/cert-manager/pull/9642), [`#9657`](https://github.com/cert-manager/cert-manager/pull/9657), [`#9694`](https://github.com/cert-manager/cert-manager/pull/9694), [`#9713`](https://github.com/cert-manager/cert-manager/pull/9713))
