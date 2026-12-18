@@ -21,8 +21,8 @@ should be stable enough to run.
 
 | Release  | Release Date | End of Life     | [Supported Kubernetes / OpenShift Versions][s] | [Tested Kubernetes Versions][test] |
 |:--------:|:------------:|:---------------:|:----------------------------------------------:|:----------------------------------:|
-| [1.22][] | Dec 17, 2026 | Release of 1.24 | 1.34 → 1.38 / 4.21 → 4.23                      | 1.34 → 1.37                        |
-| [1.21][] | Jul 08, 2026 | Release of 1.23 | 1.33 → 1.36 / 4.20 → 4.22                      | 1.33 → 1.36                        |
+| [1.22][] | Dec 17, 2026 | Release of 1.24 | 1.34 → 1.38 / 4.21 → 5.0                       | 1.34 → 1.37                        |
+| [1.21][] | Jul 08, 2026 | Release of 1.23 | 1.33 → 1.36 / 4.20 → 5.0                       | 1.33 → 1.36                        |
 
 ## Upcoming releases
 
@@ -239,21 +239,24 @@ The "Oldest Kubernetes Release" is the oldest release we deemed relevant to the 
 
 ### OpenShift
 
-cert-manager supports OpenShift 4 based on the version of Kubernetes
-that each release maps to.
+cert-manager supports OpenShift 4 and OpenShift 5 based on the version of Kubernetes
+that each release maps to. OpenShift 5.0 follows OpenShift 4.22.
 
 For convenience, the following table shows these version mappings:
 
 | OpenShift versions | Kubernetes version |
 |:------------------:|--------------------|
+| 5.0                | 1.36               |
+| 4.22, 4.22 EUS     | 1.35               |
+| 4.21               | 1.34               |
 | 4.20, 4.20 EUS     | 1.33               |
 | 4.19               | 1.32               |
 | 4.18, 4.18 EUS     | 1.31               |
 | 4.17               | 1.30               |
 | 4.16, 4.16 EUS     | 1.29               |
 
-Note that some OpenShift versions listed above may be predicted, since an updated version of OpenShift may
-not yet be available for the latest Kubernetes releases.
+The supported releases table lists only OpenShift versions which have been released. An OpenShift version
+may not yet be available for the latest Kubernetes releases that cert-manager supports.
 
 The last version of cert-manager to support OpenShift 3 was cert-manager 1.2, which is
 no longer maintained.
