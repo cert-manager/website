@@ -1,18 +1,18 @@
 package main
 
-// This tool generates release notes for cert-manager using the k8s.io/release/pkg/notes package.
+// This tool generates release notes for cert-manager from the release-note
+// blocks of the pull requests merged between two revisions.
 // It creates or updates a Markdown file with a structured template, including sections for
 // major themes, contributors, maintainers, steering committee, and a changelog.
 // The changelog section is updated to include changes since the previous version.
 // Usage example:
-//   go run main.go -release-version v1.19.0 -previous-version v1.18.2 -release-notes-dir ./docs/release -verbose
+//   go run . -release-version v1.19.0 -release-notes-dir ../../content/docs/releases/release-notes
 
 import (
 	"bytes"
 	"flag"
 	"fmt"
 	"log"
-	"net/http"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -21,9 +21,6 @@ import (
 
 	"github.com/blang/semver/v4"
 	"k8s.io/apimachinery/pkg/util/sets"
-	"k8s.io/release/pkg/notes"
-	"k8s.io/release/pkg/notes/document"
-	notesoptions "k8s.io/release/pkg/notes/options"
 )
 
 // maintainers is a set of GitHub handles of cert-manager maintainers.
@@ -84,47 +81,41 @@ TODO
 {/* END changelog */}
 `
 
-// changelogTemplate is the template used to render the changelog section for a specific version.
-// It is used with the k8s.io/release/pkg/notes/document.RenderMarkdownTemplate function.
-var changelogTemplate = `
-## ` + "`" + `{{ .CurrentRevision }}` + "`" + `
-
-Changes since ` + "`" + `{{ .PreviousRevision }}` + "`" + `:
-{{ range .Notes }}
-### {{.Kind | prettyKind}}
-
-{{range $note := .NoteEntries }}{{println "-" $note}}{{end}}
-{{- end -}}
-`
-
 // config holds the configuration for the release notes generation.
 type config struct {
 	releaseVersionFlag string
 	releaseVersion     semver.Version
 	previousVersion    semver.Version
 	releaseNotesDir    string
-	notes              *notesoptions.Options
+	githubOrg          string
+	githubRepo         string
+	startRev           string
+	endRev             string
+	force              bool
+	github             *githubClient
 }
 
 // newConfig creates a new config with default values.
 func newConfig() config {
-	k8sReleaseNotesConfig := notesoptions.New()
-	k8sReleaseNotesConfig.AddMarkdownLinks = true
-	k8sReleaseNotesConfig.Pull = true
-	k8sReleaseNotesConfig.ListReleaseNotesV2 = true
 	return config{
-		notes: k8sReleaseNotesConfig,
+		github: &githubClient{baseURL: "https://api.github.com", token: os.Getenv("GITHUB_TOKEN")},
 	}
+}
+
+// repo returns the "org/repo" name of the cert-manager repository.
+func (o *config) repo() string {
+	return o.githubOrg + "/" + o.githubRepo
 }
 
 // Bind binds the config to the command line flags.
 func (o *config) Bind(fs *flag.FlagSet) {
 	fs.StringVar(&o.releaseVersionFlag, "release-version", "", "The version for which to generate release notes (e.g. v1.19.0)")
 	fs.StringVar(&o.releaseNotesDir, "release-notes-dir", ".", "The directory where release notes files are stored")
-	fs.StringVar(&o.notes.GithubOrg, "github-org", "cert-manager", "The GitHub organization where the cert-manager repository is located")
-	fs.StringVar(&o.notes.GithubRepo, "github-repo", "cert-manager", "The GitHub repository name for cert-manager")
-	fs.StringVar(&o.notes.StartRev, "start-rev", "", "The first revision to include in the release notes")
-	fs.StringVar(&o.notes.EndRev, "end-rev", "", "The last revision to include in the release notes")
+	fs.StringVar(&o.githubOrg, "github-org", "cert-manager", "The GitHub organization where the cert-manager repository is located")
+	fs.StringVar(&o.githubRepo, "github-repo", "cert-manager", "The GitHub repository name for cert-manager")
+	fs.StringVar(&o.startRev, "start-rev", "", "The revision of the previous release. Defaults to the tag of the previous version")
+	fs.StringVar(&o.endRev, "end-rev", "", "The last revision to include in the release notes. Defaults to the release tag, then the release branch, then master")
+	fs.BoolVar(&o.force, "force", false, "Regenerate the changelog section for this version if it already exists. This discards any edits made to that section by hand")
 }
 
 // ValidateAndFinalize validates the config and computes derived values.
@@ -139,8 +130,8 @@ func (o *config) ValidateAndFinalize() error {
 		return fmt.Errorf("Invalid release version: %s", err)
 	}
 
-	if o.notes.EndRev == "" {
-		o.notes.EndRev = o.autoDetectEndRev()
+	if o.endRev == "" {
+		o.endRev = o.autoDetectEndRev()
 	}
 
 	if previousVersion, err := computePreviousVersion(o.releaseVersion); err == nil {
@@ -149,12 +140,8 @@ func (o *config) ValidateAndFinalize() error {
 		return fmt.Errorf("failed to compute previous version: %s", err)
 	}
 
-	if o.notes.StartRev == "" {
-		o.notes.StartRev = "v" + o.previousVersion.String()
-	}
-
-	if err := o.notes.ValidateAndFinish(); err != nil {
-		return fmt.Errorf("invalid notes options: %s", err)
+	if o.startRev == "" {
+		o.startRev = "v" + o.previousVersion.String()
 	}
 	return nil
 }
@@ -166,40 +153,13 @@ func (o *config) autoDetectEndRev() string {
 	tag := "v" + o.releaseVersion.String()
 	releaseBranch := fmt.Sprintf("release-%d.%d", o.releaseVersion.Major, o.releaseVersion.Minor)
 	for _, candidate := range []string{tag, releaseBranch, "master"} {
-		if githubRefExists(o.notes.GithubOrg, o.notes.GithubRepo, candidate) {
+		if o.github.refExists(o.repo(), candidate) {
 			log.Printf("Auto-detected end revision: %s", candidate)
 			return candidate
 		}
 		log.Printf("End revision candidate not found: %s", candidate)
 	}
 	return "master"
-}
-
-// githubRefExists reports whether a git ref (tag name or branch name) exists
-// in the given GitHub repository. Uses GITHUB_TOKEN for authentication if set.
-func githubRefExists(org, repo, ref string) bool {
-	// Tags start with "v"; everything else is treated as a branch.
-	var apiRef string
-	if strings.HasPrefix(ref, "v") {
-		apiRef = "tags/" + ref
-	} else {
-		apiRef = "heads/" + ref
-	}
-	url := fmt.Sprintf("https://api.github.com/repos/%s/%s/git/ref/%s", org, repo, apiRef)
-	req, err := http.NewRequest(http.MethodGet, url, nil)
-	if err != nil {
-		return false
-	}
-	if token := os.Getenv("GITHUB_TOKEN"); token != "" {
-		req.Header.Set("Authorization", "Bearer "+token)
-	}
-	req.Header.Set("Accept", "application/vnd.github+json")
-	resp, err := http.DefaultClient.Do(req)
-	if err != nil {
-		return false
-	}
-	resp.Body.Close()
-	return resp.StatusCode == http.StatusOK
 }
 
 func main() {
@@ -224,27 +184,19 @@ func main() {
 	// Migrate legacy files that were created before the tool added markers.
 	finalContent = insertMissingMarkers(finalContent)
 
-	// Skip the expensive release-notes lookup if the release version is already present
-	// in the changelog section.
-	if bytes.Contains(finalContent, []byte(fmt.Sprintf("{/* BEGIN changelog v%s */}", cfg.releaseVersion))) {
-		log.Printf("release version %s already present in changelog, skipping release notes generation", cfg.releaseVersion)
+	// Keep an existing changelog section for this version, because it may
+	// have been edited by hand.
+	authors := sets.New[string]()
+	if bytes.Contains(finalContent, []byte(fmt.Sprintf("{/* BEGIN changelog v%s */}", cfg.releaseVersion))) && !cfg.force {
+		log.Printf("release version %s already present in changelog, skipping release notes generation. Use -force to regenerate it", cfg.releaseVersion)
 	} else {
-		releaseNotes, err := notes.GatherReleaseNotes(cfg.notes)
+		var releaseNotes []releaseNote
+		releaseNotes, authors, err = gatherReleaseNotes(cfg.github, cfg.repo(), cfg.startRev, cfg.endRev)
 		if err != nil {
 			log.Fatalf("failed to gather release notes: %v", err)
 		}
 
-		releaseNotesDocument, err := document.New(releaseNotes, "v"+cfg.previousVersion.String(), "v"+cfg.releaseVersion.String())
-		if err != nil {
-			log.Fatalf("failed to create release notes document: %v", err)
-		}
-
-		changelogContent, err := releaseNotesDocument.RenderMarkdownTemplate("", "", "", "go-template:inline:"+changelogTemplate)
-		if err != nil {
-			log.Fatalf("failed to render changelog: %v", err)
-		}
-
-		changelogContent = quotePRsAndHandles(changelogContent)
+		changelogContent := renderChangelog("v"+cfg.previousVersion.String(), "v"+cfg.releaseVersion.String(), releaseNotes)
 
 		// The changelog section grows as patch versions are released.
 		// Each new patch version is added above the previous ones.
@@ -257,10 +209,16 @@ func main() {
 		}
 	}
 
-	// Extract all changelog sections to find contributors
-	allChangelog := extractAllChangelog(finalContent)
-	nonMaintainerContributors := extractContributors(allChangelog).Difference(maintainers)
-	finalContent = replaceSection(finalContent, "contributors", buildGithubUserList(nonMaintainerContributors))
+	// The contributors are the authors of every PR found in this run, the
+	// people credited in any changelog section, and the people already
+	// listed. The last group keeps the authors of PRs without a release note
+	// which earlier runs found for other versions.
+	contributors := authors.
+		Union(extractContributors(extractAllChangelog(finalContent))).
+		Union(extractContributors(extractSection(finalContent, "contributors"))).
+		Difference(maintainers).
+		Difference(bots)
+	finalContent = replaceSection(finalContent, "contributors", buildGithubUserList(contributors))
 
 	finalContent = replaceSection(finalContent, "maintainers", buildGithubUserList(maintainers))
 	finalContent = replaceSection(finalContent, "steerers", buildGithubUserList(steeringCommittee))
@@ -316,8 +274,6 @@ var reUnversioned = regexp.MustCompile(`(?s){/\* BEGIN changelog \*/}\n(.*?){/\*
 var reVersioned = regexp.MustCompile(`(?s){/\* BEGIN changelog v(\d+\.\d+\.\d+(?:-[0-9A-Za-z-.]+)?) \*/}\s*(.*?)\s*{/\* END changelog v(\d+\.\d+\.\d+(?:-[0-9A-Za-z-.]+)?) \*/}\n`)
 
 var reContributors = regexp.MustCompile(`\[` + "`?" + `@([a-zA-Z0-9_-]+)` + "`?" + `\]`)
-var rePR = regexp.MustCompile(`\[#([0-9]+)\]`)
-var reHandle = regexp.MustCompile(`\[@([a-zA-Z0-9_-]+)\]`)
 var reTopHeading = regexp.MustCompile(`(?m)^## `)
 
 // changelogBlock formats a versioned changelog block.
@@ -529,7 +485,6 @@ func insertMarkerUntilNextHeading(s, after, name string) string {
 		fmt.Sprintf("{/* BEGIN %s */}\n%s\n{/* END %s */}\n", name, existing, name)
 }
 
-
 // ensureReleaseNotesFile creates the release notes file if it does not exist
 func ensureReleaseNotesFile(releaseNotesDir string, version semver.Version) (string, error) {
 	path := filepath.Join(releaseNotesDir, fmt.Sprintf("release-notes-%d.%d.md", version.Major, version.Minor))
@@ -570,18 +525,21 @@ func buildGithubUserList(users sets.Set[string]) string {
 	return b.String()
 }
 
+// extractSection returns the content between {/* BEGIN name */} and {/* END name */}.
+func extractSection(content []byte, name string) []byte {
+	re := regexp.MustCompile(fmt.Sprintf(`(?s){/\* BEGIN %s \*/}(.*?){/\* END %s \*/}`, name, name))
+	if m := re.FindSubmatch(content); m != nil {
+		return m[1]
+	}
+	return nil
+}
+
 // replaceSection replaces the content between {/* BEGIN name */} and {/* END name */} with newContent
 func replaceSection(content []byte, name, newContent string) []byte {
 	re := regexp.MustCompile(fmt.Sprintf(`(?s){/\* BEGIN %s \*/}(.*?){/\* END %s \*/}`, name, name))
 	// ensure single trailing newline around newContent
 	ncontent := strings.TrimRight(newContent, "\n") + "\n"
 	return re.ReplaceAll(content, []byte(fmt.Sprintf("{/* BEGIN %s */}\n%s{/* END %s */}", name, ncontent, name)))
-}
-
-// quotePRsAndHandles quotes PR numbers and GitHub handles for spell checker compatibility
-func quotePRsAndHandles(s string) string {
-	s = rePR.ReplaceAllString(s, "[`#$1`]")
-	return reHandle.ReplaceAllString(s, "[`@$1`]")
 }
 
 // computePreviousVersion computes the previous semantic version.

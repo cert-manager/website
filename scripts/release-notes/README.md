@@ -1,8 +1,8 @@
 # Release Notes Generator
 
-> This tool generates and maintains cert-manager release notes. It gathers
-> changelog entries via the `k8s.io/release` notes tooling, renders a changelog
-> snippet, and updates a templated Markdown release-notes file.
+> This tool generates and maintains cert-manager release notes. It reads the
+> `release-note` block of every PR merged since the previous release, renders a
+> changelog, and updates a templated Markdown release-notes file.
 
 ### Quick overview
 
@@ -32,6 +32,13 @@ make generate-release-notes
 make generate-release-notes CERT_MANAGER_VERSION=v1.21.0
 ```
 
+The tool keeps a changelog which already exists for that version, because you
+may have edited it by hand. To replace it, add `FORCE=true`:
+
+```bash
+make generate-release-notes CERT_MANAGER_VERSION=v1.21.0 FORCE=true
+```
+
 ### Flags
 
 -   `--release-version` : the release version (must be valid semver, leading `v` required).
@@ -40,6 +47,8 @@ make generate-release-notes CERT_MANAGER_VERSION=v1.21.0
     The tool auto-detects in order: release tag → release branch (`release-X.Y`) → `master`,
     so this flag is only needed in unusual cases.
 -   `--start-rev` : override the lower bound ref (default: tag of the previous version).
+-   `--force` : replace the changelog section for this version if it already exists.
+    This discards any edits made to that section by hand.
 -   `--github-org` / `--github-repo` (defaults: `cert-manager` / `cert-manager`).
 
 ### What the tool does
@@ -49,13 +58,36 @@ make generate-release-notes CERT_MANAGER_VERSION=v1.21.0
 3.  Migrates legacy files: if the file contains no tool markers, inserts community
     section markers (`contributors`, `maintainers`, `steerers`) using structural
     heuristics so subsequent passes can manage those sections.
-4.  Uses `k8s.io/release/pkg/notes` to gather categorized notes and render Markdown.
+4.  Lists the PRs merged between the previous release and this one, and reads
+    the `release-note` block and the `kind/` labels of each. See
+    [Which PRs are included](#which-prs-are-included).
 5.  Updates the release-notes file:
     -   Inserts or replaces a versioned changelog section delimited by markers,
         replacing any pre-existing bare `## \`vX.Y.Z\`` heading on first run.
     -   Replaces pre-release sections for the same MAJOR.MINOR.PATCH when appropriate.
     -   Replaces the `contributors`, `maintainers`, and `steerers` sections.
+        Contributors are the authors of all the merged PRs, including those
+        without a release note. Maintainers and bots are left out.
 6.  Writes updates atomically (writes to a `.new` temp file then renames it).
+
+### Which PRs are included
+
+-   The tool follows the first-parent history from `--start-rev` to `--end-rev`
+    and takes the PR number from each commit subject: `Merge pull request #N`,
+    or the last `(#N)` of a squash merge.
+-   A PR with the `release-note-none` label, or with `NONE` in its
+    `release-note` block, has no changelog entry.
+-   The tool prints a warning for a PR which has neither a `release-note` block
+    nor the `release-note-none` label.
+-   The `kind/` label decides the heading. A PR without one goes under
+    `Uncategorized`.
+-   A cherry-pick opened by `cert-manager-bot` is credited to the author of the
+    original PR.
+-   For `vX.Y.0` the previous release is `vX.(Y-1).0`. A PR is left out if
+    `vX.(Y-1).0` already has a cherry-pick of it.
+
+To correct an entry, edit the `release-note` block or the labels of the PR and
+run the tool again with `--force`.
 
 ### Release-notes file markers
 
@@ -86,7 +118,8 @@ go test ./...
 
 ### Development notes
 
-The tool uses `k8s.io/release/pkg/notes`. If you change changelog markers or
+`gather.go` reads PRs from the GitHub REST API and renders the changelog.
+`main.go` updates the release-notes file. If you change changelog markers or
 templates, update the regexes in `main.go` and add tests for edge cases (pre-release
 replacement, legacy file migration).
 

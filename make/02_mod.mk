@@ -48,13 +48,15 @@ CERT_MANAGER_VERSION ?= $(shell jq -r '.cert_manager_latest_version' < content/d
 ## The tool auto-detects the end revision: it tries the release tag first,
 ## then the release branch (release-X.Y), then falls back to master.
 ## Override with --end-rev if needed: go run ./scripts/release-notes --end-rev ...
+## Set FORCE=true to replace a changelog which already exists for that version.
 ##
 ## @category Development
 generate-release-notes:
 	cd ./scripts/release-notes \
 	&& go run . \
 		--release-notes-dir ../../content/docs/releases/release-notes \
-		--release-version $(CERT_MANAGER_VERSION)
+		--release-version $(CERT_MANAGER_VERSION) \
+		$(if $(FORCE),--force)
 
 ##########
 # NodeJS #
