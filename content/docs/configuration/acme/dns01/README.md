@@ -138,18 +138,19 @@ _acme-challenge.bar.example.com	IN	CNAME	_acme-challenge.less-privileged.example
 With this configuration cert-manager will follow CNAME records recursively in order to determine
 which DNS zone to update during DNS01 challenges.
 
-> ⚠️ With `cnameStrategy: Follow`, cert-manager follows *any* CNAME record
-> found at `_acme-challenge.<domain>`, including one synthesized by a
-> wildcard record. For example, a record like
-> `*.example.com IN CNAME lb.example.org` also answers CNAME queries for
-> `_acme-challenge.example.com`, so cert-manager will try to create the
-> challenge TXT record at `lb.example.org` — typically failing with an error
-> such as Route 53's
+> ⚠️ Since cert-manager v1.22, `cnameStrategy: Follow` does not follow a CNAME
+> record that a wildcard record synthesizes for `_acme-challenge.<domain>`.
+> For example, a record like `*.example.com IN CNAME lb.example.org` also
+> answers CNAME queries for `_acme-challenge.example.com`, but cert-manager
+> creates the challenge TXT record at `_acme-challenge.example.com` in that
+> domain's own zone instead of at `lb.example.org`. To delegate challenges to
+> another zone, create an explicit CNAME record at `_acme-challenge.<domain>`
+> whose target differs from the wildcard record's target. cert-manager treats a
+> CNAME whose target matches the wildcard record's target as synthesized, and
+> does not follow it.
+> cert-manager v1.21 and earlier follow synthesized CNAME records, and then
+> typically fail with an error such as Route 53's
 > `RRSet with DNS name lb.example.org. is not permitted in zone example.com.`.
-> To avoid this, create an explicit record at `_acme-challenge.<domain>`
-> (an exact-match name prevents wildcard synthesis), or use the default
-> `cnameStrategy: None` if you are not delegating challenges to another
-> zone.
 
 
 ## Supported DNS01 providers
@@ -170,49 +171,18 @@ additional Kubernetes and provider specific notes regarding their usage.
 ## Webhook
 
 cert-manager also supports out of tree DNS providers using an external webhook.
-Links to these providers along with their documentation are below:
+We do not keep a list of these webhooks. You can find them in two places:
+
+- The [`cert-manager-webhook` topic](https://github.com/topics/cert-manager-webhook) on GitHub.
+- A search for ["cert-manager webhook"](https://artifacthub.io/packages/search?ts_query_web=cert-manager+webhook) on Artifact Hub.
 
 > ⚠️ These webhooks are community projects. The cert-manager maintainers do
 > not test, review or endorse them. Check that a webhook is maintained and
 > that you trust its author before you install it. A webhook runs in your
 > cluster and can read the DNS provider credentials that you give it.
 
-- [`AliDNS-Webhook`](https://github.com/pragkent/alidns-webhook)
-- [`bizflycloud-certmanager-dns-webhook`](https://github.com/bizflycloud/bizflycloud-certmanager-dns-webhook)
-- [`cert-manager-alidns-webhook`](https://github.com/DEVmachine-fr/cert-manager-alidns-webhook)
-- [`cert-manager-webhook-abion`](https://github.com/abiondevelopment/cert-manager-webhook-abion)
-- [`cert-manager-webhook-arvan`](https://github.com/kiandigital/cert-manager-webhook-arvan)
-- [`cert-manager-webhook-bunny`](https://github.com/aardbol/cert-manager-webhook-bunny)
-- [`cert-manager-webhook-civo`](https://github.com/okteto/cert-manager-webhook-civo)
-- [`cert-manager-webhook-desec`](https://github.com/aellwein/cert-manager-webhook-desec)
-- [`cert-manager-webhook-dnspod`](https://github.com/qqshfox/cert-manager-webhook-dnspod)
-- [`cert-manager-webhook-dnsimple`](https://github.com/neoskop/cert-manager-webhook-dnsimple)
-- [`cert-manager-webhook-exoscale`](https://github.com/glasskube/cert-manager-webhook-exoscale)
-- [`cert-manager-webhook-gandi`](https://github.com/SINTEF/cert-manager-webhook-gandi)
-- [`cert-manager-webhook-glesys`](https://github.com/sthlmio/cert-manager-webhook-glesys)
-- [`cert-manager-webhook-hetzner`](https://github.com/vadimkim/cert-manager-webhook-hetzner)
-- [`cert-manager-webhook-ibmcis`](https://github.com/jb-dk/cert-manager-webhook-ibmcis)
-- [`cert-manager-webhook-infomaniak`](https://github.com/Infomaniak/cert-manager-webhook-infomaniak)
-- [`cert-manager-webhook-inwx`](https://gitlab.com/smueller18/cert-manager-webhook-inwx)
-- [`cert-manager-webhook-ionos-cloud`](https://github.com/ionos-cloud/cert-manager-webhook-ionos-cloud)
-- [`cert-manager-webhook-linode`](https://github.com/linode/cert-manager-webhook-linode)
-- [`cert-manager-webhook-loopia`](https://github.com/Identitry/cert-manager-webhook-loopia)
-- [`cert-manager-webhook-netcup`](https://github.com/aellwein/cert-manager-webhook-netcup)
-- [`cert-manager-webhook-oci`](https://gitlab.com/dn13/cert-manager-webhook-oci) (Oracle Cloud Infrastructure)
-- [`cert-manager-webhook-ovh`](https://github.com/aureq/cert-manager-webhook-ovh)
-- [`cert-manager-webhook-opentelekomcloud`](https://github.com/akyriako/cert-manager-webhook-opentelekomcloud)
-- [`cert-manager-webhook-pdns`](https://github.com/zachomedia/cert-manager-webhook-pdns)
-- [`cert-manager-webhook-rackspace`](https://github.com/rackerlabs/cert-manager-webhook-rackspace)
-- [`cert-manager-webhook-regery`](https://github.com/darioackermann/cert-manager-webhook-regery)
-- [`cert-manager-webhook-scaleway`](https://github.com/scaleway/cert-manager-webhook-scaleway)
-- [`cert-manager-webhook-selectel`](https://github.com/selectel/cert-manager-webhook-selectel)
-- [`cert-manager-webhook-softlayer`](https://github.com/cgroschupp/cert-manager-webhook-softlayer)
-- [`cert-manager-webhook-solidserver`](https://github.com/niklas-letz/cert-manager-webhook-solidserver)
-- [`cert-manager-webhook-vercel`](https://github.com/rhythmbhiwani/cert-manager-webhook-vercel)
-- [`cert-manager-webhook-yandex-cloud`](https://github.com/malinink/cert-manager-webhook-yandex-cloud)
-- [`cert-manager-webhook-zilore`](https://gitlab.com/zilore/cert-manager-webhook-zilore)
-- [`stackit-cert-manager-webhook`](https://github.com/stackitcloud/stackit-cert-manager-webhook)
-
+If you maintain a webhook, add the `cert-manager-webhook` topic to its
+repository so that people can find it.
 
 You can find more information on how to configure webhook providers [here](./webhook.md).
 

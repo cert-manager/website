@@ -194,10 +194,17 @@ cert-manager will attempt to honor this request, some issuers will remove, add
 defaults, or otherwise completely ignore the request.
 The `CA` and `SelfSigned` `Issuer` will always return certificates matching the usages you have requested.
 
-Unless any number of usages has been set, cert-manager will set the default
-requested usages of `digital signature`, `key encipherment`, and `server auth`.
+If `spec.usages` is unset, cert-manager requests `digital signature` and
+`key encipherment` for RSA keys, and `digital signature` only for ECDSA,
+Ed25519 and ML-DSA keys. cert-manager v1.21 and earlier also requested
+`key encipherment` for ECDSA and Ed25519 keys.
 cert-manager will not attempt to request a new certificate if the current
 certificate does not match the current key usage set.
+
+For [ML-DSA (post-quantum) private keys](./post-quantum.md), the default is
+`digital signature` only (plus `cert sign` for CA certificates), and the usages
+`key encipherment`, `data encipherment`, `key agreement`, `encipher only` and
+`decipher only` aren't allowed.
 
 An exhaustive list of supported key usages can be found in the [API reference
 documentation](../reference/api-docs.md#cert-manager.io/v1.KeyUsage).

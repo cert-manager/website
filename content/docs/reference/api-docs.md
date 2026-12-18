@@ -585,6 +585,17 @@ description: >-
     </tr>
     <tr>
       <td>
+        <code>nameservers</code>
+        <br />
+        <em>[]string</em>
+      </td>
+      <td>
+        <em>(Optional)</em>
+        <p>Nameservers defines a list of DNS nameservers to use for DNS01 propagation checks. Each entry must be in the format <code>&lt;host&gt;:&lt;port&gt;</code> for plain DNS, where host may be an IP address or hostname, or <code>https://&lt;DoH RFC 8484 server address&gt;</code> for DNS over HTTPS. If not set, the controller&rsquo;s configured global DNS01 recursive nameservers are used. When specified, this overrides the global nameservers for this solver only, and disables the authoritative nameserver check.</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
         <code>akamai</code>
         <br />
         <em>
@@ -789,7 +800,7 @@ description: >-
       <td>
         <em>(Optional)</em>
         <p>When solving an HTTP-01 challenge, cert-manager creates an HTTPRoute. cert-manager needs to know which parentRefs should be used when creating the HTTPRoute. Usually, the parentRef references a Gateway. See:
-          <a href="https://gateway-api.sigs.k8s.io/api-types/httproute/#attaching-to-gateways">https://gateway-api.sigs.k8s.io/api-types/httproute/#attaching-to-gateways</a></p>
+          <a href="https://gateway-api.sigs.k8s.io/reference/api-types/httproute/#attaching-to-gateways">https://gateway-api.sigs.k8s.io/reference/api-types/httproute/#attaching-to-gateways</a></p>
       </td>
     </tr>
     <tr>
@@ -1528,7 +1539,7 @@ description: >-
       </td>
       <td>
         <em>(Optional)</em>
-        <p>PreferredChain is the chain to use if the ACME server outputs multiple. PreferredChain is no guarantee that this one gets delivered by the ACME endpoint. For example, for Let&rsquo;s Encrypt&rsquo;s DST cross-sign you would use: &ldquo;DST Root CA X3&rdquo; or &ldquo;ISRG Root X1&rdquo; for the newer Let&rsquo;s Encrypt root CA. This value picks the first certificate bundle in the combined set of ACME default and alternative chains that has a root-most certificate with this value as its issuer&rsquo;s commonname.</p>
+        <p>PreferredChain is the chain to use if the ACME server outputs multiple. PreferredChain is no guarantee that this one gets delivered by the ACME endpoint. For example, for Let&rsquo;s Encrypt&rsquo;s DST cross-sign you would use: &ldquo;DST Root CA X3&rdquo; or &ldquo;ISRG Root X1&rdquo; for the newer Let&rsquo;s Encrypt root CA. This value picks the first certificate bundle in the combined set of ACME default and alternative chains that has a root-most certificate with this value as its issuer&rsquo;s common name.</p>
       </td>
     </tr>
     <tr>
@@ -1586,7 +1597,7 @@ description: >-
       </td>
       <td>
         <em>(Optional)</em>
-        <p>Solvers is a list of challenge solvers that will be used to solve ACME challenges for the matching domains. Solver configurations must be provided in order to obtain certificates from an ACME server. For more information, see: <a href="https://cert-manager.io/docs/configuration/acme/">https://cert-manager.io/docs/configuration/acme/</a></p>
+        <p>Solvers is a list of challenge solvers that will be used to solve ACME challenges for the matching domains. Solver configurations must be provided in order to obtain certificates from an ACME server, unless the ACME server pre-authorizes every identifier on every order, including renewals, out of band (e.g. pre-validated domains), in which case solvers may be omitted and no Challenge resources will be created. If any identifier on an order is not pre-authorized and no solver matches it, the order will remain pending indefinitely, with only a Warning event recorded against it. For more information, see: <a href="https://cert-manager.io/docs/configuration/acme/">https://cert-manager.io/docs/configuration/acme/</a></p>
       </td>
     </tr>
     <tr>
@@ -1620,6 +1631,19 @@ description: >-
       <td>
         <em>(Optional)</em>
         <p>Profile allows requesting a certificate profile from the ACME server. Supported profiles are listed by the server&rsquo;s ACME directory URL.</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>renewalInformationSource</code>
+        <br />
+        <em>
+          <a href="#acme.cert-manager.io/v1.ACMERenewalInformationSource">ACMERenewalInformationSource</a>
+        </em>
+      </td>
+      <td>
+        <em>(Optional)</em>
+        <p>RenewalInformationSource allows fetching ACME Renewal Information from the ACME CA server. Default is <code>ARI</code>.</p>
       </td>
     </tr>
   </tbody>
@@ -2198,6 +2222,33 @@ description: >-
         <em>(Optional)</em>
         <p>LastPrivateKeyHash is a hash of the private key associated with the latest registered ACME account, in order to track changes made to registered account associated with the Issuer</p>
       </td>
+    </tr>
+  </tbody>
+</table>
+<h3 id="acme.cert-manager.io/v1.ACMERenewalInformationSource"> ACMERenewalInformationSource (<code>string</code> alias) </h3>
+<p>(<em>Appears on:</em> <a href="#acme.cert-manager.io/v1.ACMEIssuer">ACMEIssuer</a>)</p>
+<div>
+  <p>ACMERenewalInformationSource determines whether to fetch ACME Renewal Information from the ACME CA server. This field is used in conjunction with the <code>ACMEUseARI</code> feature gate i.e. if the feature gate is disabled then ARI Information won&rsquo;t be fetched.</p>
+</div>
+<table>
+  <thead>
+    <tr>
+      <th>Value</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <p>&#34;ARI&#34;</p>
+      </td>
+      <td></td>
+    </tr>
+    <tr>
+      <td>
+        <p>&#34;None&#34;</p>
+      </td>
+      <td></td>
     </tr>
   </tbody>
 </table>
@@ -3382,7 +3433,7 @@ description: >-
             </td>
             <td>
               <em>(Optional)</em>
-              <p>Requested DNS subject alternative names.</p>
+              <p>Requested DNS subject alternative names. Values must be unique.</p>
             </td>
           </tr>
           <tr>
@@ -3393,7 +3444,7 @@ description: >-
             </td>
             <td>
               <em>(Optional)</em>
-              <p>Requested IP address subject alternative names.</p>
+              <p>Requested IP address subject alternative names. Values must be unique. Addresses are compared by parsed value, so equivalent spellings of one address count as duplicates.</p>
             </td>
           </tr>
           <tr>
@@ -3501,7 +3552,7 @@ description: >-
             <td>
               <em>(Optional)</em>
               <p>Requested key usages and extended key usages. These usages are used to set the <code>usages</code> field on the created CertificateRequest resources. If <code>encodeUsagesInRequest</code> is unset or set to <code>true</code>, the usages will additionally be encoded in the <code>request</code> field which contains the CSR blob.</p>
-              <p>If unset, defaults to <code>digital signature</code> and <code>key encipherment</code>.</p>
+              <p>If unset, defaults to <code>digital signature</code> and <code>key encipherment</code>, or to <code>digital signature</code> alone for the <code>ECDSA</code>, <code>Ed25519</code> and <code>MLDSA</code> key algorithms.</p>
             </td>
           </tr>
           <tr>
@@ -3527,7 +3578,7 @@ description: >-
             </td>
             <td>
               <em>(Optional)</em>
-              <p>Signature algorithm to use. Allowed values for RSA keys: SHA256WithRSA, SHA384WithRSA, SHA512WithRSA. Allowed values for ECDSA keys: ECDSAWithSHA256, ECDSAWithSHA384, ECDSAWithSHA512. Allowed values for Ed25519 keys: PureEd25519.</p>
+              <p>Signature algorithm to use. Allowed values for RSA keys: SHA256WithRSA, SHA384WithRSA, SHA512WithRSA. Allowed values for ECDSA keys: ECDSAWithSHA256, ECDSAWithSHA384, ECDSAWithSHA512. Allowed values for Ed25519 keys: PureEd25519. Must be unset for MLDSA keys: the signature algorithm follows from the key&rsquo;s parameter set.</p>
             </td>
           </tr>
           <tr>
@@ -3725,7 +3776,7 @@ description: >-
               <em>(Optional)</em>
               <p>Requested key usages and extended key usages.</p>
               <p>NOTE: If the CSR in the <code>Request</code> field has uses the KeyUsage or ExtKeyUsage extension, these extensions must have the same values as specified here without any additional values.</p>
-              <p>If unset, defaults to <code>digital signature</code> and <code>key encipherment</code>.</p>
+              <p>If unset, defaults to <code>digital signature</code> and <code>key encipherment</code>, or to <code>digital signature</code> alone if the CSR has an ECDSA, Ed25519 or ML-DSA public key. A CSR with an ECDSA or Ed25519 public key which encodes <code>digital signature</code> and <code>key encipherment</code> is also accepted, and is issued with those usages.</p>
             </td>
           </tr>
           <tr>
@@ -4131,6 +4182,17 @@ description: >-
         <p>LastError is the last error encountered when checking the ACME server for renewal information, if any.</p>
       </td>
     </tr>
+    <tr>
+      <td>
+        <code>certID</code>
+        <br />
+        <em>string</em>
+      </td>
+      <td>
+        <em>(Optional)</em>
+        <p>CertID is the ARI CertID (RFC 9773) of the certificate this renewal information was fetched for. This is used to determine if we need to re-fetch the renewal information as changed cert id means that ARI fetched before is stale.</p>
+      </td>
+    </tr>
   </tbody>
 </table>
 <h3 id="cert-manager.io/v1.CertificateACMEStatus">CertificateACMEStatus</h3>
@@ -4416,7 +4478,7 @@ description: >-
       <td>
         <em>(Optional)</em>
         <p>The private key cryptography standards (PKCS) encoding for this certificate&rsquo;s private key to be encoded in.</p>
-        <p>If provided, allowed values are <code>PKCS1</code> and <code>PKCS8</code> standing for PKCS#1 and PKCS#8, respectively. Defaults to <code>PKCS1</code> if not specified.</p>
+        <p>If provided, allowed values are <code>PKCS1</code> and <code>PKCS8</code> standing for PKCS#1 and PKCS#8, respectively. Defaults to <code>PKCS1</code> if not specified. <code>MLDSA</code> keys are always encoded as PKCS#8, whatever this field says.</p>
       </td>
     </tr>
     <tr>
@@ -4430,7 +4492,7 @@ description: >-
       <td>
         <em>(Optional)</em>
         <p>Algorithm is the private key algorithm of the corresponding private key for this certificate.</p>
-        <p>If provided, allowed values are either <code>RSA</code>, <code>ECDSA</code> or <code>Ed25519</code>. If <code>algorithm</code> is specified and <code>size</code> is not provided, key size of 2048 will be used for <code>RSA</code> key algorithm and key size of 256 will be used for <code>ECDSA</code> key algorithm. key size is ignored when using the <code>Ed25519</code> key algorithm.</p>
+        <p>If provided, allowed values are either <code>RSA</code>, <code>ECDSA</code>, <code>Ed25519</code> or <code>MLDSA</code>. <code>MLDSA</code> requires the <code>MLDSAPrivateKeys</code> feature gate. If <code>algorithm</code> is specified and <code>size</code> is not provided, key size of 2048 will be used for <code>RSA</code> key algorithm and key size of 384 will be used for <code>ECDSA</code> key algorithm. key size is ignored when using the <code>Ed25519</code> key algorithm. If <code>algorithm</code> is <code>MLDSA</code> and <code>size</code> is not provided, the ML-DSA-44 parameter set will be used.</p>
       </td>
     </tr>
     <tr>
@@ -4441,8 +4503,9 @@ description: >-
       </td>
       <td>
         <em>(Optional)</em>
-        <p>Size is the key bit size of the corresponding private key for this certificate.</p>
-        <p>If <code>algorithm</code> is set to <code>RSA</code>, valid values are <code>2048</code>, <code>4096</code> or <code>8192</code>, and will default to <code>2048</code> if not specified. If <code>algorithm</code> is set to <code>ECDSA</code>, valid values are <code>256</code>, <code>384</code> or <code>521</code>, and will default to <code>256</code> if not specified. If <code>algorithm</code> is set to <code>Ed25519</code>, Size is ignored. No other values are allowed.</p>
+        <p>Size is the key bit size of the corresponding private key for this certificate, or the parameter set for the <code>MLDSA</code> key algorithm.</p>
+        <p>If <code>algorithm</code> is set to <code>RSA</code>, valid values are between <code>2048</code> and <code>8192</code>, for example <code>2048</code>, <code>3072</code> or <code>4096</code>, and will default to <code>2048</code> if not specified. If <code>algorithm</code> is set to <code>ECDSA</code>, valid values are <code>256</code>, <code>384</code> or <code>521</code>, and will default to <code>384</code> if not specified. If <code>algorithm</code> is set to <code>Ed25519</code>, Size is ignored. If <code>algorithm</code> is set to <code>MLDSA</code>, valid values are <code>44</code>, <code>65</code> or <code>87</code>, selecting the ML-DSA-44, ML-DSA-65 or ML-DSA-87 parameter set, and will default to <code>44</code> if not specified. No other values are allowed.</p>
+        <p>Default sizes are subject to change. An existing key on an old default is kept, so upgrading cert-manager does not re-issue the Certificate: the new default applies when it is next issued. Set <code>size</code> to opt out.</p>
       </td>
     </tr>
   </tbody>
@@ -4755,7 +4818,7 @@ description: >-
         <em>(Optional)</em>
         <p>Requested key usages and extended key usages.</p>
         <p>NOTE: If the CSR in the <code>Request</code> field has uses the KeyUsage or ExtKeyUsage extension, these extensions must have the same values as specified here without any additional values.</p>
-        <p>If unset, defaults to <code>digital signature</code> and <code>key encipherment</code>.</p>
+        <p>If unset, defaults to <code>digital signature</code> and <code>key encipherment</code>, or to <code>digital signature</code> alone if the CSR has an ECDSA, Ed25519 or ML-DSA public key. A CSR with an ECDSA or Ed25519 public key which encodes <code>digital signature</code> and <code>key encipherment</code> is also accepted, and is issued with those usages.</p>
       </td>
     </tr>
     <tr>
@@ -5022,7 +5085,7 @@ description: >-
       </td>
       <td>
         <em>(Optional)</em>
-        <p>Requested DNS subject alternative names.</p>
+        <p>Requested DNS subject alternative names. Values must be unique.</p>
       </td>
     </tr>
     <tr>
@@ -5033,7 +5096,7 @@ description: >-
       </td>
       <td>
         <em>(Optional)</em>
-        <p>Requested IP address subject alternative names.</p>
+        <p>Requested IP address subject alternative names. Values must be unique. Addresses are compared by parsed value, so equivalent spellings of one address count as duplicates.</p>
       </td>
     </tr>
     <tr>
@@ -5141,7 +5204,7 @@ description: >-
       <td>
         <em>(Optional)</em>
         <p>Requested key usages and extended key usages. These usages are used to set the <code>usages</code> field on the created CertificateRequest resources. If <code>encodeUsagesInRequest</code> is unset or set to <code>true</code>, the usages will additionally be encoded in the <code>request</code> field which contains the CSR blob.</p>
-        <p>If unset, defaults to <code>digital signature</code> and <code>key encipherment</code>.</p>
+        <p>If unset, defaults to <code>digital signature</code> and <code>key encipherment</code>, or to <code>digital signature</code> alone for the <code>ECDSA</code>, <code>Ed25519</code> and <code>MLDSA</code> key algorithms.</p>
       </td>
     </tr>
     <tr>
@@ -5167,7 +5230,7 @@ description: >-
       </td>
       <td>
         <em>(Optional)</em>
-        <p>Signature algorithm to use. Allowed values for RSA keys: SHA256WithRSA, SHA384WithRSA, SHA512WithRSA. Allowed values for ECDSA keys: ECDSAWithSHA256, ECDSAWithSHA384, ECDSAWithSHA512. Allowed values for Ed25519 keys: PureEd25519.</p>
+        <p>Signature algorithm to use. Allowed values for RSA keys: SHA256WithRSA, SHA384WithRSA, SHA512WithRSA. Allowed values for ECDSA keys: ECDSAWithSHA256, ECDSAWithSHA384, ECDSAWithSHA512. Allowed values for Ed25519 keys: PureEd25519. Must be unset for MLDSA keys: the signature algorithm follows from the key&rsquo;s parameter set.</p>
       </td>
     </tr>
     <tr>
@@ -6106,6 +6169,14 @@ description: >-
     </tr>
     <tr>
       <td>
+        <p>&#34;MLDSA&#34;</p>
+      </td>
+      <td>
+        <p>ML-DSA (FIPS 204) private key algorithm. Requires the MLDSAPrivateKeys feature gate.</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
         <p>&#34;RSA&#34;</p>
       </td>
       <td>
@@ -6833,7 +6904,18 @@ description: >-
         <em>string</em>
       </td>
       <td>
-        <p>TSGID is the Tenant Service Group ID used to scope the OAuth 2.0 access token, for example &ldquo;1234567890&rdquo;. The tsg_id: prefix is added automatically. This field is required.</p>
+        <p>TSGID is the Tenant Service Group ID used to scope the OAuth 2.0 access token, for example &ldquo;1234567890&rdquo;. The tsg_id: prefix is added automatically. It must be the 10-digit TSG ID of the tenant, not a workspace ID. If it is shorter than 10 digits, for example because a workspace ID was used by mistake, the Issuer does not become Ready and reports that the scope is not in the format &ldquo;tsg_id:&lt;TSG_ID&gt;&rdquo;. To issue certificates in a workspace, set WorkspaceID as well. This field is required.</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>workspaceID</code>
+        <br />
+        <em>string</em>
+      </td>
+      <td>
+        <em>(Optional)</em>
+        <p>WorkspaceID is the ID of the NGTS workspace to send requests to, for example &ldquo;1001&rdquo;. When set, it is sent as the workspace_id query parameter on every NGTS API request. It does not replace TSGID: the access token is still scoped to the tenant, so TSGID must remain the tenant&rsquo;s 10-digit TSG ID. If not set, no workspace is sent.</p>
       </td>
     </tr>
     <tr>
@@ -7157,6 +7239,16 @@ description: >-
       </td>
       <td>
         <p>Extra labels applied to all dynamically-created ACME HTTP01 solver resources (pods, services, ingresses, or Gateway API HTTPRoutes). Applied in addition to the standard ACME challenge identification labels. The following ACME identity label keys are reserved and will be silently ignored: acme.cert-manager.io/http-domain, acme.cert-manager.io/http-token, acme.cert-manager.io/http01-solver.</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>solverProxyProtocol</code>
+        <br />
+        <em>bool</em>
+      </td>
+      <td>
+        <p>Defines the ability to run the http01 solver with ProxyProtocol. If true, ACME HTTP-01 solver pods require a PROXY protocol v1 or v2 header on every connection. Only enable this if every connection to the solver pods comes through a proxy that sends the header.</p>
       </td>
     </tr>
   </tbody>
@@ -7689,6 +7781,59 @@ description: >-
 </div>
 <p>Resource Types:</p>
 <ul></ul>
+<h3 id="webhook.config.cert-manager.io/v1alpha1.PEMSizeLimitsConfig">PEMSizeLimitsConfig</h3>
+<p>(<em>Appears on:</em> <a href="#webhook.config.cert-manager.io/v1alpha1.WebhookConfiguration">WebhookConfiguration</a>)</p>
+<div></div>
+<table>
+  <thead>
+    <tr>
+      <th>Field</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <code>maxCertificateSize</code>
+        <br />
+        <em>int32</em>
+      </td>
+      <td>
+        <p>Maximum size for a single PEM-encoded certificate (in bytes). Defaults to 36500 bytes.</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>maxPrivateKeySize</code>
+        <br />
+        <em>int32</em>
+      </td>
+      <td>
+        <p>Maximum size for a single PEM-encoded private key (in bytes). Defaults to 13000 bytes.</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>maxChainLength</code>
+        <br />
+        <em>int32</em>
+      </td>
+      <td>
+        <p>Maximum size for a PEM-encoded certificate chain (in bytes). Defaults to 95000 bytes.</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>maxBundleSize</code>
+        <br />
+        <em>int32</em>
+      </td>
+      <td>
+        <p>Maximum size for PEM-encoded certificate bundles (in bytes). Defaults to 330000 bytes.</p>
+      </td>
+    </tr>
+  </tbody>
+</table>
 <h3 id="webhook.config.cert-manager.io/v1alpha1.WebhookConfiguration">WebhookConfiguration</h3>
 <div></div>
 <table>
@@ -7842,7 +7987,19 @@ description: >-
         <p>ClientCertificateSubjects is a list of acceptable subject names for client certificates used by the apiserver to contact webhooks. Each entry will be matched against the certificate&rsquo;s CommonName and DNS SubjectAltNames. Multiple values allow zero-downtime rotations.</p>
       </td>
     </tr>
+    <tr>
+      <td>
+        <code>pemSizeLimitsConfig,omitzero</code>
+        <br />
+        <em>
+          <a href="#webhook.config.cert-manager.io/v1alpha1.PEMSizeLimitsConfig">PEMSizeLimitsConfig</a>
+        </em>
+      </td>
+      <td>
+        <p>pemSizeLimitsConfig configures the maximum sizes for PEM-encoded data</p>
+      </td>
+    </tr>
   </tbody>
 </table>
 <hr />
-<p><em> Generated with <code>gen-crd-api-reference-docs</code> on git commit <code>ae67234</code>. </em></p>
+<p><em> Generated with <code>gen-crd-api-reference-docs</code> on git commit <code>33474b7</code>. </em></p>

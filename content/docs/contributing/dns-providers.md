@@ -15,6 +15,10 @@ by way of external webhooks.
 To implement an external DNS provider webhook, it is recommended to base your
 implementation on the [cert-manager webhook-example](https://github.com/cert-manager/webhook-example).
 
+When you publish your webhook, add the `cert-manager-webhook` topic to its
+repository so that people can find it. The cert-manager website links to
+[that topic](https://github.com/topics/cert-manager-webhook) instead of listing webhooks.
+
 There's further information available in the configuration section:
 
 - [ACME DNS01 via webhook](../configuration/acme/dns01/README.md#webhook)
