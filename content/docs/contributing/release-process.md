@@ -229,7 +229,8 @@ page if a step is missing or if it is outdated.
        For every entry that you write or reword by hand, read the diff of the
        pull request instead of relying on its title. For a backport, read the
        diff on the release branch, because it can differ from the original. When
-       you name a dependency version, check it in `go.mod` at the release tag.
+       you name a dependency version, check it in `go.mod` on the release
+       branch, at the commit that you are going to tag.
 
     3. Update the relevant release notes file on the website repo to include the
        contents of `website-release-notes.md`.
@@ -477,7 +478,7 @@ page if a step is missing or if it is outdated.
 
     Look for config, content and provenance layers in the output.
 
-    To check the signatures of the chart and the images yourself, use the
+    To check the signatures of the images yourself, use the
     `cosign verify` commands in [Code Signing](../installation/code-signing.md).
     They need the `--signature-digest-algorithm sha512` flag; without it the
     verification fails.
@@ -577,12 +578,13 @@ page if a step is missing or if it is outdated.
        If the [milestone](https://github.com/cert-manager/cert-manager/milestones) for the next release doesn't exist,
        create it first. If you consider the milestone for the version you just released to be complete, close it.
 
-    4. **(final release only)** Create a PR on
-       [cert-manager/cmctl](https://github.com/cert-manager/cmctl) which bumps
-       `github.com/cert-manager/cert-manager` to the new version and copies any
-       new API fields into the types in `pkg/convert`.
-       Example PR: [#550](https://github.com/cert-manager/cmctl/pull/550).
-
+    4. **(final + patch release of the latest minor version)** Bump `github.com/cert-manager/cert-manager`
+       to the new version in [cert-manager/cmctl](https://github.com/cert-manager/cmctl).
+       Renovate usually opens this PR. If the release adds API fields, copy them
+       into the types in `pkg/convert` on that PR, because `cmctl convert` drops
+       fields that it doesn't know about.
+       Example PRs: [#622](https://github.com/cert-manager/cmctl/pull/622) (v1.21.3),
+       [#657](https://github.com/cert-manager/cmctl/pull/657) (v1.22.0).
 
 ## Other Release Processes
 
