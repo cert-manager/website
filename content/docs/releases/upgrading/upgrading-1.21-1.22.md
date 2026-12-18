@@ -7,7 +7,7 @@ Before upgrading cert-manager from 1.21 to 1.22, please read the following impor
 
 Upgrading does not reissue most existing certificates. Most of these changes take effect when a Certificate is next issued, or when you next edit it. There are four exceptions:
 
-- A Certificate whose `spec.nameConstraints` changed since it was last issued is reissued ([cert-manager/cert-manager#9626](https://github.com/cert-manager/cert-manager/pull/9626)).
+- A Certificate whose `spec.nameConstraints` changed since it was last issued is reissued, unless the `NameConstraints` feature gate is disabled ([cert-manager/cert-manager#9626](https://github.com/cert-manager/cert-manager/pull/9626)).
 - If you upgrade from v1.21.3 or earlier, a Certificate managed by the Ingress, Gateway or ListenerSet shim whose DNS names contain duplicates is updated, which can trigger a reissue ([cert-manager/cert-manager#9627](https://github.com/cert-manager/cert-manager/pull/9627)).
 - A Certificate managed by the Ingress, Gateway or ListenerSet shim whose `cert-manager.io/alt-names` annotation has whitespace after a comma is updated, which can trigger a reissue ([cert-manager/cert-manager#9306](https://github.com/cert-manager/cert-manager/pull/9306)).
 - If you enable the alpha `ListenerSets` feature gate, a Certificate managed by the ListenerSet shim is updated, which can trigger a reissue, if its parent Gateway sets `cert-manager.io/private-key-algorithm` or `cert-manager.io/private-key-size` and the ListenerSet sets neither, because a ListenerSet now inherits them ([cert-manager/cert-manager#9684](https://github.com/cert-manager/cert-manager/pull/9684)). To keep the current key, set `cert-manager.io/private-key-algorithm: RSA` on the ListenerSet before you upgrade, and also `cert-manager.io/private-key-size` if the Certificate does not use the default RSA size of 2048, so that the ListenerSet does not inherit the Gateway's values.
@@ -45,7 +45,7 @@ Upgrading does not reissue most existing certificates. Most of these changes tak
    Certificates managed by the Ingress or Gateway shim always have
    `spec.usages` set. In v1.22 the shim sets `digital signature` only when the
    Ingress, Gateway or ListenerSet sets `cert-manager.io/private-key-algorithm`
-   to `ECDSA` or `Ed25519` and does not set `cert-manager.io/usages`. The shim
+   to `ECDSA`, `Ed25519` or `MLDSA` and does not set `cert-manager.io/usages`. The shim
    does not change the usages of a Certificate it created before the upgrade,
    so that Certificate keeps requesting `key encipherment` until the shim
    updates it for another reason. To move it sooner, delete the Certificate,
@@ -106,7 +106,7 @@ Upgrading does not reissue most existing certificates. Most of these changes tak
    `X.509 CERTIFICATE`), and a CSR whose block is not labelled
    `CERTIFICATE REQUEST` (or the legacy `NEW CERTIFICATE REQUEST`), even if
    the block's contents are valid. This applies wherever cert-manager reads
-   the data, for example a CA Issuer's Secret or a cainjector source, not only
+   the data, for example a CA Issuer's Secret, not only
    in the webhook, so the exception for existing resources does not apply.
    Check those Secrets before you upgrade.
 
