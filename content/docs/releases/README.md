@@ -240,7 +240,7 @@ The "Oldest Kubernetes Release" is the oldest release we deemed relevant to the 
 ### OpenShift
 
 cert-manager supports OpenShift 4 and OpenShift 5 based on the version of Kubernetes
-that each release maps to. OpenShift 5.0 is the release after OpenShift 4.22; there is no OpenShift 4.23.
+that each release maps to. OpenShift 5.0 follows OpenShift 4.22.
 
 For convenience, the following table shows these version mappings:
 
