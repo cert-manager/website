@@ -221,8 +221,9 @@ curl -fsSL https://acme-staging-v02.api.letsencrypt.org/directory
 ```
 
 If ARI is supported you will see "renewalInfo" among the fields of the JSON object.
-If it is not supported, cert-manager renews the certificate at the usual time,
-which is set by `renewBefore` or `renewBeforePercentage`.
+If it is not supported, cert-manager renews the certificate at the usual time.
+That time is set by `renewBefore` or `renewBeforePercentage`, and by
+[renewal windows](../../usage/certificate.md#renewal-policies-and-renewal-windows) if you have configured them.
 
 When the feature gate is enabled and the ACME server supports ARI:
 

@@ -412,13 +412,16 @@ feature gate, which is disabled by default. See
 [ACME Renewal Information](../configuration/acme/README.md#acme-renewal-information-ari)
 for how to enable it.
 
-When ARI is in use, the suggested window from the ACME server takes precedence over
-`spec.renewal.windows`. cert-manager uses a renewal window only if it coincides with the
+When ARI is in use, the suggested window from the ACME server replaces the renewal time
+that cert-manager calculates from `renewBefore` or `renewBeforePercentage`. It also takes
+precedence over `spec.renewal.windows`. cert-manager uses a renewal window only if it coincides with the
 suggested window. Otherwise it renews within the suggested window, even though no renewal
 window is open.
 
 This matters most for short-lived certificates, where a weekly renewal window can easily
 miss the suggested window.
+
+The rest of this section, including the note below, describes renewal without ARI.
 
 How ARI and renewal windows should work together is still being decided, in
 [#9639](https://github.com/cert-manager/cert-manager/issues/9639). Please comment there if
