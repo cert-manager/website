@@ -33,7 +33,7 @@ in the Chrome announcement.
 A longer term replacement for ECDSA signatures is ML-DSA; using different curves is a stop-gap.
 For more details on ML-DSA, see [Post-quantum certificates (ML-DSA)](../../usage/post-quantum.md).
 
-Upgrading does not re-issue anything by itself: a stored P-256 key still
+The new default does not re-issue anything by itself: a stored P-256 key still
 satisfies a Certificate that leaves `spec.privateKey.size` unset, so affected
 Certificates stay `Ready` and keep their current key and certificate until
 they are next issued.
@@ -51,11 +51,13 @@ This fixes issuance from CAs that reject it, such as AWS Certificate Manager
 ([cert-manager/cert-manager#9599](https://github.com/cert-manager/cert-manager/pull/9599)).
 
 Existing certificates are not reissued. The new default applies when each Certificate is next renewed.
+Certificates that the Ingress or Gateway shim created before the upgrade keep `key encipherment` in `spec.usages`; see [Upgrading from v1.21 to v1.22](../upgrading/upgrading-1.21-1.22.md).
 
 External issuers that check the CSR key usages with the cert-manager library will reject these requests until they are updated.
 This includes issuers built with issuer-lib that call `CertificateTemplate()`
 ([cert-manager/issuer-lib#572](https://github.com/cert-manager/issuer-lib/issues/572)).
 Until your issuer is updated, set `spec.usages` explicitly on affected Certificates.
+Certificates managed by the Ingress or Gateway shim are not affected, because the shim always sets `spec.usages`.
 
 ### Stricter validation
 
@@ -75,10 +77,12 @@ In most cases an existing resource that already breaks the new rule can still be
   [cert-manager/cert-manager#9109](https://github.com/cert-manager/cert-manager/pull/9109)).
 - The webhook rejects a DNS-01 solver that sets `acmeDNS` together with another provider
   ([cert-manager/cert-manager#9623](https://github.com/cert-manager/cert-manager/pull/9623)).
-- PEM blocks with the wrong label are rejected, even if their contents are valid
+- cert-manager rejects certificate and CSR PEM blocks with the wrong label, even if their contents are valid.
+  This applies wherever cert-manager reads them, for example a CA Issuer's Secret, not only in the webhook
   ([cert-manager/cert-manager#9156](https://github.com/cert-manager/cert-manager/pull/9156)).
 - `spec.literalSubject` follows RFC 4514 more strictly, after an upgrade of go-ldap
   ([cert-manager/cert-manager#9127](https://github.com/cert-manager/cert-manager/pull/9127)).
+  This also applies to existing Certificates: a Certificate whose `literalSubject` no longer parses fails to renew, and cannot be updated until you fix the field.
 
 ### ML-DSA (post-quantum) private keys
 
@@ -96,7 +100,7 @@ See [Post-quantum cryptography](../../usage/post-quantum.md) for how to enable i
 - **DNS-01 nameservers per solver:** a new `nameservers` field on the DNS-01 solver overrides the global `--dns01-recursive-nameservers` flag. It accepts plain DNS and DNS-over-HTTPS addresses
   ([cert-manager/cert-manager#8766](https://github.com/cert-manager/cert-manager/pull/8766)).
 - **Wildcard CNAMEs:** `cnameStrategy: Follow` no longer follows a CNAME that a wildcard record such as `*.example.com` synthesizes.
-  If you delegate DNS-01 challenges with a wildcard record, create an explicit CNAME at `_acme-challenge.<domain>` instead
+  If you delegate DNS-01 challenges with a wildcard record, create an explicit CNAME at `_acme-challenge.<domain>` instead, with a different target from the wildcard record, because cert-manager does not follow a CNAME whose target matches the wildcard record's
   ([cert-manager/cert-manager#8639](https://github.com/cert-manager/cert-manager/pull/8639)).
 - **Solver log format:** HTTP-01 solver Pods now use the controller's log format.
   Solver images older than v1.22 do not accept the new flag.
@@ -125,7 +129,7 @@ Please try it in a test cluster and [report any problems](https://github.com/cer
 
 ### Server-side apply fixes
 
-With the `ServerSideApply` feature gate enabled, the ingress-shim and issuing controllers no longer drop Certificate spec fields such as `revisionHistoryLimit` and `status.failedIssuanceAttempts`
+With the `ServerSideApply` feature gate enabled, the ingress-shim no longer drops Certificate spec fields such as `revisionHistoryLimit`, and the issuing controller no longer drops `status.failedIssuanceAttempts`
 ([cert-manager/cert-manager#8793](https://github.com/cert-manager/cert-manager/pull/8793)).
 The ingress-shim now owns the whole Certificate spec it derives, so manual edits to those fields are reverted. Set them with annotations on the Ingress or Gateway instead
 ([cert-manager/cert-manager#9268](https://github.com/cert-manager/cert-manager/pull/9268)).
@@ -220,7 +224,6 @@ Changes since `v1.21.0`:
 
 - ACME HTTP-01 solver Pods now use the controller's log format: when the controller runs with a non-default format such as `json`, the solver gets `--logging-format` with the same value. Upgrade note: solver images older than v1.22 do not accept this flag, so if you use a non-default controller log format and pin `--acme-http01-solver-image` to an older tag, the solver Pod will crash-loop. Use a v1.22 or newer solver image, or keep the controller on `text`. ([`#9428`](https://github.com/cert-manager/cert-manager/pull/9428), [`@SaiPisey2`](https://github.com/SaiPisey2))
 - Add `nameservers` field to the DNS01 solver configuration on Issuer and ClusterIssuer, allowing per-solver DNS01 propagation check nameservers that override the global `--dns01-recursive-nameservers` controller flag. Supports plain DNS (`<ip>:<port>`) and DNS-over-HTTPS (`https://...`) entries. ([`#8766`](https://github.com/cert-manager/cert-manager/pull/8766), [`@ThatsMrTalbot`](https://github.com/ThatsMrTalbot))
-- Add direct configurable `runtimeClassName` support for ACME HTTP01 solver pods. ([`#8976`](https://github.com/cert-manager/cert-manager/pull/8976), [`@jsoref`](https://github.com/jsoref))
 - Add support for configurable PEM Limits on the Admissions Webhook. ([`#8971`](https://github.com/cert-manager/cert-manager/pull/8971), [`@yeonhwanp`](https://github.com/yeonhwanp))
 - Add the `certmanager_build_info` metric to the controller, webhook and cainjector. ([`#9552`](https://github.com/cert-manager/cert-manager/pull/9552), [`@cvas22`](https://github.com/cvas22))
 - Added a `Context()` method to `ChallengeRequest` in the `pkg/acme/webhook/apis/acme/v1alpha1` Go package, so that DNS-01 webhook solvers can use the request context. ([`#9112`](https://github.com/cert-manager/cert-manager/pull/9112), [`@zak905`](https://github.com/zak905))
@@ -233,6 +236,7 @@ Changes since `v1.21.0`:
 - ListenerSets now inherit the `cert-manager.io/private-key-algorithm` and `cert-manager.io/private-key-size` annotations from their parent Gateway when neither is set on the ListenerSet. ([`#9684`](https://github.com/cert-manager/cert-manager/pull/9684), [`@bryne91`](https://github.com/bryne91))
 - Potentially breaking: the default curve for ECDSA private keys is now P-384 instead of P-256. This applies to a Certificate with `algorithm: ECDSA` and no `size`. Existing certificates keep their P-256 key until they are next issued. ([`#9685`](https://github.com/cert-manager/cert-manager/pull/9685), [`@SgtCoDFish`](https://github.com/SgtCoDFish))
 - Venafi NGTS issuer: add an optional `workspaceID` field to `spec.venafi.ngts` to send certificate requests to a specific NGTS workspace. ([`#9486`](https://github.com/cert-manager/cert-manager/pull/9486), [`@FelixPhipps`](https://github.com/FelixPhipps))
+- The release staging process now signs metadata.json with cosign so the publish step can verify its authenticity. ([`#9087`](https://github.com/cert-manager/cert-manager/pull/9087), [`@FelixPhipps`](https://github.com/FelixPhipps))
 
 ### Design
 
@@ -241,7 +245,7 @@ Changes since `v1.21.0`:
 ### Bug or Regression
 
 - A failed CertificateRequest with no `status.failureTime` is now replaced at the next issuance. Previously it was kept forever when the private key was reused, for example with `rotationPolicy: Never`. This affected external issuers that set the `Ready` condition to `Failed` without setting `failureTime`. ([`#9328`](https://github.com/cert-manager/cert-manager/pull/9328), [`@kokhlo`](https://github.com/kokhlo))
-- ACME DNS-01: `cnameStrategy: Follow` no longer follows a CNAME record that a wildcard record such as `*.example.com` synthesizes. cert-manager now creates the challenge record at `_acme-challenge.` in the zone of that domain. If you use a wildcard record to delegate DNS-01 challenges, create an explicit CNAME record at `_acme-challenge.` instead. ([`#8639`](https://github.com/cert-manager/cert-manager/pull/8639), [`@rohansood10`](https://github.com/rohansood10))
+- ACME DNS-01: `cnameStrategy: Follow` no longer follows a CNAME record that a wildcard record such as `*.example.com` synthesizes. cert-manager now creates the challenge record at `_acme-challenge.<domain>` in the zone of that domain. If you use a wildcard record to delegate DNS-01 challenges, create an explicit CNAME record at `_acme-challenge.<domain>` instead. ([`#8639`](https://github.com/cert-manager/cert-manager/pull/8639), [`@rohansood10`](https://github.com/rohansood10))
 - ACME DNS01: when `cnameStrategy: Follow` is set and the CNAME lookup fails (e.g. SERVFAIL from the configured recursive nameservers), the challenge now fails with a clear, retryable error instead of silently attempting to create the record under the original, unresolved name. ([`#9204`](https://github.com/cert-manager/cert-manager/pull/9204), [`@wallrj`](https://github.com/wallrj))
 - ACME: when the `ACMEUseARI` feature gate is enabled and you change the issuer of a Certificate, cert-manager no longer uses the renewal information from the old issuer. Previously the new Order was sent with a `replaces` field that referred to the old issuer, and it failed. ([`#9124`](https://github.com/cert-manager/cert-manager/pull/9124), [`@hjoshi123`](https://github.com/hjoshi123))
 - ACME: when the `ACMEUseARI` feature gate is enabled, retry a renewal Order without `replaces` when the ACME server rejects it as `unauthorized`, as Let's Encrypt does if the replaced certificate was issued to another account, instead of failing the Order ([`#9514`](https://github.com/cert-manager/cert-manager/pull/9514), [`@usmanmateen`](https://github.com/usmanmateen))
@@ -307,6 +311,9 @@ Changes since `v1.21.0`:
 - ACTION REQUIRED: Certificates with an ECDSA or Ed25519 private key and no `spec.usages` now request `digital signature` only, instead of `digital signature` and `key encipherment`, to comply with RFC 8813 and RFC 8410. This fixes issuance from CAs which reject `keyEncipherment` for those keys, such as AWS Certificate Manager. Existing certificates are not re-issued; the new default applies when each Certificate is next renewed. External issuers which check the key usages in the CSR with the cert-manager library will reject these requests until they are updated. This includes issuers built with issuer-lib which call `CertificateTemplate()`; see [cert-manager/issuer-lib#572](https://github.com/cert-manager/issuer-lib/issues/572). Until your issuer is updated, set `spec.usages` explicitly on affected Certificates. ([`#9599`](https://github.com/cert-manager/cert-manager/pull/9599), [`@nikolas-sapa`](https://github.com/nikolas-sapa))
 - Fixed a data race in the ACME HTTP-01 self-check that could occur when custom DNS servers were configured. ([`#9274`](https://github.com/cert-manager/cert-manager/pull/9274), [`@shashankvarma499`](https://github.com/shashankvarma499))
 - Fixed a race in pkg/scheduler where the cleanup of a fired timer could cancel a newer timer scheduled for the same object, silently dropping a rescheduled poll. ([`#9270`](https://github.com/cert-manager/cert-manager/pull/9270), [`@shashankvarma499`](https://github.com/shashankvarma499))
+- The `vault` issuer no longer authenticates to Vault using the cert-manager controller's ambient AWS credentials for AWS IAM auth on a namespaced `Issuer`, unless ambient credentials are explicitly enabled via `--issuer-ambient-credentials`. `ClusterIssuer` and explicit `serviceAccountRef` (IRSA) configurations are unaffected. ([`#8977`](https://github.com/cert-manager/cert-manager/pull/8977), [`@FelixPhipps`](https://github.com/FelixPhipps))
+- ACME Issuer response bodies are no longer reflected into Issuer status conditions or Kubernetes Events. Only ACME problem documents are surfaced (bounded in length); other responses are reported by HTTP status code alone, with the full error available in the controller logs. ([`#9202`](https://github.com/cert-manager/cert-manager/pull/9202), [`@FelixPhipps`](https://github.com/FelixPhipps))
+- Fixed an issue where the body of a non-Vault HTTP response from `spec.vault.server` could be copied into the Vault Issuer's Ready condition and its Kubernetes Events. Such responses now report only the HTTP status code, and Vault's own error messages are truncated before being persisted. ([`#9206`](https://github.com/cert-manager/cert-manager/pull/9206), [`@FelixPhipps`](https://github.com/FelixPhipps))
 
 ### Other (Cleanup or Flake)
 

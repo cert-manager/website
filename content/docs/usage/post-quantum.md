@@ -54,7 +54,7 @@ spec:
   forbids `key encipherment`, `data encipherment`, `key agreement`,
   `encipher only` and `decipher only` for ML-DSA keys, and the webhook rejects
   them. If `usages` is unset, an ML-DSA Certificate gets `digital signature` only
-  (plus `cert sign` if `isCA` is `true`), instead of the usual
+  (plus `cert sign` if `isCA` is `true`), instead of the RSA default of
   `digital signature` and `key encipherment`. For a TLS server or client
   certificate, set the extended key usage you need explicitly, as in the examples
   below.

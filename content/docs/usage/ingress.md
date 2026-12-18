@@ -178,7 +178,8 @@ trigger `Certificate` resources to be automatically created:
   Valid values are `RSA`, `ECDSA`, `Ed25519` and `MLDSA`. If unset an algorithm `RSA` will be used.
   `MLDSA` is an alpha feature that requires the `MLDSAPrivateKeys` feature gate on both the controller and the webhook
   (see [Enabling ML-DSA](./post-quantum.md#enabling-ml-dsa)). If the `cert-manager.io/usages`
-  annotation is unset, an `MLDSA` Certificate gets the `digital signature` usage only.
+  annotation is unset, an `ECDSA`, `Ed25519` or `MLDSA` Certificate gets the `digital signature` usage only,
+  and an `RSA` Certificate gets `digital signature` and `key encipherment`.
 
 - `cert-manager.io/private-key-encoding`: (optional) this annotation allows you to
   configure `spec.privateKey.encoding` field to set the encoding for private key generation for a Certificate.
@@ -186,7 +187,7 @@ trigger `Certificate` resources to be automatically created:
 
 - `cert-manager.io/private-key-size`: (optional) this annotation allows you to
   configure `spec.privateKey.size` field to set the size of the private key for a Certificate.
-  If algorithm is set to `RSA`, valid values are `2048`, `4096` or `8192`, and will default to `2048` if not specified.
+  If algorithm is set to `RSA`, valid values are between `2048` and `8192`, for example `2048`, `3072` or `4096`, and will default to `2048` if not specified.
   If algorithm is set to `ECDSA`, valid values are `256`, `384` or `521`, and will default to `384` if not specified.
   If algorithm is set to `Ed25519`, size is ignored.
   If algorithm is set to `MLDSA`, valid values are `44`, `65` or `87`, and will default to `44` if not specified.
