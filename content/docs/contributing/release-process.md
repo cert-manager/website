@@ -65,13 +65,7 @@ If you need to release a version of cert-manager 1.7 or earlier see [Other Relea
 
 First, ensure that you have all the tools required to perform a cert-manager release:
 
-1. Install the [`release-notes`](https://github.com/kubernetes/release/blob/master/cmd/release-notes/README.md) CLI:
-
-   ```bash
-   go install k8s.io/release/cmd/release-notes@v0.13.0
-   ```
-
-2. Install our [`cmrel`](https://github.com/cert-manager/release) CLI:
+1. Install our [`cmrel`](https://github.com/cert-manager/release) CLI:
 
    ```bash
    go install github.com/cert-manager/release/cmd/cmrel@master
@@ -82,26 +76,26 @@ First, ensure that you have all the tools required to perform a cert-manager rel
    commit of `cmrel` that you ran. Do not build `cmrel` from a local checkout: any uncommitted or
    untracked file makes the build "dirty", and `cmrel publish` will refuse to submit the publish job.
 
-3. Install the [`gcloud`](https://cloud.google.com/sdk/) CLI.
-4. [Login](https://cloud.google.com/sdk/docs/authorizing#running_gcloud_auth_login)
+2. Install the [`gcloud`](https://cloud.google.com/sdk/) CLI.
+3. [Login](https://cloud.google.com/sdk/docs/authorizing#running_gcloud_auth_login)
    to `gcloud`:
 
    ```bash
    gcloud auth application-default login
    ```
 
-5. Make sure `gcloud` points to the cert-manager-release project:
+4. Make sure `gcloud` points to the cert-manager-release project:
 
    ```bash
    gcloud config set project cert-manager-release
    export CLOUDSDK_CORE_PROJECT=cert-manager-release # this is used by cmrel
    ```
 
-6. Get a GitHub access token [here](https://github.com/settings/tokens)
-   with no scope ticked. It is used only by the `release-notes` CLI to
-   avoid API rate limiting since it will go through all the PRs one by one.
+5. Get a GitHub access token [here](https://github.com/settings/tokens)
+   with no scope ticked. The release notes generator reads every merged PR,
+   and the token stops GitHub from rate limiting it.
 
-7. Install [`crane`](https://github.com/google/go-containerregistry/blob/main/cmd/crane/README.md), which you use to check the Helm chart in the OCI registry.
+6. Install [`crane`](https://github.com/google/go-containerregistry/blob/main/cmd/crane/README.md), which you use to check the Helm chart in the OCI registry.
 
 ## Minor releases
 
@@ -134,44 +128,11 @@ page if a step is missing or if it is outdated.
 
    [^1]: One or more "patch pre-releases" may be created to allow voluntary community testing of a bug fix or security fix before the fix is made generally available. The suffix `-beta` must be used for patch pre-releases.
 
-2. Set the 4 environment variables by copying the following snippet in your
-   shell table:
+2. Set the `RELEASE_VERSION` environment variable:
 
      ```bash
      export RELEASE_VERSION="v1.3.0-alpha.0"
-     export START_TAG="v1.2.0"
-     export END_REV="release-1.3"
-     export BRANCH="release-1.3"
      ```
-
-    > **Note:** To help you fill in the correct values, use the following
-    > examples:
-    >
-    > | Variable          | Example 1        | Example 2        | Example 2        | Example 3     | Example 4     |
-    > | ----------------- | ---------------- | ---------------- | ---------------- | ------------- | ------------- |
-    > |                   | initial alpha    | subsequent alpha | beta release     | final release | patch release |
-    > | `RELEASE_VERSION` | `v1.3.0-alpha.0` | `v1.3.0-alpha.1` | `v1.3.0-beta.0`  | `v1.3.0`      | `v1.3.1`      |
-    > | `START_TAG`       | `v1.2.0`         | `v1.3.0-alpha.0` | `v1.3.0-alpha.1` | `v1.2.0`\*    | `v1.3.0`      |
-    > | `END_REV`         | `master`         | `master`         | `release-1.3`    | `release-1.3` | `release-1.3` |
-    > | `BRANCH`          | `master`         | `master`         | `release-1.3`    | `release-1.3` | `release-1.3` |
-    >
-    > \*Do not use a patch here (e.g., no `v1.2.3`). It must be `v1.2.0`:
-    > you must use the latest tag that belongs to the release branch you are
-    > releasing on; in the above example, the release branch is
-    > `release-1.3`, and the latest tag on that branch is `v1.2.0`.
-
-    > **Note:** The 4 variables are described in [the README of the
-   `release-notes`
-   tool](https://github.com/kubernetes/release/blob/master/cmd/release-notes/README.md#options).
-   For your convenience, the following table summarizes what you need to know:
-    >
-    > | Variable          | Description                             |
-    > | ----------------- | --------------------------------------- |
-    > | `RELEASE_VERSION` | The git tag                             |
-    > | `START_TAG`\*     | The git tag of the "previous"\* release |
-    > | `END_REV`         | Name of your release branch (inclusive) |
-    > | `BRANCH`          | Name of your release branch             |
-
 
 3. (**final release**) Prepare the "Docs Freeze" PR
 
@@ -186,7 +147,7 @@ page if a step is missing or if it is outdated.
 
 4. (**final + patch releases**) Prepare the "Release Notes" PR.
 
-     **⚠️ This step can be done ahead of time.**
+     **⚠️ This step can be done ahead of time, before the release tag exists.**
 
     Create a PR on the website titled "Release And Upgrade Notes".
 
@@ -195,26 +156,20 @@ page if a step is missing or if it is outdated.
 
     To craft this PR, you will need to do the following:
 
-    1. Generate `github-release-description.md` and `website-release-notes.md` with the following commands:
+    1. Generate the changelog and the list of contributors:
 
         ```bash
-        # Must be run from the cert-manager folder.
+        # Must be run from the website repo folder.
         export GITHUB_TOKEN=$(gh auth token)
-        git fetch origin $BRANCH
-        export START_SHA="$(git rev-list --reverse --ancestry-path $(git merge-base $START_TAG $BRANCH)..$BRANCH | head -1)"
-        release-notes --debug --repo-path cert-manager \
-         --org cert-manager --repo cert-manager \
-         --required-author "cert-manager-prow[bot]" \
-         --markdown-links=false \
-         --dependencies=false \
-         --output github-release-description.md
-        release-notes --debug --repo-path cert-manager \
-         --org cert-manager --repo cert-manager \
-         --required-author "cert-manager-prow[bot]" \
-         --markdown-links=true \
-         --dependencies=false \
-         --output website-release-notes.md
+        make generate-release-notes CERT_MANAGER_VERSION=$RELEASE_VERSION
         ```
+
+        This creates or updates the release notes file, for example
+        `content/docs/releases/release-notes/release-notes-1.20.md`.
+        The changelog covers the PRs merged since the previous release.
+        It ends at the release tag if that exists, otherwise at the release
+        branch, otherwise at `master`.
+        See the [README](https://github.com/cert-manager/website/blob/master/scripts/release-notes/README.md) for details.
 
         :::info
 
@@ -223,8 +178,28 @@ page if a step is missing or if it is outdated.
 
         :::
 
-    2. Prepare a short summary of the contents of the release which will be used
-       for both the GitHub Release and the website release notes.
+    2. Review the changelog. Check each entry against the
+       [release-note guidelines](./contributing-flow.md#release-note-guidelines),
+       and check that it is under the right heading.
+       The generator prints a warning for each PR that has neither a
+       `release-note` block nor the `release-note-none` label.
+
+       Fix a wrong entry in the PR, not in the file: edit the `release-note`
+       block in the PR description, or change its `kind/` label. Then generate
+       the changelog again:
+
+        ```bash
+        make generate-release-notes CERT_MANAGER_VERSION=$RELEASE_VERSION FORCE=true
+        ```
+
+       Without `FORCE=true`, the generator keeps a changelog that already
+       exists for that version. With it, the generator replaces that changelog
+       and discards any edits that you made to it by hand. Run it again in the
+       same way if more PRs merge before the release.
+
+    3. Write a short summary of the release at the top of the file, and the
+       major themes for a final release. Use the previous release notes as an
+       example. You will use the same text for the GitHub release.
 
        For every entry that you write or reword by hand, read the diff of the
        pull request instead of relying on its title. For a backport, read the
@@ -232,18 +207,7 @@ page if a step is missing or if it is outdated.
        you name a dependency version, check it in `go.mod` on the release
        branch, at the commit that you are going to tag.
 
-    3. Update the relevant release notes file on the website repo to include the
-       contents of `website-release-notes.md`.
-
-    4. (**final release**) Move the generated `website-release-notes.md` to
-       `content/docs/release-notes/release-notes-1.20.md`. Make sure to edit it
-       to match the format of our past release notes.
-
-    5. (**patch release**) Add the contents of the generated
-       `website-release-notes.md` to a new section of the existing release,
-       e.g., in `content/docs/release-notes/release-notes-1.20.md`.
-
-    6. (**final release**) Create a new file:
+    4. (**final release**) Create a new file:
 
        ```text
        content/docs/releases/upgrading/upgrading-1.19-1.20.md
@@ -252,7 +216,7 @@ page if a step is missing or if it is outdated.
        See for
        example: [upgrading-1.0-1.1](https://cert-manager.io/docs/releases/upgrading/upgrading-1.0-1.1.md).
 
-    7. (**final release**) Add an entry to `content/docs/manifest.json` for the new release note file:
+    5. (**final release**) Add an entry to `content/docs/manifest.json` for the new release note file:
 
         ```jsonc
         {
@@ -455,9 +419,9 @@ page if a step is missing or if it is outdated.
 
 11. Publish the GitHub release:
 
-    1. Visit the draft GitHub release and paste `github-release-description.md` that you
-       generated earlier. You will need to manually edit the content to match
-       the style of earlier releases and to explain what's in the release.
+    1. Visit the draft GitHub release and paste the summary and the changelog
+       for this version from the release notes file that you generated earlier.
+       Edit the content to match the style of earlier releases.
 
     2. **(initial alpha, subsequent alpha and beta only)** Tick the box "This is
        a pre-release".
