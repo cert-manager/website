@@ -15,6 +15,11 @@ following conditions:
 
 1. The relevant [testgrid dashboard](https://testgrid.k8s.io/cert-manager) should not be failing for the release you're trying to perform.
 2. The cert-manager [`govulncheck` GitHub Action](https://github.com/cert-manager/cert-manager/actions/workflows/govulncheck.yaml) must be passing on the branch you're trying to release. If necessary, run `make verify-govulncheck` locally.
+   The nightly run only checks `master`. For a release branch, start a run by hand and wait for it to pass:
+
+    ```bash
+    gh workflow run govulncheck.yaml --repo cert-manager/cert-manager --ref release-1.20
+    ```
 3. The release process **takes about 40 minutes**, plus up to an hour waiting for the Helm chart pull request to appear in jetstack-charts. You must have time to complete all the steps.
 4. You need to have the GitHub `admin` permission on the cert-manager project.
    To check that you have the `admin` role, run:
@@ -220,6 +225,11 @@ page if a step is missing or if it is outdated.
 
     2. Prepare a short summary of the contents of the release which will be used
        for both the GitHub Release and the website release notes.
+
+       For every entry that you write or reword by hand, read the diff of the
+       pull request instead of relying on its title. For a backport, read the
+       diff on the release branch, because it can differ from the original. When
+       you name a dependency version, check it in `go.mod` at the release tag.
 
     3. Update the relevant release notes file on the website repo to include the
        contents of `website-release-notes.md`.
@@ -467,6 +477,11 @@ page if a step is missing or if it is outdated.
 
     Look for config, content and provenance layers in the output.
 
+    To check the signatures of the chart and the images yourself, use the
+    `cosign verify` commands in [Code Signing](../installation/code-signing.md).
+    They need the `--signature-digest-algorithm sha512` flag; without it the
+    verification fails.
+
 13. Merge the pull request containing the Helm chart:
 
     Important: This PR can currently only be merged by Palo Alto employees, but we're aiming to fix that soon. Changing this
@@ -488,13 +503,20 @@ page if a step is missing or if it is outdated.
     5. Merge the PR
     6. **(final release and patch release)** Check that the [cert-manager Helm chart is visible on ArtifactHUB](https://artifacthub.io/packages/helm/cert-manager/cert-manager).
        ArtifactHUB does not list alpha and beta versions.
+       It can take a few hours for a new version to appear.
 
 14. (**final releases**) Merge the "Docs Freeze" PR.
 
 15. (**final + patch releases**) Merge website PRs.
 
     1. Merge the "Release Notes" PR and "Bump Versions" PR.
-    2. Create the PR "Merge release-next into master" by [clicking
+    2. (**final release**) If `release-next` conflicts with `master`, merge
+       `master` into `release-next` with a PR and resolve the conflicts there.
+       This happens after a patch release of the previous minor version,
+       because both branches then change `content/docs/variables.json`. Keep
+       the new version in that file.
+       Example PR: [#2434](https://github.com/cert-manager/website/pull/2434).
+    3. (**final release**) Create the PR "Merge release-next into master" by [clicking
        here][ff-release-next].
 
        If you see the label `dco-signoff: no`, add a comment on the PR with:
@@ -543,6 +565,7 @@ page if a step is missing or if it is outdated.
     2. **(final release only)** Create a PR on
        [cert-manager/testing](https://github.com/cert-manager/testing),
        removing any unsupported release versions from prow config.
+       Example PR: [#1262](https://github.com/cert-manager/testing/pull/1262).
 
     3. **(final release only)** In [`cert-manager/testing`](https://github.com/cert-manager/testing)
        check [`milestone_applier`](https://github.com/cert-manager/testing/blob/3110b68e082c3625bf0d26265be2d29e41da14b2/config/plugins.yaml#L69)
@@ -553,6 +576,13 @@ page if a step is missing or if it is outdated.
 
        If the [milestone](https://github.com/cert-manager/cert-manager/milestones) for the next release doesn't exist,
        create it first. If you consider the milestone for the version you just released to be complete, close it.
+
+    4. **(final release only)** Create a PR on
+       [cert-manager/cmctl](https://github.com/cert-manager/cmctl) which bumps
+       `github.com/cert-manager/cert-manager` to the new version and copies any
+       new API fields into the types in `pkg/convert`.
+       Example PR: [#550](https://github.com/cert-manager/cmctl/pull/550).
+
 
 ## Other Release Processes
 
