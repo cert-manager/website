@@ -63,6 +63,12 @@ This section seeks to explain specific risks which motivate the above advice:
     - Solver configuration can be used to send values from `Secret` resources to attacker-controlled servers
     - Lower risk, as there's little conceptual reason to share permissions to create `Challenge` resources directly
 
+- Permission to edit a `Certificate` or its `status` should be treated as permission to read and overwrite `Secret` resources in that namespace
+    - cert-manager reads and writes the private key of each `Certificate` in `Secret` resources, using its own permissions
+    - A `Certificate` names the `Secret` that cert-manager writes to, so a user who can edit a `Certificate` can have an existing `Secret` overwritten
+    - Before cert-manager v1.21.3, a user who could update `certificates/status` could have the private key from another `Secret` copied into a `Secret` that they could read
+    - The `cert-manager-edit` role grants `update` on `certificates/status`. It is aggregated to the Kubernetes `edit` and `admin` roles, which can already read every `Secret` in the namespace. Do not grant that permission on its own to users who must not read `Secret` resources
+
 ### Availability and Denial of Service
 
 The risks above are mostly about confidentiality and integrity: attackers reading `Secret` resources
