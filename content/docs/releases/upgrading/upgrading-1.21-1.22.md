@@ -156,7 +156,10 @@ Upgrading does not reissue most existing certificates. Most of these changes tak
    nameserver answers with an error such as `SERVFAIL` or `REFUSED`,
    cert-manager v1.22 reports the error and retries. Earlier versions ignored
    the error and carried on. This applies to the propagation check of every
-   DNS-01 challenge, and to solvers that set `cnameStrategy: Follow`.
+   DNS-01 challenge, and to solvers that set `cnameStrategy: Follow`. Few
+   installations will notice a difference in the propagation check, because
+   its other lookups already stopped on these errors; it matters only for a
+   nameserver that fails CNAME lookups but answers the others.
 
    **If you maintain a DNS-01 webhook solver**, its conformance tests may fail
    after you update the cert-manager Go module to v1.22, with this error:
