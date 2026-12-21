@@ -1,4 +1,4 @@
-// A remark plugin for `npm run check:anchors`.
+// A remark plugin for `npm run check:links`.
 //
 // remark-validate-links only treats Markdown headings as link targets. Some
 // pages define targets in raw HTML, such as `<h3 id="verify">` or the

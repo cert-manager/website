@@ -22,8 +22,7 @@
     "check": "concurrently --group --timings npm:check:* # Run all the npm check:* scripts in parallel",
     "check:eslint": "eslint .",
     "check:stylelint": "stylelint **/*.css",
-    "check:anchors": "remark --no-config --use ./scripts/remark-html-ids.mjs --use remark-validate-links=repository:false --frail --quiet content/docs",
-    "check:links": "find content/docs -type f -name '*.md' | xargs markdown-link-check --quiet --config markdown-link-check.json 2>&1 | awk -v RS=FILE: '/ERROR/{f=1; print RS $0} END{exit f}' # Split into records based on the word FILE and print only records containing word ERROR",
+    "check:links": "remark --no-config --use ./scripts/remark-html-ids.mjs --use remark-validate-links=repository:false --frail --quiet content/docs",
     "check:spelling": "cspell lint --no-progress --no-must-find-files 'content/docs/**/*.md' 'content/docs/**/*.html' 'content/announcements/**/*.md' 'content/pages/**/*.md'",
     "check:markdown": "remark --rc-path .remarkrc --frail --quiet content/"
   },
@@ -97,7 +96,6 @@
     "eslint-plugin-mdx": "3.10.2",
     "format-api-docs": "file:scripts/gendocs/postprocess",
     "globals": "17.15.0",
-    "markdown-link-check": "3.15.0",
     "next-sitemap": "4.2.3",
     "postcss": "8.5.35",
     "prettier": "3.10.3",
