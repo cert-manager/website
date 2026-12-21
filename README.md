@@ -225,17 +225,14 @@ This should be done before every cert-manager release (if the API or CLI flags h
 and any time the API or CLI of the [satellite projects](https://cert-manager.io/docs/contributing/projects/) changes,
 and the changes should be committed.
 
-Since there are many old versions of cert-manager, none of which change regularly (or at all),
-the website build process does not re-generate documentation for older versions, on the assumption
-that doing so would be a waste of effort.
+The generation scripts only build the reference documentation for the latest version of cert-manager.
 
-The solution for achieving this is simple; the generation scripts for older cert-manager versions
-are commented out. To rebuild, uncomment them and then re-comment after.
+### Archived Versions
 
-For versions of cert-manager older than v1.8, API doc generation used the old cert-manager import
-path and for this reason there's a different script - `scripts/gendocs/generate-old-import-path-docs`.
-If you want to rebuild reference docs for versions older than 1.8, you'll also need to uncomment
-`generate-old-import-path-docs` in `scripts/gendocs/generate`.
+This branch contains the documentation for the latest version of cert-manager (`content/docs`)
+and for the two versions before it (`content/v*-docs`).
+Older versions are not in this branch. They remain in the Git history,
+and `public/_redirects` sends their URLs (for example `/v1.12-docs/`) to an archive deploy of the site.
 
 ### Signing Keys
 
