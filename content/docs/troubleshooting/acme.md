@@ -197,7 +197,7 @@ You can also see some additional information about the state of the [ACME author
 $ kubectl get challenge <challenge-name> -ojsonpath='{.spec.authorizationURL}'
 ```
 
-In case your Challenge is in the State "errored", once you resolved the underlying issue, you can safely delete it. cert-manager will then request a new Challenge and retry.
+If a Challenge is in the `errored` state and you have fixed the underlying problem, you can delete the Challenge. If its Order is still `pending`, cert-manager creates a new Challenge and tries again. If the Order has already failed, deleting the Challenge has no effect: cert-manager retries later with a new Order.
 
 ### HTTP01 troubleshooting
 First of all check if you can see the challenge URL from the public internet, if this does not work check your Ingress and firewall configuration as well as the service and pod cert-manager created to solve the ACME challenge.
