@@ -229,7 +229,7 @@ make cert-manager-ctl-linux
 
 #### Container Engines
 
-NB: This section doesn't apply to end-to-end tests, which might not work outside of Docker at the time of writing. See the [end-to-end documentation](./e2e.md#container-engines)
+NB: This section doesn't apply to end-to-end tests, which might not work outside of Docker at the time of writing. See the [end-to-end documentation](./e2e.md)
 for more information.
 
 It's possible to use an alternative container engine to build cert-manager containers. This has been successfully tested using `podman`.

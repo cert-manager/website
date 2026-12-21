@@ -626,7 +626,7 @@ Events:
 
 When you create a Certificate, cert-manager will create a collection of temporary resources
 which each contain information about the status of certificate signing process.
-You can read more about these in the [Certificate Lifecycle](../../usage/certificate.md#certificate-lifecycle) section.
+You can see how these resources relate to each other in the [inner workings diagram](../../usage/certificate.md#inner-workings-diagram-for-developers).
 Use the `cmctl status` command to view details of all these resources and all the associated Events and error messages.
 
 You may see some temporary errors, like:

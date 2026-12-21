@@ -197,6 +197,8 @@ This will automatically run a number of checks against your local environment, i
 
 * Lint checks on the nextjs code using [next lint](https://nextjs.org/docs/basic-features/eslint).
 * Link checks on all pages using [markdown-link-check](https://github.com/tcort/markdown-link-check).
+* Anchor checks on the current docs using [remark-validate-links](https://github.com/remarkjs/remark-validate-links).
+  A link such as `../usage/certificate.md#target-secret` must point at a heading or an HTML `id` that exists.
 * Spelling in all pages using [cspell](https://cspell.org/).
 * Formatting of the markdown in all pages using [remark](https://github.com/remarkjs/remark).
 
