@@ -22,6 +22,7 @@
     "check": "concurrently --group --timings npm:check:* # Run all the npm check:* scripts in parallel",
     "check:eslint": "eslint .",
     "check:stylelint": "stylelint **/*.css",
+    "check:anchors": "remark --no-config --use ./scripts/remark-html-ids.mjs --use remark-validate-links=repository:false --frail --quiet content/docs",
     "check:links": "find content/docs -type f -name '*.md' | xargs markdown-link-check --quiet --config markdown-link-check.json 2>&1 | awk -v RS=FILE: '/ERROR/{f=1; print RS $0} END{exit f}' # Split into records based on the word FILE and print only records containing word ERROR",
     "check:spelling": "cspell lint --no-progress --no-must-find-files 'content/docs/**/*.md' 'content/docs/**/*.html' 'content/announcements/**/*.md' 'content/pages/**/*.md'",
     "check:markdown": "remark --rc-path .remarkrc --frail --quiet content/"
@@ -106,6 +107,7 @@
     "remark-preset-lint-consistent": "6.0.1",
     "remark-preset-lint-recommended": "7.0.1",
     "remark-toc": "9.0.0",
+    "remark-validate-links": "13.1.0",
     "stylelint": "18.2.0",
     "stylelint-config-standard": "41.1.0",
     "tailwindcss": "4.3.5"
