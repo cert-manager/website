@@ -13,7 +13,9 @@ spec:
         app: kuard
     spec:
       containers:
-      - image: gcr.io/kuar-demo/kuard-amd64:1
+      - image: docker.io/traefik/whoami:v1.12.0
+        args:
+        - --port=8080
         imagePullPolicy: Always
         name: kuard
         ports:
