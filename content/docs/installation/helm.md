@@ -112,7 +112,7 @@ helm install \
   --set crds.enabled=true
 ```
 
-> ℹ️ cert-manager remains **cluster-scoped** regardless of its install namespace: it manages `Certificate`, `Issuer` and related resources across all namespaces and still requires its cluster-wide RBAC and CRDs. The install namespace only controls where the controller, webhook and cainjector Deployments (and their leader-election Lease) live.
+> ℹ️ cert-manager remains **cluster-scoped** regardless of its install namespace: it manages `Certificate`, `Issuer` and related resources across all namespaces and still requires its cluster-wide RBAC and CRDs. The install namespace is where the controller, webhook and cainjector Deployments run. It is also the default [cluster resource namespace](../configuration/README.md#cluster-resource-namespace), where cert-manager looks for the Secrets that a `ClusterIssuer` refers to.
 
 By default the controller and cainjector acquire their leader-election Lease in the `kube-system` namespace (`global.leaderElection.namespace`). If the cert-manager ServiceAccount must not access `kube-system` — for example on a restricted or multi-tenant cluster — move the Lease into the install namespace:
 
