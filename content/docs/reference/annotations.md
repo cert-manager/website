@@ -1,8 +1,8 @@
 ---
 title: Annotations
 description: 'cert-manager configuration: Annotations'
-# Each cert-manager.io heading needs a matching line in public/_redirects.
-# `npm run check:annotation-keys` checks this, and checks that every key used by cert-manager is listed.
+# The build generates a redirect to each cert-manager.io heading, e.g. https://cert-manager.io/secret-template.
+# `npm run check:annotation-keys` checks that every key used by cert-manager has a heading.
 ---
 
 You can generally tune [Certificate](../usage/certificate.md) requests by adding annotations to

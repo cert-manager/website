@@ -14,13 +14,16 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-# Checks that every cert-manager annotation and label key has a heading in
-# content/docs/reference/annotations.md and a redirect in public/_redirects,
+# Keeps the documentation of cert-manager annotation and label keys complete,
 # so that browsing to a key such as https://cert-manager.io/secret-template
-# shows its documentation.
+# shows its entry in content/docs/reference/annotations.md.
 #
 # Usage:
-#   verify                                   Run the checks. Needs no network.
+#   verify                                   Check that every key has a heading.
+#                                            Needs no network.
+#   verify --redirects                       Print a Netlify redirect for every
+#                                            heading. scripts/build-release
+#                                            appends these to out/_redirects.
 #   verify --update <cert-manager-dir> [ref] Rewrite cert-manager.txt from a
 #                                            cert-manager checkout.
 #
@@ -38,7 +41,6 @@ REPO_ROOT="${REPO_ROOT:-$(cd "${here}/../.." && pwd)}"
 keys="${here}/cert-manager.txt"
 ignored="${here}/ignored.txt"
 docs="${REPO_ROOT}/content/docs/reference/annotations.md"
-redirects="${REPO_ROOT}/public/_redirects"
 
 if [ "${1:-}" = "--update" ]; then
   git -C "$2" grep -hoE '"([a-z0-9-]+\.)*cert-manager\.io/[A-Za-z0-9._-]+"' "${3:-HEAD}" -- \
@@ -48,25 +50,17 @@ fi
 
 documented="$(sed -n 's/^## //p' "${docs}" | grep -F 'cert-manager.io/' | sort -u)"
 
-# The anchor is the heading in lower case without dots and slashes.
-wanted_redirects="$(while read -r key; do
-  echo "https://${key} https://cert-manager.io/docs/reference/annotations#$(echo "${key}" | tr -d './') 301!"
-done <<<"${documented}" | sort)"
-actual_redirects="$(grep -E '^https://[^ ]+ +https://cert-manager\.io/docs/reference/annotations' "${redirects}" | sort)"
+if [ "${1:-}" = "--redirects" ]; then
+  # The anchor is the heading in lower case without dots and slashes.
+  while read -r key; do
+    echo "https://${key} https://cert-manager.io/docs/reference/annotations#$(echo "${key}" | tr -d './') 301!"
+  done <<<"${documented}"
+  exit 0
+fi
 
 undocumented="$(comm -23 "${keys}" <( (echo "${documented}"; grep -oE '^[^# ]+' "${ignored}") | sort -u))"
-missing_redirects="$(comm -23 <(echo "${wanted_redirects}") <(echo "${actual_redirects}"))"
-stale_redirects="$(comm -13 <(echo "${wanted_redirects}") <(echo "${actual_redirects}"))"
-
-failed=0
-report() {
-  if [ -n "$2" ]; then
-    printf '\n%s\n%s\n' "$1" "$2" >&2
-    failed=1
-  fi
-}
-report "These keys are used by cert-manager. Add a heading for each to ${docs#"${REPO_ROOT}/"},
-or add it to ${ignored#"${REPO_ROOT}/"} with a reason:" "${undocumented}"
-report "Add these lines to ${redirects#"${REPO_ROOT}/"}:" "${missing_redirects}"
-report "Remove these lines from ${redirects#"${REPO_ROOT}/"}. They match no heading in ${docs#"${REPO_ROOT}/"}:" "${stale_redirects}"
-exit "${failed}"
+if [ -n "${undocumented}" ]; then
+  printf '%s\n' "These keys are used by cert-manager. Add a heading for each to ${docs#"${REPO_ROOT}/"}," \
+    "or add it to ${ignored#"${REPO_ROOT}/"} with a reason:" "${undocumented}" >&2
+  exit 1
+fi

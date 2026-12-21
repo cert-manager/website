@@ -227,9 +227,9 @@ and the changes should be committed.
 
 The script also rewrites `scripts/annotation-keys/cert-manager.txt`, the list of annotation and label keys in the cert-manager source.
 `npm run check` fails if a key in that list has no heading in `content/docs/reference/annotations.md`.
-For each new key, add a heading and the redirect that the check prints,
-or add the key to `scripts/annotation-keys/ignored.txt` with a reason.
-A redirect on a new subdomain, such as `example.cert-manager.io`, also needs a CNAME in [cert-manager/infrastructure](https://github.com/cert-manager/infrastructure).
+For each new key, add a heading, or add the key to `scripts/annotation-keys/ignored.txt` with a reason.
+The build generates the redirect from the heading.
+A key on a new subdomain, such as `example.cert-manager.io`, also needs a CNAME in [cert-manager/infrastructure](https://github.com/cert-manager/infrastructure).
 
 Since there are many old versions of cert-manager, none of which change regularly (or at all),
 the website build process does not re-generate documentation for older versions, on the assumption
