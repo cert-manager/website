@@ -1,0 +1,72 @@
+#!/usr/bin/env bash
+
+# Copyright 2026 The cert-manager Authors.
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+# Checks that every cert-manager annotation and label key has a heading in
+# content/docs/reference/annotations.md and a redirect in public/_redirects,
+# so that browsing to a key such as https://cert-manager.io/secret-template
+# shows its documentation.
+#
+# Usage:
+#   verify                                   Run the checks. Needs no network.
+#   verify --update <cert-manager-dir> [ref] Rewrite cert-manager.txt from a
+#                                            cert-manager checkout.
+#
+# cert-manager.txt lists every "*.cert-manager.io/<name>" string in the
+# cert-manager Go source. scripts/gendocs/generate rewrites it.
+# ignored.txt lists the keys in cert-manager.txt that need no documentation.
+
+set -o errexit
+set -o nounset
+set -o pipefail
+export LC_ALL=C
+
+here="$(cd "$(dirname "$0")" && pwd)"
+REPO_ROOT="${REPO_ROOT:-$(cd "${here}/../.." && pwd)}"
+keys="${here}/cert-manager.txt"
+ignored="${here}/ignored.txt"
+docs="${REPO_ROOT}/content/docs/reference/annotations.md"
+redirects="${REPO_ROOT}/public/_redirects"
+
+if [ "${1:-}" = "--update" ]; then
+  git -C "$2" grep -hoE '"([a-z0-9-]+\.)*cert-manager\.io/[A-Za-z0-9._-]+"' "${3:-HEAD}" -- \
+    '*.go' ':!*_test.go' ':!test/' | tr -d '"' | sort -u >"${keys}"
+  exit 0
+fi
+
+documented="$(sed -n 's/^## //p' "${docs}" | grep -F 'cert-manager.io/' | sort -u)"
+
+# The anchor is the heading in lower case without dots and slashes.
+wanted_redirects="$(while read -r key; do
+  echo "https://${key} https://cert-manager.io/docs/reference/annotations#$(echo "${key}" | tr -d './') 301!"
+done <<<"${documented}" | sort)"
+actual_redirects="$(grep -E '^https://[^ ]+ +https://cert-manager\.io/docs/reference/annotations' "${redirects}" | sort)"
+
+undocumented="$(comm -23 "${keys}" <( (echo "${documented}"; grep -oE '^[^# ]+' "${ignored}") | sort -u))"
+missing_redirects="$(comm -23 <(echo "${wanted_redirects}") <(echo "${actual_redirects}"))"
+stale_redirects="$(comm -13 <(echo "${wanted_redirects}") <(echo "${actual_redirects}"))"
+
+failed=0
+report() {
+  if [ -n "$2" ]; then
+    printf '\n%s\n%s\n' "$1" "$2" >&2
+    failed=1
+  fi
+}
+report "These keys are used by cert-manager. Add a heading for each to ${docs#"${REPO_ROOT}/"},
+or add it to ${ignored#"${REPO_ROOT}/"} with a reason:" "${undocumented}"
+report "Add these lines to ${redirects#"${REPO_ROOT}/"}:" "${missing_redirects}"
+report "Remove these lines from ${redirects#"${REPO_ROOT}/"}. They match no heading in ${docs#"${REPO_ROOT}/"}:" "${stale_redirects}"
+exit "${failed}"

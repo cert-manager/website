@@ -1,0 +1,27 @@
+# Keys in cert-manager.txt that scripts/annotation-keys/verify does not require
+# a heading for in content/docs/reference/annotations.md.
+# One key per line. Give the reason in a comment.
+
+# Not annotations or labels.
+acme.cert-manager.io/v1                # API version
+cert-manager.io/v1                     # API version
+acme.cert-manager.io/finalizer         # finalizer
+cert-manager.io/parent-gateway         # name of an informer index
+
+# Annotations that are not documented yet.
+# To document one, add a heading and remove it from this list.
+acme.cert-manager.io/http01-override-ingress-class
+acme.cert-manager.io/http01-override-ingress-ingressclassname
+acme.cert-manager.io/http01-override-ingress-name
+acme.cert-manager.io/http01-parentreffallback
+acme.cert-manager.io/http01-parentrefnamespace
+cert-manager.io/ignore-tls-listeners
+venafi.experimental.cert-manager.io/custom-fields
+venafi.experimental.cert-manager.io/pickup-id
+
+# Labels that are not documented yet.
+acme.cert-manager.io/http-domain
+acme.cert-manager.io/http-token
+acme.cert-manager.io/http01-solver
+cert-manager.io/next-private-key
+controller.cert-manager.io/fao

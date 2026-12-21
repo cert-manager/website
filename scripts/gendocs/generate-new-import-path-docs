@@ -144,6 +144,9 @@ DOCS_FOLDER="docs"
 
 genversionwithcli "$CM_BRANCH" "$DOCS_FOLDER"
 
+# List the annotation and label keys, for scripts/annotation-keys/verify.
+"${REPO_ROOT}/scripts/annotation-keys/verify" --update "${gitdir}"
+
 # Rather than generate the same docs again for /docs, copy from the latest version
 
 cp -r "${REPO_ROOT}/content/${DOCS_FOLDER}/cli" "${REPO_ROOT}/content/docs/"

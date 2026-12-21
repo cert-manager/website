@@ -264,7 +264,7 @@ https://cert-manager.io/inject-apiserver-ca https://cert-manager.io/docs/referen
 https://cert-manager.io/inject-ca-from https://cert-manager.io/docs/reference/annotations#cert-managerioinject-ca-from 301!
 https://cert-manager.io/inject-ca-from-secret https://cert-manager.io/docs/reference/annotations#cert-managerioinject-ca-from-secret 301!
 https://cert-manager.io/ip-sans https://cert-manager.io/docs/reference/annotations#cert-managerioip-sans 301!
-https://cert-manager.io/issue-temporary-certificate https://cert-manager.io/docs/reference/annotations/#cert-managerioissue-temporary-certificate 301!
+https://cert-manager.io/issue-temporary-certificate https://cert-manager.io/docs/reference/annotations#cert-managerioissue-temporary-certificate 301!
 https://cert-manager.io/issuer https://cert-manager.io/docs/reference/annotations#cert-managerioissuer 301!
 https://cert-manager.io/issuer-group https://cert-manager.io/docs/reference/annotations#cert-managerioissuer-group 301!
 https://cert-manager.io/issuer-kind https://cert-manager.io/docs/reference/annotations#cert-managerioissuer-kind 301!

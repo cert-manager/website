@@ -1,9 +1,8 @@
 ---
 title: Annotations
 description: 'cert-manager configuration: Annotations'
-# This list corresponds to items in public/_redirects `# Document cert-manager.io annotations`
-# Items come from https://github.com/search?q=repo%3Acert-manager%2Fcert-manager%20%22AnnotationKey%20%3D%20%22&type=code
-# Please keep these sections synced date
+# Each cert-manager.io heading needs a matching line in public/_redirects.
+# `npm run check:annotation-keys` checks this, and checks that every key used by cert-manager is listed.
 ---
 
 You can generally tune [Certificate](../usage/certificate.md) requests by adding annotations to
