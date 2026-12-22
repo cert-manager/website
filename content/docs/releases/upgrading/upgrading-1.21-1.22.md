@@ -149,6 +149,36 @@ Upgrading does not reissue most existing certificates. Most of these changes tak
    > 📖 Read [Server-side apply fixes](../release-notes/release-notes-1.22.md#server-side-apply-fixes)
    > for more information.
 
+7. **A failed CNAME lookup now stops a DNS-01 challenge.**
+
+   Before cert-manager looks for the TXT record of a DNS-01 challenge, it asks
+   the nameserver whether the challenge name has a CNAME record. If the
+   nameserver answers with an error such as `SERVFAIL` or `REFUSED`,
+   cert-manager v1.22 reports the error and retries. Earlier versions ignored
+   the error and carried on. This applies to the propagation check of every
+   DNS-01 challenge, and to solvers that set `cnameStrategy: Follow`. Few
+   installations will notice a difference in the propagation check, because
+   its other lookups already stopped on these errors; it matters only for a
+   nameserver that fails CNAME lookups but answers the others.
+
+   **If you maintain a DNS-01 webhook solver**, its conformance tests may fail
+   after you update the cert-manager Go module to v1.22, with this error:
+
+   ```text
+   error waiting for DNS record propagation: could not determine whether there is a CNAME record for "cert-manager-dns01-tests.example.com.": DNS query to nameservers [127.0.0.1:59351] returned response code SERVFAIL
+   ```
+
+   The cause is the DNS server that the tests start, not your DNS provider.
+   The server in older copies of
+   [cert-manager/webhook-example](https://github.com/cert-manager/webhook-example)
+   answers `SERVFAIL` for every record type that it does not implement,
+   including CNAME. Change it to return an empty answer for those record
+   types, as in
+   [`example/dns.go`](https://github.com/cert-manager/webhook-example/blob/d9d950599aca6fb93e38f75eb40025e08c6a7e8f/example/dns.go#L71-L75).
+
+   > 📖 Read [ACME](../release-notes/release-notes-1.22.md#acme) for more
+   > information.
+
 ## ECDSA default key size
 
 ### What changed
