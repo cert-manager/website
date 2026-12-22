@@ -307,3 +307,30 @@ https://venafi.cert-manager.io/pickup-id https://cert-manager.io/docs/reference/
 # Note that kubernetes.io entries will not have real CNAMEs and are merely listed for consistency
 # https://kubernetes.io/ingress.class https://cert-manager.io/docs/reference/annotations#kubernetesio/ingressclass 301!
 # https://kubernetes.io/tls-acme https://cert-manager.io/docs/reference/annotations#kubernetesio/tls-acme 301!
+
+# Archived documentation versions.
+# The content of these versions is no longer in this branch. They are served
+# by an archive deploy of the site. The more specific rules above for these
+# versions still apply because Netlify uses the first rule that matches.
+# TODO: replace this pull request deploy preview with a permanent archive
+# deploy before merging.
+/v1.0-docs/* https://deploy-preview-2284--cert-manager.netlify.app/v1.0-docs/:splat 302
+/v1.1-docs/* https://deploy-preview-2284--cert-manager.netlify.app/v1.1-docs/:splat 302
+/v1.2-docs/* https://deploy-preview-2284--cert-manager.netlify.app/v1.2-docs/:splat 302
+/v1.3-docs/* https://deploy-preview-2284--cert-manager.netlify.app/v1.3-docs/:splat 302
+/v1.4-docs/* https://deploy-preview-2284--cert-manager.netlify.app/v1.4-docs/:splat 302
+/v1.5-docs/* https://deploy-preview-2284--cert-manager.netlify.app/v1.5-docs/:splat 302
+/v1.6-docs/* https://deploy-preview-2284--cert-manager.netlify.app/v1.6-docs/:splat 302
+/v1.7-docs/* https://deploy-preview-2284--cert-manager.netlify.app/v1.7-docs/:splat 302
+/v1.8-docs/* https://deploy-preview-2284--cert-manager.netlify.app/v1.8-docs/:splat 302
+/v1.9-docs/* https://deploy-preview-2284--cert-manager.netlify.app/v1.9-docs/:splat 302
+/v1.10-docs/* https://deploy-preview-2284--cert-manager.netlify.app/v1.10-docs/:splat 302
+/v1.11-docs/* https://deploy-preview-2284--cert-manager.netlify.app/v1.11-docs/:splat 302
+/v1.12-docs/* https://deploy-preview-2284--cert-manager.netlify.app/v1.12-docs/:splat 302
+/v1.13-docs/* https://deploy-preview-2284--cert-manager.netlify.app/v1.13-docs/:splat 302
+/v1.14-docs/* https://deploy-preview-2284--cert-manager.netlify.app/v1.14-docs/:splat 302
+/v1.15-docs/* https://deploy-preview-2284--cert-manager.netlify.app/v1.15-docs/:splat 302
+/v1.16-docs/* https://deploy-preview-2284--cert-manager.netlify.app/v1.16-docs/:splat 302
+/v1.17-docs/* https://deploy-preview-2284--cert-manager.netlify.app/v1.17-docs/:splat 302
+/v1.18-docs/* https://deploy-preview-2284--cert-manager.netlify.app/v1.18-docs/:splat 302
+/v1.19-docs/* https://deploy-preview-2284--cert-manager.netlify.app/v1.19-docs/:splat 302
