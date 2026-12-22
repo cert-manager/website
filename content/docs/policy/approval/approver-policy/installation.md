@@ -79,6 +79,12 @@ awspcaclusterissuers.awspca.cert-manager.io/*,awspcaissuers.awspca.cert-manager.
 }"
 ```
 
+### 3. Allow cert-manager to use your policies
+
+approver-policy ignores your policies until cert-manager has permission to use
+them. You can grant this permission with a Helm value or with your own RBAC. See
+[Allow cert-manager to use your policies](./README.md#allow-cert-manager-to-use-your-policies).
+
 ## Uninstalling
 
 To uninstall approver-policy installed via Helm, run:

@@ -90,6 +90,92 @@ subjects:
   apiGroup: rbac.authorization.k8s.io
 ```
 
+### Allow cert-manager to use your policies
+
+> ℹ️ The `app.usePoliciesRbac` Helm values are available in approver-policy >= `v0.30.0`.
+> With earlier versions, create the ClusterRole and ClusterRoleBinding yourself,
+> as in the example above.
+
+approver-policy ignores a policy unless the user who created the
+CertificateRequest has permission to `use` that policy. When you create a
+Certificate resource, that user is the cert-manager controller's ServiceAccount.
+It does not have this permission by default.
+
+If the permission is missing, the CertificateRequest is neither approved nor
+denied, and the certificate is never issued. The CertificateRequest has this
+event, even if the policy would permit the request:
+
+```text
+Request is not applicable for any policy so ignoring
+```
+
+The approver-policy Helm chart can grant the permission for you:
+
+```yaml
+# values.yaml
+app:
+  usePoliciesRbac:
+    enabled: true
+```
+
+This creates a ClusterRole and a ClusterRoleBinding which allow cert-manager to
+use every CertificateRequestPolicy in the cluster, including policies that you
+create later. The [selector](#selector) of each policy then decides which
+requests it applies to. approver-policy also re-evaluates the requests that are
+still waiting for approval.
+
+#### When to use this option
+
+| Your situation | What to do |
+| --- | --- |
+| Your certificates come from Certificate resources, and policy selectors are enough to decide which policy applies | Set `enabled: true` |
+| cert-manager should only use some of your policies | Set `enabled: true` and list those policies in `policyNames` |
+| You use a RoleBinding to limit a policy to certain namespaces | Leave that policy out: list only the other policies in `policyNames`, or keep the option disabled |
+| Users or other tools create CertificateRequest resources directly | Create RBAC for those users, as in the example above. This option only grants permission to one ServiceAccount |
+
+> ⚠️ Before you enable this option in an existing cluster, check the policies that
+> cert-manager cannot use today. A request is approved if at least one policy
+> permits it, so a permissive policy may start to approve requests that were
+> previously denied or ignored.
+
+#### Allow only some policies
+
+List the policies by name. Wildcards are not supported.
+
+```yaml
+# values.yaml
+app:
+  usePoliciesRbac:
+    enabled: true
+    policyNames:
+    - test-policy
+```
+
+#### Use a different ServiceAccount
+
+By default, the permission is granted to the ServiceAccount `cert-manager` in the
+namespace `cert-manager`. If your cert-manager controller uses a different
+ServiceAccount, set its name and namespace:
+
+```yaml
+# values.yaml
+app:
+  usePoliciesRbac:
+    enabled: true
+    serviceAccount:
+      name: my-cert-manager
+      namespace: my-namespace
+```
+
+#### Check the permission
+
+Check whether cert-manager can use a policy called `test-policy`:
+
+```terminal
+kubectl auth can-i use certificaterequestpolicies.policy.cert-manager.io/test-policy \
+  --as=system:serviceaccount:cert-manager:cert-manager
+```
+
 ## Behavior
 
 CertificateRequestPolicy are split into 4 parts; `allowed`, `constraints`,
