@@ -15,6 +15,15 @@ These terms are defined in the [TLS Terminology page](../reference/tls-terminolo
 
 These terms are defined in the [TLS Terminology page](../reference/tls-terminology.md).
 
+## Security
+
+### Are there any public security documents I can review for cert-manager?
+
+The wider community has contributed a couple of high-quality security documents:
+
+- [Hardening Guide and Threat Model](https://cert-manager.io/docs/announcements/controlplane-2026-cert-manager-hardening-guide.pdf) by ControlPlane, March 2026
+- [Graduation Security Audit](https://cert-manager.io/docs/announcements/AdaLogics-2023-cert-manager-audit-report.pdf) by AdaLogics, March, 2024
+
 ## Certificates
 
 ### Can I trigger a renewal from cert-manager at will?
@@ -23,7 +32,7 @@ This is a feature in cert-manager starting in `v0.16` using the `cmctl` CLI. Mor
 
 ### When do certs get re-issued?
 
-To determine if a certificate needs to be re-issued, cert-manager looks at the the spec of `Certificate` resource and latest `CertificateRequest`s as well as the data in `Secret` containing the X.509 certificate.
+To determine if a certificate needs to be re-issued, cert-manager looks at the spec of `Certificate` resource and latest `CertificateRequest`s as well as the data in `Secret` containing the X.509 certificate.
 
 The issuance process will always get triggered if the:
 
@@ -104,6 +113,10 @@ for trust purposes, but rotating trusted certificates safely relies on being abl
 By consuming the CA directly from your Secret, it becomes impossible to do this; `ca.crt` will only ever contain the best effort guess
 for the CA for the current certificate, and will never include an older or a new CA.
 
+If your application expects `ca.crt` next to `tls.crt` and `tls.key`, see
+[My application expects `ca.crt` in the same Secret as the certificate](../trust/README.md#ca-crt-in-same-secret)
+for what to do instead.
+
 ### How can I see all the historic events related to a certificate object?
 
 cert-manager publishes all events to the Kubernetes events mechanism, you can get the events for your specific resources using `kubectl describe <resource> <name>`.
@@ -124,7 +137,12 @@ network connection errors and with a longer exponentially increasing delay after
 You can observe that latest issuance has terminally failed if the `Certificate`
 has `Issuing` condition set to false and has `status.lastFailureTime` set. In
 this case the issuance will be retried after an exponentially increasing delay
-(1 to 32 hours) by creating a new `CertficateRequest`. You can trigger an
+(1 to 32 hours by default; both limits are configurable via the
+`--certificate-request-minimum-backoff-duration` and
+`--certificate-request-maximum-backoff-duration` controller flags, or the
+equivalent `certificateRequestMinimumBackoffDuration` and
+`certificateRequestMaximumBackoffDuration` Helm values) by creating a new
+`CertificateRequest`. You can trigger an
 immediate renewal using the [`cmctl renew`
 command](../reference/cmctl.md#renew). Terminal failures occur if the issuer
 sets the `CertificateRequest` to failed (for example if CA rejected the request

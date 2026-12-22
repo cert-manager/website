@@ -6,31 +6,31 @@ description: 'cert-manager usage: Kubernetes Gateways'
 > **apiVersion:** gateway.networking.k8s.io/v1  
 > **kind:** Gateway
 
-<div style={{textAlign: "center"}}>
-<object data="/images/request-certificate-overview/request-certificate-gateway.svg"></object>
+<div class="text-center">
+<object class="inline" data="/images/request-certificate-overview/request-certificate-gateway.svg"></object>
 </div>
 
 **FEATURE STATE**: cert-manager 1.15 [beta]
 
-<div className="info">
+:::info
 
 📌  This page focuses on automatically creating Certificate resources by
 annotating Kubernetes Gateway resource. If you are looking for using an ACME Issuer along
 with HTTP-01 challenges using the Kubernetes Gateway API, see [ACME
 HTTP-01](../configuration/acme/http01/README.md).
 
-</div>
+:::
 
-<div className="info">
+:::info
 
 🚧   cert-manager 1.14+ is tested with v1 Kubernetes Gateway API. It should also work
 with v1beta1 and v1alpha2 because of resource conversion, but has not been tested with it.
 
-</div>
+:::
 
 cert-manager can generate TLS certificates for Gateway resources. This is
 configured by adding annotations to a Gateway and is similar to the process for
-[Securing Ingress Resources](../usage/ingress.md).
+[Securing Ingress Resources](./ingress.md).
 
 The Gateway resource is part of the [Gateway API][gwapi], a set of CRDs that you
 install on your Kubernetes cluster and which provide various improvements over
@@ -38,20 +38,29 @@ the Ingress API.
 
 [gwapi]: https://gateway-api.sigs.k8s.io
 
+:::info
+
+⚠️  **ListenerSet support** is now available in cert-manager v1.20.0-beta.0+.
+This enables self-service TLS configuration for application developers without
+requiring edit access to Gateway resources. See the [ListenerSet
+section](#listenerset) below for details.
+
+:::
+
 The Gateway resource holds the TLS configuration, as illustrated in the
 following diagram (source: https://gateway-api.sigs.k8s.io):
 
 ![Gateway vs. HTTPRoute](/images/gateway-roles.png)
 
-<div className="info">
+:::info
 
-📌  This feature requires the installation of the [Gateway API bundle](https://gateway-api.sigs.k8s.io/guides/#installing-a-gateway-controller) and passing an
+📌  This feature requires the installation of the [Gateway API bundle](https://gateway-api.sigs.k8s.io/guides/getting-started/#installing-gateway-api) and passing an
 additional flag to the cert-manager controller.
 
-To install v1.5.1 Gateway API bundle (Gateway CRDs and webhook), run the following command:
+To install v1.4.1 Gateway API bundle (CRDs associated with a version of Gateway API), run the following command:
 
 ```sh
-kubectl apply -f "https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.0.0/standard-install.yaml"
+kubectl apply --server-side -f https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.4.1/standard-install.yaml
 ```
 
 Since cert-manager 1.15, the Gateway API support is no longer gated behind a
@@ -63,18 +72,15 @@ following `config` Helm value:
 
 ```yaml
 config:
-  apiVersion: controller.config.cert-manager.io/v1alpha1
-  kind: ControllerConfiguration
-  enableGatewayAPI: true
+  gatewayAPI:
+    enabled: true
 ```
 
 The corresponding Helm command is:
 
 ```sh
-helm upgrade --install cert-manager jetstack/cert-manager --namespace cert-manager \
-  --set config.apiVersion="controller.config.cert-manager.io/v1alpha1" \
-  --set config.kind="ControllerConfiguration" \
-  --set config.enableGatewayAPI=true
+helm upgrade --install cert-manager oci://quay.io/jetstack/charts/cert-manager --namespace cert-manager \
+  --set config.gatewayAPI.enabled=true
 ```
 
 The Gateway API CRDs should either be installed before cert-manager starts or
@@ -87,7 +93,7 @@ following command:
 kubectl rollout restart deployment cert-manager -n cert-manager
 ```
 
-</div>
+:::
 
 The annotations `cert-manager.io/issuer` or `cert-manager.io/cluster-issuer`
 tell cert-manager  to create a Certificate for a Gateway. For example, the
@@ -136,11 +142,11 @@ spec:
   secretName: example-com-tls
 ```
 
-<div className="info">
+:::info
 
-🚧   this mechanism can only be used to create Secrets in the same namespace as the `Gateway`, see [`cert-manager#5610`](https://github.com/cert-manager/cert-manager/issues/5610)
+🚧   this mechanism can only be used to create Secrets in the same namespace as the Gateway, see [`cert-manager#5610`](https://github.com/cert-manager/cert-manager/issues/5610)
 
-</div>
+:::
 
 ## Use cases
 
@@ -157,7 +163,7 @@ meet the following requirements:
 | `tls.certificateRef.name`      | Cannot be left empty.                                       |
 | `tls.certificateRef.kind`      | If specified, must be set to `Secret`.                      |
 | `tls.certificateRef.group`     | If specified, must be set to `core`.                        |
-| `tls.certificateRef.namespace` | If specified, must be the same as the `Gateway`.            |
+| `tls.certificateRef.namespace` | If specified, must be the same as the Gateway.            |
 
 In the following example, the first four listener blocks will not be used to
 generate Certificate resources:
@@ -247,7 +253,7 @@ spec:
     kind: Issuer
     group: cert-manager.io
   dnsNames:
-    - foo.example.com
+    - bar.example.com
   secretName: example-com-tls
 ```
 
@@ -345,23 +351,25 @@ spec:
 
 ## Supported Annotations
 
-If you are migrating to Gateway resources from Ingress resources, be aware that
-there are some differences between [the annotations for Ingress resources](./ingress.md#supported-annotations)
-versus the annotations for Gateway resources.
+If you are migrating to Gateway and ListenerSet resources from Ingress
+resources, be aware that there are some differences between [the annotations for
+Ingress resources](./ingress.md#supported-annotations) versus the annotations
+for Gateway and ListenerSet resources.
 
-The Gateway resource supports the following annotations for generating
-Certificate resources:
+The Gateway and ListenerSet resources support the following annotations for
+generating Certificate resources:
 
-- `cert-manager.io/issuer`: the name of an Issuer to acquire the certificate
-  required for this Gateway. The Issuer _must_ be in the same namespace as the
-  Gateway resource.
+- `cert-manager.io/issuer`: the name of the Issuer that should issue the
+  certificate required for this Gateway. The Issuer _must_ be in the same
+  namespace as the Gateway resource.
 
-- `cert-manager.io/cluster-issuer`: the name of a ClusterIssuer to acquire the
-  Certificate required for this Gateway. It does not matter which namespace your
-  Gateway resides, as `ClusterIssuers` are non-namespaced resources.
+- `cert-manager.io/cluster-issuer`: the name of a cert-manager.io ClusterIssuer
+  to acquire the certificate required for this Gateway. It does not matter in
+  which namespace your Gateway resides, as ClusterIssuers are non-namespaced
+  resources.
 
 - `cert-manager.io/issuer-kind`: the kind of the external issuer resource, for
-  example `AWSPCACIssuer`. This is only necessary for out-of-tree issuers.
+  example `AWSPCAIssuer`. This is only necessary for out-of-tree issuers.
 
 - `cert-manager.io/issuer-group`: the API group of the external issuer
   controller, for example `awspca.cert-manager.io`. This is only necessary for
@@ -406,7 +414,7 @@ Certificate resources:
   configure `spec.subject.serialNumber` field for the Certificate to be generated.
   Supports comma-separated values e.g. "10978342379280287615,1111144445555522228888"
 
-- ` cert-manager.io/duration`: (optional) this annotation allows you to
+- `cert-manager.io/duration`: (optional) this annotation allows you to
   configure `spec.duration` field for the Certificate to be generated.
 
 - `cert-manager.io/renew-before`: (optional) this annotation allows you to
@@ -422,7 +430,11 @@ Certificate resources:
 
 - `cert-manager.io/private-key-algorithm`: (optional) this annotation allows you to
   configure `spec.privateKey.algorithm` field to set the algorithm for private key generation for a Certificate.
-  Valid values are `RSA`, `ECDSA` and `Ed25519`. If unset an algorithm `RSA` will be used.
+  Valid values are `RSA`, `ECDSA`, `Ed25519` and `MLDSA`. If unset an algorithm `RSA` will be used.
+  `MLDSA` is an alpha feature that requires the `MLDSAPrivateKeys` feature gate on both the controller and the webhook
+  (see [Enabling ML-DSA](./post-quantum.md#enabling-ml-dsa)). If the `cert-manager.io/usages`
+  annotation is unset, an `ECDSA`, `Ed25519` or `MLDSA` Certificate gets the `digital signature` usage only,
+  and an `RSA` Certificate gets `digital signature` and `key encipherment`.
 
 - `cert-manager.io/private-key-encoding`: (optional) this annotation allows you to
   configure `spec.privateKey.encoding` field to set the encoding for private key generation for a Certificate.
@@ -430,9 +442,17 @@ Certificate resources:
 
 - `cert-manager.io/private-key-size`: (optional) this annotation allows you to
   configure `spec.privateKey.size` field to set the size of the private key for a Certificate.
-  If algorithm is set to `RSA`, valid values are `2048`, `4096` or `8192`, and will default to `2048` if not specified.
-  If algorithm is set to `ECDSA`, valid values are `256`, `384` or `521`, and will default to `256` if not specified.
+  If algorithm is set to `RSA`, valid values are between `2048` and `8192`, for example `2048`, `3072` or `4096`, and will default to `2048` if not specified.
+  If algorithm is set to `ECDSA`, valid values are `256`, `384` or `521`, and will default to `384` if not specified.
   If algorithm is set to `Ed25519`, size is ignored.
+  If algorithm is set to `MLDSA`, valid values are `44`, `65` or `87`, and will default to `44` if not specified.
+  The ECDSA default changed from `256` to `384` in cert-manager v1.22; existing keys are not replaced by the upgrade
+  (see [Upgrading from v1.21 to v1.22](../releases/upgrading/upgrading-1.21-1.22.md)).
+  Because the Gateway shim overwrites manual edits to the Certificate it manages, set this annotation on the Gateway
+  or ListenerSet that owns the Certificate, rather than editing `spec.privateKey.size` on the Certificate.
+  A ListenerSet inherits this annotation and `cert-manager.io/private-key-algorithm` from its parent Gateway as a pair,
+  and only when it sets neither of them. If a ListenerSet sets either one, set both on it: a ListenerSet that sets only
+  this annotation gets the default `RSA` algorithm, and the shim rejects an ECDSA size such as `256`.
 
 - `cert-manager.io/private-key-rotation-policy`: (optional) this annotation allows you to
   configure `spec.privateKey.rotationPolicy` field to set the rotation policy of the private key for a Certificate.
@@ -442,7 +462,7 @@ Certificate resources:
 
 > ℹ️ This feature was added in cert-manager `v1.18.0`.
 
-It is possible to copy any specific custom annotation into the generated `Certificate` objects.
+It is possible to copy any specific custom annotation into the generated Certificate objects.
 For example, to copy the annotation: `venafi.cert-manager.io/custom-fields` from the Gateway to the Certificate,
 you must first redeploy the cert-manager controller with the following extra argument:
 
@@ -468,12 +488,333 @@ kind: Gateway
 metadata:
   name: example
   annotations:
-    # custom venafi configuration
+    # custom configuration
     venafi.cert-manager.io/custom-fields: `[ {"name": "field-name", "value": "field value"}]`
+```
+
+## ListenerSet
+
+**FEATURE STATE**: cert-manager 1.20 [alpha]
+
+### What is ListenerSet?
+
+ListenerSet is a Gateway API resource introduced in
+[GEP-1713](https://gateway-api.sigs.k8s.io/geps/gep-1713/) that solves a key
+limitation when migrating from Ingress to Gateway API: the loss of self-service
+TLS configuration for application developers.
+
+With Ingress resources, developers could independently configure both routing
+and TLS certificates using cert-manager annotations. When migrating to Gateway
+API, TLS configuration moves to the Gateway resource, which is typically
+controlled by cluster operators. This forces developers to ask for changes to
+resources they do not own, losing the autonomy they had with Ingress.
+
+ListenerSet restores self-service by allowing developers to create a ListenerSet
+resource alongside their HTTPRoute. The same annotations as for Gateway can be
+used on the ListenerSet to trigger the creation of a Certificate resource.
+
+### Enabling ListenerSet Support
+
+ListenerSet support requires Gateway API v1.5+ (standard channel). The
+instructions for installing the CRDs can be found in the Gateway API
+documentation: [Installing Gateway API][install-gapi].
+
+[install-gapi]: https://gateway-api.sigs.k8s.io/guides/getting-started/#installing-gateway-api
+
+To start using ListenerSet, you will have to enable the feature in cert-manager.
+We recommend you use the [file-based
+configuration](../installation/configuring-components.md#configuration-file). In
+your `values.yaml`, add the following:
+
+```yaml
+# values.yaml
+config:
+  gatewayAPI:
+    enabled: true
+    enableListenerSet: true
+  featureGates:
+    ListenerSets: true
+```
+
+The `gatewayAPI.enabled` setting tells cert-manager to reconcile the Gateway
+resources, and `gatewayAPI.enableListenerSet` tells cert-manager to also
+reconcile ListenerSet resources.
+
+The corresponding Helm command is:
+
+```sh
+helm upgrade --install cert-manager oci://quay.io/jetstack/charts/cert-manager \
+  --namespace cert-manager \
+  --set config.gatewayAPI.enabled=true \
+  --set config.gatewayAPI.enableListenerSet=true \
+  --set config.featureGates.ListenerSets=true
+```
+
+After installation, restart cert-manager to ensure it picks up the new CRDs:
+
+```sh
+kubectl rollout restart deployment cert-manager -n cert-manager
+```
+
+### Example: Self-Service TLS with ListenerSet and HTTP-01
+
+Here's a complete example showing how application developers can manage their
+own TLS configuration. Let's start with the shared ClusterIssuer and Gateway
+created by the cluster operator:
+
+```yaml
+kind: ClusterIssuer
+apiVersion: cert-manager.io/v1
+metadata:
+  name: letsencrypt
+spec:
+  acme:
+    server: https://acme-v02.api.letsencrypt.org/directory
+    email: platformteam@example.com
+    privateKeySecretRef:
+      name: letsencrypt-acc-key
+    solvers:
+      - http01:
+          gatewayHTTPRoute: {}
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: eg
+  namespace: envoy-gateway-system
+spec:
+  gatewayClassName: eg
+  listeners:
+    - name: http
+      hostname: dummy
+      protocol: HTTP
+      port: 80
+  allowedListeners:
+    namespaces:
+      from: All
+```
+
+The `dummy` listener is required because the `listeners` cannot be left empty.
+See the [issue 4425](https://github.com/kubernetes-sigs/gateway-api/issues/4425)
+in the Gateway API project to learn more.
+
+In their namespace, the developer creates a Service, ListenerSet, and HTTPRoute
+for their application:
+
+```yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend
+  namespace: dev
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: backend
+  template:
+    metadata:
+      labels:
+        app: backend
+    spec:
+      containers:
+        - image: gcr.io/k8s-staging-gateway-api/echo-basic:v20231214-v1.0.0-140-gf544a46e
+          imagePullPolicy: IfNotPresent
+          name: backend
+          ports:
+            - name: http
+              containerPort: 3000
+          env:
+            - name: POD_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+            - name: NAMESPACE
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.namespace
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend
+  namespace: dev
+spec:
+  ports:
+    - name: http
+      port: 3000
+      targetPort: 3000
+  selector:
+    app: backend
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: backend
+  namespace: dev
+spec:
+  parentRefs:
+    - kind: ListenerSet
+      name: backend
+      namespace: dev
+  hostnames:
+    - echo.example.com
+  rules:
+    - backendRefs:
+        - kind: Service
+          name: backend
+          port: 3000
+          weight: 1
+      matches:
+        - path:
+            type: PathPrefix
+            value: /
+---
+kind: ListenerSet
+apiVersion: gateway.networking.k8s.io/v1
+metadata:
+  name: backend
+  namespace: dev
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt
+spec:
+  parentRef:
+    name: eg
+    namespace: envoy-gateway-system
+  listeners:
+    - name: https
+      hostname: echo.example.com
+      port: 443
+      protocol: HTTPS
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - name: backend-tls
+    - name: http
+      hostname: echo.example.com
+      port: 80
+      protocol: HTTP
+```
+
+cert-manager will automatically create a Certificate resource based on the
+ListenerSet:
+
+```yaml
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  annotations:
+    acme.cert-manager.io/http01-parentrefkind: ListenerSet
+    acme.cert-manager.io/http01-parentrefname: backend
+  name: backend-tls
+  namespace: dev
+spec:
+  dnsNames:
+  - echo.example.com
+  issuerRef:
+    kind: ClusterIssuer
+    name: letsencrypt
+  secretName: backend-tls
+  usages:
+  - digital signature
+  - key encipherment
+```
+
+### Supported Annotations on ListenerSet
+
+A ListenerSet inherits only some annotations from its parent Gateway:
+
+- `cert-manager.io/issuer` and `cert-manager.io/cluster-issuer`, only when the
+  ListenerSet sets neither of them;
+- `cert-manager.io/issuer-kind` and `cert-manager.io/issuer-group`, where the
+  Gateway's value replaces the ListenerSet's;
+- `cert-manager.io/private-key-algorithm` and `cert-manager.io/private-key-size`,
+  as a pair, only when the ListenerSet sets neither of them.
+
+Other annotations apply only to the resource they are set on.
+
+ListenerSet resources support the same cert-manager annotations as Gateway
+resources. See the [Supported Annotations](#supported-annotations) section
+above.
+
+In addition, ListenerSet supports the following annotation:
+
+- `acme.cert-manager.io/http01-parentreffallback`: when set to `"true"`, cert-manager uses the ListenerSet's `spec.parentRef` (the parent Gateway) as the `parentRef` on the HTTPRoute it creates to serve ACME HTTP-01 challenges, instead of the ListenerSet itself.
+
+### HTTPS-only ListenerSet with shared Gateway HTTP listener
+
+In the [Self-Service TLS with ListenerSet and HTTP-01](#example-self-service-tls-with-listenerset-and-http-01) example, the ListenerSet includes its own HTTP listener for ACME HTTP-01 challenges.
+
+As an alternative, you can omit the HTTP listener from the ListenerSet and rely on a single HTTP listener on the parent Gateway. In this case, remove the `dummy` hostname from the Gateway's HTTP listener so it can serve real traffic, and add the `acme.cert-manager.io/http01-parentreffallback: "true"` annotation to the ListenerSet:
+
+```yaml
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: eg
+  namespace: envoy-gateway-system
+spec:
+  gatewayClassName: eg
+  listeners:
+    - name: http
+      protocol: HTTP
+      port: 80
+      allowedRoutes:
+        namespaces:
+          from: All
+  allowedListeners:
+    namespaces:
+      from: All
+---
+kind: ListenerSet
+apiVersion: gateway.networking.k8s.io/v1
+metadata:
+  name: backend
+  namespace: dev
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt
+    acme.cert-manager.io/http01-parentreffallback: "true"
+spec:
+  parentRef:
+    name: eg
+    namespace: envoy-gateway-system
+  listeners:
+    - name: https
+      hostname: echo.example.com
+      port: 443
+      protocol: HTTPS
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - name: backend-tls
+```
+
+With this annotation, cert-manager uses the parent Gateway (rather than the ListenerSet itself) as the `parentRef` on the HTTPRoute it creates to serve ACME HTTP-01 challenges. The Gateway's HTTP listener serves ACME HTTP-01 challenges for all tenant ListenerSets. The resulting Certificate will reference the Gateway:
+
+```yaml
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  annotations:
+    acme.cert-manager.io/http01-parentrefkind: Gateway
+    acme.cert-manager.io/http01-parentrefname: eg
+    acme.cert-manager.io/http01-parentrefnamespace: envoy-gateway-system
+  name: backend-tls
+  namespace: dev
+spec:
+  dnsNames:
+  - echo.example.com
+  issuerRef:
+    kind: ClusterIssuer
+    name: letsencrypt
+  secretName: backend-tls
+  usages:
+  - digital signature
+  - key encipherment
 ```
 
 ## Inner workings diagram for developers
 
-<object data="/images/request-certificate-debug/gateway-shim-flow.svg"></object>
+<object class="inline" data="/images/request-certificate-debug/gateway-shim-flow.svg"></object>
 
 [1] https://cert-manager.io/docs/usage/certificate

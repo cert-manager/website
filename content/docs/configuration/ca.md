@@ -3,7 +3,8 @@ title: CA
 description: 'cert-manager configuration: CA Issuers'
 ---
 
-<div className="warning">
+:::warning
+
 ⚠️ CA issuers are generally for cert-manager demos or for advanced users with experience
 and tooling for running a PKI. To be used safely in production, CA issuers introduce complex
 planning requirements around rotation, trust store distribution and disaster recovery.
@@ -11,7 +12,8 @@ planning requirements around rotation, trust store distribution and disaster rec
 If you're not planning to run your own PKI, use a different issuer type.
 
 Otherwise, be sure to read the [Important Information](#important-information) below.
-</div>
+
+:::
 
 The CA issuer represents a Certificate Authority whose certificate and
 private key are stored inside the cluster as a Kubernetes `Secret`.
@@ -73,17 +75,6 @@ spec:
     secretName: ca-key-pair
 ```
 
-Optionally, you can specify [CRL](https://en.wikipedia.org/wiki/Certificate_revocation_list) Distribution Points; an array of strings each of which identifies the location of the CRL from which the revocation of this certificate can be checked.
-
-```yaml
-...
-spec:
-  ca:
-    secretName: ca-key-pair
-    crlDistributionPoints:
-    - "http://example.com"
-```
-
 Once deployed, you can then check that the issuer has been successfully
 configured by checking the ready status of the certificate. Replace `issuers`
 here with `clusterissuers` if that is what has been deployed.
@@ -96,6 +87,26 @@ ca-issuer     True    Signing CA verified   2m
 
 Certificates are now ready to be requested by using the CA `Issuer` named
 `ca-issuer` within the `sandbox` namespace.
+
+### Revocation Sources
+
+Optionally, you can specify [CRL](https://en.wikipedia.org/wiki/Certificate_revocation_list) Distribution Points or [OCSP servers](https://en.wikipedia.org/wiki/Online_Certificate_Status_Protocol)
+for the CA issuer, to enable clients to check the revocation status of certificates issued by this CA.
+
+These are arrays of strings which give the location from which either a CRL or an OCSP response can be retrieved, respectively. The CA issuer will then include these in the issued certificates.
+
+```yaml
+...
+spec:
+  ca:
+    secretName: ca-key-pair
+    crlDistributionPoints:
+    - "http://example.com/my.crl"
+    ocspServers:
+    - "http://ocsp.example.com"
+```
+
+Note that cert-manager has no support for generating or maintaining CRLs or OCSP responses; these sources must be provided by the operator of the CA issuer.
 
 ## Important Information
 

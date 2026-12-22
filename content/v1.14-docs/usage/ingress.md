@@ -6,8 +6,8 @@ description: 'cert-manager usage: Kubernetes Ingress'
 > **apiVersion:** networking.k8s.io/v1  
 > **kind:** Ingress
 
-<div style={{textAlign: "center"}}>
-<object data="/images/request-certificate-overview/request-certificate-ingress.svg"></object>
+<div class="text-center">
+<object class="inline" data="/images/request-certificate-overview/request-certificate-ingress.svg"></object>
 </div>
 
 A common use-case for cert-manager is requesting TLS signed certificates to
@@ -145,7 +145,7 @@ trigger Certificate resources to be automatically created:
   configure `spec.subject.serialNumber` field for the Certificate to be generated.
   Supports comma-separated values e.g. "10978342379280287615,1111144445555522228888"
 
-- ` cert-manager.io/duration`: (optional) this annotation allows you to
+- `cert-manager.io/duration`: (optional) this annotation allows you to
   configure `spec.duration` field for the Certificate to be generated.
 
 - `cert-manager.io/renew-before`: (optional) this annotation allows you to
@@ -223,6 +223,6 @@ If you do not see a `Certificate` resource being created after applying the ingr
 
 ## Inner workings diagram for developers
 
-<object data="/images/request-certificate-debug/ingress-shim-flow.svg"></object>
+<object class="inline" data="/images/request-certificate-debug/ingress-shim-flow.svg"></object>
 
 [1] https://cert-manager.io/docs/usage/certificate

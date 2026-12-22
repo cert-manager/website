@@ -20,9 +20,6 @@ description: >-
     <a href="#controller.config.cert-manager.io%2fv1alpha1">controller.config.cert-manager.io/v1alpha1</a>
   </li>
   <li>
-    <a href="#meta.cert-manager.io%2fv1">meta.cert-manager.io/v1</a>
-  </li>
-  <li>
     <a href="#webhook.config.cert-manager.io%2fv1alpha1">webhook.config.cert-manager.io/v1alpha1</a>
   </li>
 </ul>
@@ -123,7 +120,7 @@ description: >-
               <em>string</em>
             </td>
             <td>
-              <p> dnsName is the identifier that this challenge is for, e.g., example.com. If the requested DNSName is a &lsquo;wildcard&rsquo;, this field MUST be set to the non-wildcard domain, e.g., for <code>*.example.com</code>, it must be <code>example.com</code>. </p>
+              <p>dnsName is the identifier that this challenge is for, e.g., example.com. If the requested DNSName is a &lsquo;wildcard&rsquo;, this field MUST be set to the non-wildcard domain, e.g., for <code>*.example.com</code>, it must be <code>example.com</code>.</p>
             </td>
           </tr>
           <tr>
@@ -166,12 +163,10 @@ description: >-
               <em>string</em>
             </td>
             <td>
-              <p>
-                The ACME challenge key for this challenge For HTTP01 challenges, this is the value that must be responded with to complete the HTTP01 challenge in the format:
+              <p>The ACME challenge key for this challenge For HTTP01 challenges, this is the value that must be responded with to complete the HTTP01 challenge in the format:
                 <code>&lt;private key JWK thumbprint&gt;.&lt;key from acme server for challenge&gt;</code>. For DNS01 challenges, this is the base64 encoded SHA256 sum of the
                 <code>&lt;private key JWK thumbprint&gt;.&lt;key from acme server for challenge&gt;</code>
-                text that must be set as the TXT record content.
-              </p>
+                text that must be set as the TXT record content.</p>
             </td>
           </tr>
           <tr>
@@ -190,9 +185,7 @@ description: >-
             <td>
               <code>issuerRef</code>
               <br />
-              <em>
-                <a href="#meta.cert-manager.io/v1.ObjectReference">ObjectReference</a>
-              </em>
+              <em>github.com/cert-manager/cert-manager/pkg/apis/meta/v1.IssuerReference</em>
             </td>
             <td>
               <p>References a properly configured ACME-type Issuer which should be used to create this Challenge. If the Issuer does not exist, processing will be retried. If the Issuer is not an &lsquo;ACME&rsquo; Issuer, an error will be returned and the Challenge will be marked as failed.</p>
@@ -286,9 +279,7 @@ description: >-
             <td>
               <code>issuerRef</code>
               <br />
-              <em>
-                <a href="#meta.cert-manager.io/v1.ObjectReference">ObjectReference</a>
-              </em>
+              <em>github.com/cert-manager/cert-manager/pkg/apis/meta/v1.IssuerReference</em>
             </td>
             <td>
               <p>IssuerRef references a properly configured ACME-type Issuer which should be used to create this Order. If the Issuer does not exist, processing will be retried. If the Issuer is not an &lsquo;ACME&rsquo; Issuer, an error will be returned and the Order will be marked as failed.</p>
@@ -302,7 +293,7 @@ description: >-
             </td>
             <td>
               <em>(Optional)</em>
-              <p> CommonName is the common name as specified on the DER encoded CSR. If specified, this value must also be present in <code>dnsNames</code> or <code>ipAddresses</code>. This field must match the corresponding field on the DER encoded CSR. </p>
+              <p>CommonName is the common name as specified on the DER encoded CSR. If specified, this value must also be present in <code>dnsNames</code> or <code>ipAddresses</code>. This field must match the corresponding field on the DER encoded CSR.</p>
             </td>
           </tr>
           <tr>
@@ -337,7 +328,7 @@ description: >-
             </td>
             <td>
               <em>(Optional)</em>
-              <p>Duration is the duration for the not after date for the requested certificate. this is set on order creation as pe the ACME spec.</p>
+              <p>Duration is the duration for the not after date for the requested certificate. This is set on order creation as per the ACME spec.</p>
             </td>
           </tr>
           <tr>
@@ -349,6 +340,17 @@ description: >-
             <td>
               <em>(Optional)</em>
               <p>Profile allows requesting a certificate profile from the ACME server. Supported profiles are listed by the server&rsquo;s ACME directory URL.</p>
+            </td>
+          </tr>
+          <tr>
+            <td>
+              <code>replaces</code>
+              <br />
+              <em>string</em>
+            </td>
+            <td>
+              <em>(Optional)</em>
+              <p>Replaces is the ARI CertID (RFC 9773 §4.1) of the certificate that this Order is intended to replace. When set, cert-manager will include the &ldquo;replaces&rdquo; field on the newOrder request to the ACME server if and only if the server advertises ARI support in its directory. The CertID has the form &ldquo;base64url(AKI).base64url(serial)&rdquo; and is derived locally from the currently issued leaf certificate.</p>
             </td>
           </tr>
         </table>
@@ -369,7 +371,7 @@ description: >-
   </tbody>
 </table>
 <h3 id="acme.cert-manager.io/v1.ACMEAuthorization">ACMEAuthorization</h3>
-<p> (<em>Appears on:</em> <a href="#acme.cert-manager.io/v1.OrderStatus">OrderStatus</a>) </p>
+<p>(<em>Appears on:</em> <a href="#acme.cert-manager.io/v1.OrderStatus">OrderStatus</a>)</p>
 <div>
   <p>ACMEAuthorization contains data returned from the ACME server on an authorization that must be completed in order validate a DNS name on an ACME Order resource.</p>
 </div>
@@ -410,7 +412,7 @@ description: >-
       </td>
       <td>
         <em>(Optional)</em>
-        <p> Wildcard will be true if this authorization is for a wildcard DNS name. If this is true, the identifier will be the <em>non-wildcard</em> version of the DNS name. For example, if &lsquo;*.example.com&rsquo; is the DNS name being validated, this field will be &lsquo;true&rsquo; and the &lsquo;identifier&rsquo; field will be &lsquo;example.com&rsquo;. </p>
+        <p>Wildcard will be true if this authorization is for a wildcard DNS name. If this is true, the identifier will be the <em>non-wildcard</em> version of the DNS name. For example, if &lsquo;*.example.com&rsquo; is the DNS name being validated, this field will be &lsquo;true&rsquo; and the &lsquo;identifier&rsquo; field will be &lsquo;example.com&rsquo;.</p>
       </td>
     </tr>
     <tr>
@@ -442,7 +444,7 @@ description: >-
   </tbody>
 </table>
 <h3 id="acme.cert-manager.io/v1.ACMEChallenge">ACMEChallenge</h3>
-<p> (<em>Appears on:</em> <a href="#acme.cert-manager.io/v1.ACMEAuthorization">ACMEAuthorization</a>) </p>
+<p>(<em>Appears on:</em> <a href="#acme.cert-manager.io/v1.ACMEAuthorization">ACMEAuthorization</a>)</p>
 <div>
   <p>Challenge specifies a challenge offered by the ACME server for an Order. An appropriate Challenge resource can be created to perform the ACME challenge process.</p>
 </div>
@@ -487,7 +489,7 @@ description: >-
   </tbody>
 </table>
 <h3 id="acme.cert-manager.io/v1.ACMEChallengeSolver">ACMEChallengeSolver</h3>
-<p> (<em>Appears on:</em> <a href="#acme.cert-manager.io/v1.ACMEIssuer">ACMEIssuer</a>, <a href="#acme.cert-manager.io/v1.ChallengeSpec">ChallengeSpec</a>) </p>
+<p>(<em>Appears on:</em> <a href="#acme.cert-manager.io/v1.ACMEIssuer">ACMEIssuer</a>, <a href="#acme.cert-manager.io/v1.ChallengeSpec">ChallengeSpec</a>)</p>
 <div>
   <p>An ACMEChallengeSolver describes how to solve ACME challenges for the issuer it is part of. A selector may be provided to use different solving strategies for different DNS names. Only one of HTTP01 or DNS01 must be provided.</p>
 </div>
@@ -522,7 +524,7 @@ description: >-
       </td>
       <td>
         <em>(Optional)</em>
-        <p> Configures cert-manager to attempt to complete authorizations by performing the HTTP01 challenge flow. It is not possible to obtain certificates for wildcard domain names (e.g., <code>*.example.com</code>) using the HTTP01 challenge mechanism. </p>
+        <p>Configures cert-manager to attempt to complete authorizations by performing the HTTP01 challenge flow. It is not possible to obtain certificates for wildcard domain names (e.g., <code>*.example.com</code>) using the HTTP01 challenge mechanism.</p>
       </td>
     </tr>
     <tr>
@@ -538,10 +540,25 @@ description: >-
         <p>Configures cert-manager to attempt to complete authorizations by performing the DNS01 challenge flow.</p>
       </td>
     </tr>
+    <tr>
+      <td>
+        <code>waitInsteadOfSelfCheck</code>
+        <br />
+        <em>
+          <a href="https://godoc.org/k8s.io/apimachinery/pkg/apis/meta/v1#Duration">Kubernetes meta/v1.Duration</a>
+        </em>
+      </td>
+      <td>
+        <em>(Optional)</em>
+        <p>WaitInsteadOfSelfCheck, if set, skips cert-manager&rsquo;s self-check and instead waits this long after presentation before asking the ACME server to validate the challenge.</p>
+        <p>This is an advanced escape hatch for environments where cert-manager&rsquo;s self-check cannot succeed from its own network or DNS viewpoint even though the ACME server can still validate successfully, for example due to split-horizon DNS or NAT hairpinning.</p>
+        <p>A value of 0 skips the self-check and asks the ACME server to validate immediately after presentation, relying on the ACME server&rsquo;s own validation retries (RFC 8555 section 8.2) to succeed once the challenge has propagated. A negative duration is rejected. Value must be in units accepted by Go time.ParseDuration <a href="https://golang.org/pkg/time/#ParseDuration">https://golang.org/pkg/time/#ParseDuration</a>, for example <code>30s</code> or <code>2m</code>.</p>
+      </td>
+    </tr>
   </tbody>
 </table>
 <h3 id="acme.cert-manager.io/v1.ACMEChallengeSolverDNS01">ACMEChallengeSolverDNS01</h3>
-<p> (<em>Appears on:</em> <a href="#acme.cert-manager.io/v1.ACMEChallengeSolver">ACMEChallengeSolver</a>) </p>
+<p>(<em>Appears on:</em> <a href="#acme.cert-manager.io/v1.ACMEChallengeSolver">ACMEChallengeSolver</a>)</p>
 <div>
   <p>Used to configure a DNS01 challenge provider to be used when solving DNS01 challenges. Only one DNS provider may be configured per solver.</p>
 </div>
@@ -564,6 +581,17 @@ description: >-
       <td>
         <em>(Optional)</em>
         <p>CNAMEStrategy configures how the DNS01 provider should handle CNAME records when found in DNS zones.</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>nameservers</code>
+        <br />
+        <em>[]string</em>
+      </td>
+      <td>
+        <em>(Optional)</em>
+        <p>Nameservers defines a list of DNS nameservers to use for DNS01 propagation checks. Each entry must be in the format <code>&lt;host&gt;:&lt;port&gt;</code> for plain DNS, where host may be an IP address or hostname, or <code>https://&lt;DoH RFC 8484 server address&gt;</code> for DNS over HTTPS. If not set, the controller&rsquo;s configured global DNS01 recursive nameservers are used. When specified, this overrides the global nameservers for this solver only, and disables the authoritative nameserver check.</p>
       </td>
     </tr>
     <tr>
@@ -654,7 +682,7 @@ description: >-
       </td>
       <td>
         <em>(Optional)</em>
-        <p> Use the &lsquo;ACME DNS&rsquo; (<a href="https://github.com/joohoi/acme-dns">https://github.com/joohoi/acme-dns</a>) API to manage DNS01 challenge records. </p>
+        <p>Use the &lsquo;ACME DNS&rsquo; (<a href="https://github.com/joohoi/acme-dns">https://github.com/joohoi/acme-dns</a>) API to manage DNS01 challenge records.</p>
       </td>
     </tr>
     <tr>
@@ -667,7 +695,7 @@ description: >-
       </td>
       <td>
         <em>(Optional)</em>
-        <p> Use RFC2136 (&ldquo;Dynamic Updates in the Domain Name System&rdquo;) (<a href="https://datatracker.ietf.org/doc/rfc2136/">https://datatracker.ietf.org/doc/rfc2136/</a>) to manage DNS01 challenge records. </p>
+        <p>Use RFC2136 (&ldquo;Dynamic Updates in the Domain Name System&rdquo;) (<a href="https://datatracker.ietf.org/doc/rfc2136/">https://datatracker.ietf.org/doc/rfc2136/</a>) to manage DNS01 challenge records.</p>
       </td>
     </tr>
     <tr>
@@ -686,7 +714,7 @@ description: >-
   </tbody>
 </table>
 <h3 id="acme.cert-manager.io/v1.ACMEChallengeSolverHTTP01">ACMEChallengeSolverHTTP01</h3>
-<p> (<em>Appears on:</em> <a href="#acme.cert-manager.io/v1.ACMEChallengeSolver">ACMEChallengeSolver</a>) </p>
+<p>(<em>Appears on:</em> <a href="#acme.cert-manager.io/v1.ACMEChallengeSolver">ACMEChallengeSolver</a>)</p>
 <div>
   <p>ACMEChallengeSolverHTTP01 contains configuration detailing how to solve HTTP01 challenges within a Kubernetes cluster. Typically this is accomplished through creating &lsquo;routes&rsquo; of some description that configure ingress controllers to direct traffic to &lsquo;solver pods&rsquo;, which are responsible for responding to the ACME server&rsquo;s HTTP requests. Only one of Ingress / Gateway can be specified.</p>
 </div>
@@ -721,13 +749,13 @@ description: >-
       </td>
       <td>
         <em>(Optional)</em>
-        <p> The Gateway API is a sig-network community API that models service networking in Kubernetes (<a href="https://gateway-api.sigs.k8s.io/">https://gateway-api.sigs.k8s.io/</a>). The Gateway solver will create HTTPRoutes with the specified labels in the same namespace as the challenge. This solver is experimental, and fields / behaviour may change in the future. </p>
+        <p>The Gateway API is a sig-network community API that models service networking in Kubernetes (<a href="https://gateway-api.sigs.k8s.io/">https://gateway-api.sigs.k8s.io/</a>). The Gateway solver will create HTTPRoutes with the specified labels in the same namespace as the challenge. This solver is experimental, and fields / behaviour may change in the future.</p>
       </td>
     </tr>
   </tbody>
 </table>
 <h3 id="acme.cert-manager.io/v1.ACMEChallengeSolverHTTP01GatewayHTTPRoute">ACMEChallengeSolverHTTP01GatewayHTTPRoute</h3>
-<p> (<em>Appears on:</em> <a href="#acme.cert-manager.io/v1.ACMEChallengeSolverHTTP01">ACMEChallengeSolverHTTP01</a>) </p>
+<p>(<em>Appears on:</em> <a href="#acme.cert-manager.io/v1.ACMEChallengeSolverHTTP01">ACMEChallengeSolverHTTP01</a>)</p>
 <div>
   <p>The ACMEChallengeSolverHTTP01GatewayHTTPRoute solver will create HTTPRoute objects for a Gateway class routing to an ACME challenge solver pod.</p>
 </div>
@@ -770,10 +798,9 @@ description: >-
         <em>[]sigs.k8s.io/gateway-api/apis/v1.ParentReference</em>
       </td>
       <td>
-        <p>
-          When solving an HTTP-01 challenge, cert-manager creates an HTTPRoute. cert-manager needs to know which parentRefs should be used when creating the HTTPRoute. Usually, the parentRef references a Gateway. See:
-          <a href="https://gateway-api.sigs.k8s.io/api-types/httproute/#attaching-to-gateways">https://gateway-api.sigs.k8s.io/api-types/httproute/#attaching-to-gateways</a>
-        </p>
+        <em>(Optional)</em>
+        <p>When solving an HTTP-01 challenge, cert-manager creates an HTTPRoute. cert-manager needs to know which parentRefs should be used when creating the HTTPRoute. Usually, the parentRef references a Gateway. See:
+          <a href="https://gateway-api.sigs.k8s.io/reference/api-types/httproute/#attaching-to-gateways">https://gateway-api.sigs.k8s.io/reference/api-types/httproute/#attaching-to-gateways</a></p>
       </td>
     </tr>
     <tr>
@@ -792,7 +819,7 @@ description: >-
   </tbody>
 </table>
 <h3 id="acme.cert-manager.io/v1.ACMEChallengeSolverHTTP01Ingress">ACMEChallengeSolverHTTP01Ingress</h3>
-<p> (<em>Appears on:</em> <a href="#acme.cert-manager.io/v1.ACMEChallengeSolverHTTP01">ACMEChallengeSolverHTTP01</a>) </p>
+<p>(<em>Appears on:</em> <a href="#acme.cert-manager.io/v1.ACMEChallengeSolverHTTP01">ACMEChallengeSolverHTTP01</a>)</p>
 <div></div>
 <table>
   <thead>
@@ -823,7 +850,7 @@ description: >-
       </td>
       <td>
         <em>(Optional)</em>
-        <p> This field configures the field <code>ingressClassName</code> on the created Ingress resources used to solve ACME challenges that use this challenge solver. This is the recommended way of configuring the ingress class. Only one of <code>class</code>, <code>name</code> or <code>ingressClassName</code> may be specified. </p>
+        <p>This field configures the field <code>ingressClassName</code> on the created Ingress resources used to solve ACME challenges that use this challenge solver. This is the recommended way of configuring the ingress class. Only one of <code>class</code>, <code>name</code> or <code>ingressClassName</code> may be specified.</p>
       </td>
     </tr>
     <tr>
@@ -834,7 +861,7 @@ description: >-
       </td>
       <td>
         <em>(Optional)</em>
-        <p> This field configures the annotation <code>kubernetes.io/ingress.class</code> when creating Ingress resources to solve ACME challenges that use this challenge solver. Only one of <code>class</code>, <code>name</code> or <code>ingressClassName</code> may be specified. </p>
+        <p>This field configures the annotation <code>kubernetes.io/ingress.class</code> when creating Ingress resources to solve ACME challenges that use this challenge solver. Only one of <code>class</code>, <code>name</code> or <code>ingressClassName</code> may be specified.</p>
       </td>
     </tr>
     <tr>
@@ -845,7 +872,7 @@ description: >-
       </td>
       <td>
         <em>(Optional)</em>
-        <p> The name of the ingress resource that should have ACME challenge solving routes inserted into it in order to solve HTTP01 challenges. This is typically used in conjunction with ingress controllers like ingress-gce, which maintains a 1:1 mapping between external IPs and ingress resources. Only one of <code>class</code>, <code>name</code> or <code>ingressClassName</code> may be specified. </p>
+        <p>The name of the ingress resource that should have ACME challenge solving routes inserted into it in order to solve HTTP01 challenges. This is typically used in conjunction with ingress controllers like ingress-gce, which maintains a 1:1 mapping between external IPs and ingress resources. Only one of <code>class</code>, <code>name</code> or <code>ingressClassName</code> may be specified.</p>
       </td>
     </tr>
     <tr>
@@ -877,7 +904,7 @@ description: >-
   </tbody>
 </table>
 <h3 id="acme.cert-manager.io/v1.ACMEChallengeSolverHTTP01IngressObjectMeta">ACMEChallengeSolverHTTP01IngressObjectMeta</h3>
-<p> (<em>Appears on:</em> <a href="#acme.cert-manager.io/v1.ACMEChallengeSolverHTTP01IngressTemplate">ACMEChallengeSolverHTTP01IngressTemplate</a>) </p>
+<p>(<em>Appears on:</em> <a href="#acme.cert-manager.io/v1.ACMEChallengeSolverHTTP01IngressTemplate">ACMEChallengeSolverHTTP01IngressTemplate</a>)</p>
 <div></div>
 <table>
   <thead>
@@ -912,7 +939,7 @@ description: >-
   </tbody>
 </table>
 <h3 id="acme.cert-manager.io/v1.ACMEChallengeSolverHTTP01IngressPodObjectMeta">ACMEChallengeSolverHTTP01IngressPodObjectMeta</h3>
-<p> (<em>Appears on:</em> <a href="#acme.cert-manager.io/v1.ACMEChallengeSolverHTTP01IngressPodTemplate">ACMEChallengeSolverHTTP01IngressPodTemplate</a>) </p>
+<p>(<em>Appears on:</em> <a href="#acme.cert-manager.io/v1.ACMEChallengeSolverHTTP01IngressPodTemplate">ACMEChallengeSolverHTTP01IngressPodTemplate</a>)</p>
 <div></div>
 <table>
   <thead>
@@ -946,8 +973,49 @@ description: >-
     </tr>
   </tbody>
 </table>
+<h3 id="acme.cert-manager.io/v1.ACMEChallengeSolverHTTP01IngressPodResources">ACMEChallengeSolverHTTP01IngressPodResources</h3>
+<p>(<em>Appears on:</em> <a href="#acme.cert-manager.io/v1.ACMEChallengeSolverHTTP01IngressPodSpec">ACMEChallengeSolverHTTP01IngressPodSpec</a>)</p>
+<div>
+  <p>ACMEChallengeSolverHTTP01IngressPodResources defines resource requirements for ACME HTTP01 solver pods. To keep API surface essential, this trims down the &lsquo;corev1.ResourceRequirements&rsquo; type to only include the Requests and Limits fields.</p>
+</div>
+<table>
+  <thead>
+    <tr>
+      <th>Field</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <code>limits</code>
+        <br />
+        <em>
+          <a href="https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.19/#resourcelist-v1-core">Kubernetes core/v1.ResourceList</a>
+        </em>
+      </td>
+      <td>
+        <em>(Optional)</em>
+        <p>Limits describes the maximum amount of compute resources allowed. More info: <a href="https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/">https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/</a></p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>requests</code>
+        <br />
+        <em>
+          <a href="https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.19/#resourcelist-v1-core">Kubernetes core/v1.ResourceList</a>
+        </em>
+      </td>
+      <td>
+        <em>(Optional)</em>
+        <p>Requests describes the minimum amount of compute resources required. If Requests is omitted for a container, it defaults to Limits if that is explicitly specified, otherwise to the global values configured via controller flags. Requests cannot exceed Limits. More info: <a href="https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/">https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/</a></p>
+      </td>
+    </tr>
+  </tbody>
+</table>
 <h3 id="acme.cert-manager.io/v1.ACMEChallengeSolverHTTP01IngressPodSecurityContext">ACMEChallengeSolverHTTP01IngressPodSecurityContext</h3>
-<p> (<em>Appears on:</em> <a href="#acme.cert-manager.io/v1.ACMEChallengeSolverHTTP01IngressPodSpec">ACMEChallengeSolverHTTP01IngressPodSpec</a>) </p>
+<p>(<em>Appears on:</em> <a href="#acme.cert-manager.io/v1.ACMEChallengeSolverHTTP01IngressPodSpec">ACMEChallengeSolverHTTP01IngressPodSpec</a>)</p>
 <div></div>
 <table>
   <thead>
@@ -1073,7 +1141,7 @@ description: >-
   </tbody>
 </table>
 <h3 id="acme.cert-manager.io/v1.ACMEChallengeSolverHTTP01IngressPodSpec">ACMEChallengeSolverHTTP01IngressPodSpec</h3>
-<p> (<em>Appears on:</em> <a href="#acme.cert-manager.io/v1.ACMEChallengeSolverHTTP01IngressPodTemplate">ACMEChallengeSolverHTTP01IngressPodTemplate</a>) </p>
+<p>(<em>Appears on:</em> <a href="#acme.cert-manager.io/v1.ACMEChallengeSolverHTTP01IngressPodTemplate">ACMEChallengeSolverHTTP01IngressPodTemplate</a>)</p>
 <div></div>
 <table>
   <thead>
@@ -1091,7 +1159,7 @@ description: >-
       </td>
       <td>
         <em>(Optional)</em>
-        <p> NodeSelector is a selector which must be true for the pod to fit on a node. Selector which must match a node&rsquo;s labels for the pod to be scheduled on that node. More info: <a href="https://kubernetes.io/docs/concepts/configuration/assign-pod-node/">https://kubernetes.io/docs/concepts/configuration/assign-pod-node/</a> </p>
+        <p>NodeSelector is a selector which must be true for the pod to fit on a node. Selector which must match a node&rsquo;s labels for the pod to be scheduled on that node. More info: <a href="https://kubernetes.io/docs/concepts/configuration/assign-pod-node/">https://kubernetes.io/docs/concepts/configuration/assign-pod-node/</a></p>
       </td>
     </tr>
     <tr>
@@ -1168,10 +1236,23 @@ description: >-
         <p>If specified, the pod&rsquo;s security context</p>
       </td>
     </tr>
+    <tr>
+      <td>
+        <code>resources</code>
+        <br />
+        <em>
+          <a href="#acme.cert-manager.io/v1.ACMEChallengeSolverHTTP01IngressPodResources">ACMEChallengeSolverHTTP01IngressPodResources</a>
+        </em>
+      </td>
+      <td>
+        <em>(Optional)</em>
+        <p>If specified, the pod&rsquo;s resource requirements. These values override the global resource configuration flags. Note that when only specifying resource limits, ensure they are greater than or equal to the corresponding global resource requests configured via controller flags (&ndash;acme-http01-solver-resource-request-cpu, &ndash;acme-http01-solver-resource-request-memory). Kubernetes will reject pod creation if limits are lower than requests, causing challenge failures.</p>
+      </td>
+    </tr>
   </tbody>
 </table>
 <h3 id="acme.cert-manager.io/v1.ACMEChallengeSolverHTTP01IngressPodTemplate">ACMEChallengeSolverHTTP01IngressPodTemplate</h3>
-<p> (<em>Appears on:</em> <a href="#acme.cert-manager.io/v1.ACMEChallengeSolverHTTP01GatewayHTTPRoute">ACMEChallengeSolverHTTP01GatewayHTTPRoute</a>, <a href="#acme.cert-manager.io/v1.ACMEChallengeSolverHTTP01Ingress">ACMEChallengeSolverHTTP01Ingress</a>) </p>
+<p>(<em>Appears on:</em> <a href="#acme.cert-manager.io/v1.ACMEChallengeSolverHTTP01GatewayHTTPRoute">ACMEChallengeSolverHTTP01GatewayHTTPRoute</a>, <a href="#acme.cert-manager.io/v1.ACMEChallengeSolverHTTP01Ingress">ACMEChallengeSolverHTTP01Ingress</a>)</p>
 <div></div>
 <table>
   <thead>
@@ -1216,7 +1297,7 @@ description: >-
             </td>
             <td>
               <em>(Optional)</em>
-              <p> NodeSelector is a selector which must be true for the pod to fit on a node. Selector which must match a node&rsquo;s labels for the pod to be scheduled on that node. More info: <a href="https://kubernetes.io/docs/concepts/configuration/assign-pod-node/">https://kubernetes.io/docs/concepts/configuration/assign-pod-node/</a> </p>
+              <p>NodeSelector is a selector which must be true for the pod to fit on a node. Selector which must match a node&rsquo;s labels for the pod to be scheduled on that node. More info: <a href="https://kubernetes.io/docs/concepts/configuration/assign-pod-node/">https://kubernetes.io/docs/concepts/configuration/assign-pod-node/</a></p>
             </td>
           </tr>
           <tr>
@@ -1293,13 +1374,26 @@ description: >-
               <p>If specified, the pod&rsquo;s security context</p>
             </td>
           </tr>
+          <tr>
+            <td>
+              <code>resources</code>
+              <br />
+              <em>
+                <a href="#acme.cert-manager.io/v1.ACMEChallengeSolverHTTP01IngressPodResources">ACMEChallengeSolverHTTP01IngressPodResources</a>
+              </em>
+            </td>
+            <td>
+              <em>(Optional)</em>
+              <p>If specified, the pod&rsquo;s resource requirements. These values override the global resource configuration flags. Note that when only specifying resource limits, ensure they are greater than or equal to the corresponding global resource requests configured via controller flags (&ndash;acme-http01-solver-resource-request-cpu, &ndash;acme-http01-solver-resource-request-memory). Kubernetes will reject pod creation if limits are lower than requests, causing challenge failures.</p>
+            </td>
+          </tr>
         </table>
       </td>
     </tr>
   </tbody>
 </table>
 <h3 id="acme.cert-manager.io/v1.ACMEChallengeSolverHTTP01IngressTemplate">ACMEChallengeSolverHTTP01IngressTemplate</h3>
-<p> (<em>Appears on:</em> <a href="#acme.cert-manager.io/v1.ACMEChallengeSolverHTTP01Ingress">ACMEChallengeSolverHTTP01Ingress</a>) </p>
+<p>(<em>Appears on:</em> <a href="#acme.cert-manager.io/v1.ACMEChallengeSolverHTTP01Ingress">ACMEChallengeSolverHTTP01Ingress</a>)</p>
 <div></div>
 <table>
   <thead>
@@ -1325,7 +1419,7 @@ description: >-
   </tbody>
 </table>
 <h3 id="acme.cert-manager.io/v1.ACMEChallengeType"> ACMEChallengeType (<code>string</code> alias) </h3>
-<p> (<em>Appears on:</em> <a href="#acme.cert-manager.io/v1.ChallengeSpec">ChallengeSpec</a>) </p>
+<p>(<em>Appears on:</em> <a href="#acme.cert-manager.io/v1.ChallengeSpec">ChallengeSpec</a>)</p>
 <div>
   <p>The type of ACME challenge. Only HTTP-01 and DNS-01 are supported.</p>
 </div>
@@ -1342,7 +1436,7 @@ description: >-
         <p>&#34;DNS-01&#34;</p>
       </td>
       <td>
-        <p> ACMEChallengeTypeDNS01 denotes a Challenge is of type dns-01 More info: <a href="https://letsencrypt.org/docs/challenge-types/#dns-01-challenge">https://letsencrypt.org/docs/challenge-types/#dns-01-challenge</a> </p>
+        <p>ACMEChallengeTypeDNS01 denotes a Challenge is of type dns-01 More info: <a href="https://letsencrypt.org/docs/challenge-types/#dns-01-challenge">https://letsencrypt.org/docs/challenge-types/#dns-01-challenge</a></p>
       </td>
     </tr>
     <tr>
@@ -1350,13 +1444,13 @@ description: >-
         <p>&#34;HTTP-01&#34;</p>
       </td>
       <td>
-        <p> ACMEChallengeTypeHTTP01 denotes a Challenge is of type http-01 More info: <a href="https://letsencrypt.org/docs/challenge-types/#http-01-challenge">https://letsencrypt.org/docs/challenge-types/#http-01-challenge</a> </p>
+        <p>ACMEChallengeTypeHTTP01 denotes a Challenge is of type http-01 More info: <a href="https://letsencrypt.org/docs/challenge-types/#http-01-challenge">https://letsencrypt.org/docs/challenge-types/#http-01-challenge</a></p>
       </td>
     </tr>
   </tbody>
 </table>
 <h3 id="acme.cert-manager.io/v1.ACMEExternalAccountBinding">ACMEExternalAccountBinding</h3>
-<p> (<em>Appears on:</em> <a href="#acme.cert-manager.io/v1.ACMEIssuer">ACMEIssuer</a>) </p>
+<p>(<em>Appears on:</em> <a href="#acme.cert-manager.io/v1.ACMEIssuer">ACMEIssuer</a>)</p>
 <div>
   <p>ACMEExternalAccountBinding is a reference to a CA external account of the ACME server.</p>
 </div>
@@ -1382,12 +1476,10 @@ description: >-
       <td>
         <code>keySecretRef</code>
         <br />
-        <em>
-          <a href="#meta.cert-manager.io/v1.SecretKeySelector">SecretKeySelector</a>
-        </em>
+        <em>github.com/cert-manager/cert-manager/pkg/apis/meta/v1.SecretKeySelector</em>
       </td>
       <td>
-        <p> keySecretRef is a Secret Key Selector referencing a data item in a Kubernetes Secret which holds the symmetric MAC key of the External Account Binding. The <code>key</code> is the index string that is paired with the key data in the Secret and should not be confused with the key data itself, or indeed with the External Account Binding keyID above. The secret key stored in the Secret <strong>must</strong> be un-padded, base64 URL encoded data. </p>
+        <p>keySecretRef is a Secret Key Selector referencing a data item in a Kubernetes Secret which holds the symmetric MAC key of the External Account Binding. The <code>key</code> is the index string that is paired with the key data in the Secret and should not be confused with the key data itself, or indeed with the External Account Binding keyID above. The secret key stored in the Secret <strong>must</strong> be un-padded, base64 URL encoded data.</p>
       </td>
     </tr>
     <tr>
@@ -1406,7 +1498,7 @@ description: >-
   </tbody>
 </table>
 <h3 id="acme.cert-manager.io/v1.ACMEIssuer">ACMEIssuer</h3>
-<p> (<em>Appears on:</em> <a href="#cert-manager.io/v1.IssuerConfig">IssuerConfig</a>) </p>
+<p>(<em>Appears on:</em> <a href="#cert-manager.io/v1.IssuerConfig">IssuerConfig</a>)</p>
 <div>
   <p>ACMEIssuer contains the specification for an ACME issuer. This uses the RFC8555 specification to obtain certificates by completing &lsquo;challenges&rsquo; to prove ownership of domain identifiers. Earlier draft versions of the ACME specification are not supported.</p>
 </div>
@@ -1436,7 +1528,7 @@ description: >-
         <em>string</em>
       </td>
       <td>
-        <p> Server is the URL used to access the ACME server&rsquo;s &lsquo;directory&rsquo; endpoint. For example, for Let&rsquo;s Encrypt&rsquo;s staging endpoint, you would use: &ldquo;<a href='https://acme-staging-v02.api.letsencrypt.org/directory"'>https://acme-staging-v02.api.letsencrypt.org/directory&rdquo;</a>. Only ACME v2 endpoints (i.e. RFC 8555) are supported. </p>
+        <p>Server is the URL used to access the ACME server&rsquo;s &lsquo;directory&rsquo; endpoint. For example, for Let&rsquo;s Encrypt&rsquo;s staging endpoint, you would use: &ldquo;<a href='https://acme-staging-v02.api.letsencrypt.org/directory"'>https://acme-staging-v02.api.letsencrypt.org/directory&rdquo;</a>. Only ACME v2 endpoints (i.e. RFC 8555) are supported.</p>
       </td>
     </tr>
     <tr>
@@ -1447,7 +1539,7 @@ description: >-
       </td>
       <td>
         <em>(Optional)</em>
-        <p>PreferredChain is the chain to use if the ACME server outputs multiple. PreferredChain is no guarantee that this one gets delivered by the ACME endpoint. For example, for Let&rsquo;s Encrypt&rsquo;s DST cross-sign you would use: &ldquo;DST Root CA X3&rdquo; or &ldquo;ISRG Root X1&rdquo; for the newer Let&rsquo;s Encrypt root CA. This value picks the first certificate bundle in the combined set of ACME default and alternative chains that has a root-most certificate with this value as its issuer&rsquo;s commonname.</p>
+        <p>PreferredChain is the chain to use if the ACME server outputs multiple. PreferredChain is no guarantee that this one gets delivered by the ACME endpoint. For example, for Let&rsquo;s Encrypt&rsquo;s DST cross-sign you would use: &ldquo;DST Root CA X3&rdquo; or &ldquo;ISRG Root X1&rdquo; for the newer Let&rsquo;s Encrypt root CA. This value picks the first certificate bundle in the combined set of ACME default and alternative chains that has a root-most certificate with this value as its issuer&rsquo;s common name.</p>
       </td>
     </tr>
     <tr>
@@ -1489,12 +1581,10 @@ description: >-
       <td>
         <code>privateKeySecretRef</code>
         <br />
-        <em>
-          <a href="#meta.cert-manager.io/v1.SecretKeySelector">SecretKeySelector</a>
-        </em>
+        <em>github.com/cert-manager/cert-manager/pkg/apis/meta/v1.SecretKeySelector</em>
       </td>
       <td>
-        <p> PrivateKey is the name of a Kubernetes Secret resource that will be used to store the automatically generated ACME account private key. Optionally, a <code>key</code> may be specified to select a specific entry within the named Secret resource. If <code>key</code> is not specified, a default of <code>tls.key</code> will be used. </p>
+        <p>PrivateKey is the name of a Kubernetes Secret resource that will be used to store the automatically generated ACME account private key. Optionally, a <code>key</code> may be specified to select a specific entry within the named Secret resource. If <code>key</code> is not specified, a default of <code>tls.key</code> will be used.</p>
       </td>
     </tr>
     <tr>
@@ -1507,7 +1597,7 @@ description: >-
       </td>
       <td>
         <em>(Optional)</em>
-        <p> Solvers is a list of challenge solvers that will be used to solve ACME challenges for the matching domains. Solver configurations must be provided in order to obtain certificates from an ACME server. For more information, see: <a href="https://cert-manager.io/docs/configuration/acme/">https://cert-manager.io/docs/configuration/acme/</a> </p>
+        <p>Solvers is a list of challenge solvers that will be used to solve ACME challenges for the matching domains. Solver configurations must be provided in order to obtain certificates from an ACME server, unless the ACME server pre-authorizes every identifier on every order, including renewals, out of band (e.g. pre-validated domains), in which case solvers may be omitted and no Challenge resources will be created. If any identifier on an order is not pre-authorized and no solver matches it, the order will remain pending indefinitely, with only a Warning event recorded against it. For more information, see: <a href="https://cert-manager.io/docs/configuration/acme/">https://cert-manager.io/docs/configuration/acme/</a></p>
       </td>
     </tr>
     <tr>
@@ -1518,7 +1608,7 @@ description: >-
       </td>
       <td>
         <em>(Optional)</em>
-        <p> Enables or disables generating a new ACME account key. If true, the Issuer resource will <em>not</em> request a new account but will expect the account key to be supplied via an existing secret. If false, the cert-manager system will generate a new ACME account key for the Issuer. Defaults to false. </p>
+        <p>Enables or disables generating a new ACME account key. If true, the Issuer resource will <em>not</em> request a new account but will expect the account key to be supplied via an existing secret. If false, the cert-manager system will generate a new ACME account key for the Issuer. Defaults to false.</p>
       </td>
     </tr>
     <tr>
@@ -1543,10 +1633,23 @@ description: >-
         <p>Profile allows requesting a certificate profile from the ACME server. Supported profiles are listed by the server&rsquo;s ACME directory URL.</p>
       </td>
     </tr>
+    <tr>
+      <td>
+        <code>renewalInformationSource</code>
+        <br />
+        <em>
+          <a href="#acme.cert-manager.io/v1.ACMERenewalInformationSource">ACMERenewalInformationSource</a>
+        </em>
+      </td>
+      <td>
+        <em>(Optional)</em>
+        <p>RenewalInformationSource allows fetching ACME Renewal Information from the ACME CA server. Default is <code>ARI</code>.</p>
+      </td>
+    </tr>
   </tbody>
 </table>
 <h3 id="acme.cert-manager.io/v1.ACMEIssuerDNS01ProviderAcmeDNS">ACMEIssuerDNS01ProviderAcmeDNS</h3>
-<p> (<em>Appears on:</em> <a href="#acme.cert-manager.io/v1.ACMEChallengeSolverDNS01">ACMEChallengeSolverDNS01</a>) </p>
+<p>(<em>Appears on:</em> <a href="#acme.cert-manager.io/v1.ACMEChallengeSolverDNS01">ACMEChallengeSolverDNS01</a>)</p>
 <div>
   <p>ACMEIssuerDNS01ProviderAcmeDNS is a structure containing the configuration for ACME-DNS servers</p>
 </div>
@@ -1570,16 +1673,14 @@ description: >-
       <td>
         <code>accountSecretRef</code>
         <br />
-        <em>
-          <a href="#meta.cert-manager.io/v1.SecretKeySelector">SecretKeySelector</a>
-        </em>
+        <em>github.com/cert-manager/cert-manager/pkg/apis/meta/v1.SecretKeySelector</em>
       </td>
       <td></td>
     </tr>
   </tbody>
 </table>
 <h3 id="acme.cert-manager.io/v1.ACMEIssuerDNS01ProviderAkamai">ACMEIssuerDNS01ProviderAkamai</h3>
-<p> (<em>Appears on:</em> <a href="#acme.cert-manager.io/v1.ACMEChallengeSolverDNS01">ACMEChallengeSolverDNS01</a>) </p>
+<p>(<em>Appears on:</em> <a href="#acme.cert-manager.io/v1.ACMEChallengeSolverDNS01">ACMEChallengeSolverDNS01</a>)</p>
 <div>
   <p>ACMEIssuerDNS01ProviderAkamai is a structure containing the DNS configuration for Akamai DNS—Zone Record Management API</p>
 </div>
@@ -1603,9 +1704,7 @@ description: >-
       <td>
         <code>clientTokenSecretRef</code>
         <br />
-        <em>
-          <a href="#meta.cert-manager.io/v1.SecretKeySelector">SecretKeySelector</a>
-        </em>
+        <em>github.com/cert-manager/cert-manager/pkg/apis/meta/v1.SecretKeySelector</em>
       </td>
       <td></td>
     </tr>
@@ -1613,9 +1712,7 @@ description: >-
       <td>
         <code>clientSecretSecretRef</code>
         <br />
-        <em>
-          <a href="#meta.cert-manager.io/v1.SecretKeySelector">SecretKeySelector</a>
-        </em>
+        <em>github.com/cert-manager/cert-manager/pkg/apis/meta/v1.SecretKeySelector</em>
       </td>
       <td></td>
     </tr>
@@ -1623,16 +1720,14 @@ description: >-
       <td>
         <code>accessTokenSecretRef</code>
         <br />
-        <em>
-          <a href="#meta.cert-manager.io/v1.SecretKeySelector">SecretKeySelector</a>
-        </em>
+        <em>github.com/cert-manager/cert-manager/pkg/apis/meta/v1.SecretKeySelector</em>
       </td>
       <td></td>
     </tr>
   </tbody>
 </table>
 <h3 id="acme.cert-manager.io/v1.ACMEIssuerDNS01ProviderAzureDNS">ACMEIssuerDNS01ProviderAzureDNS</h3>
-<p> (<em>Appears on:</em> <a href="#acme.cert-manager.io/v1.ACMEChallengeSolverDNS01">ACMEChallengeSolverDNS01</a>) </p>
+<p>(<em>Appears on:</em> <a href="#acme.cert-manager.io/v1.ACMEChallengeSolverDNS01">ACMEChallengeSolverDNS01</a>)</p>
 <div>
   <p>ACMEIssuerDNS01ProviderAzureDNS is a structure containing the configuration for Azure DNS</p>
 </div>
@@ -1659,9 +1754,7 @@ description: >-
       <td>
         <code>clientSecretSecretRef</code>
         <br />
-        <em>
-          <a href="#meta.cert-manager.io/v1.SecretKeySelector">SecretKeySelector</a>
-        </em>
+        <em>github.com/cert-manager/cert-manager/pkg/apis/meta/v1.SecretKeySelector</em>
       </td>
       <td>
         <em>(Optional)</em>
@@ -1736,10 +1829,26 @@ description: >-
         <p>Auth: Azure Workload Identity or Azure Managed Service Identity: Settings to enable Azure Workload Identity or Azure Managed Service Identity If set, ClientID, ClientSecret and TenantID must not be set.</p>
       </td>
     </tr>
+    <tr>
+      <td>
+        <code>zoneType</code>
+        <br />
+        <em>
+          <a href="#acme.cert-manager.io/v1.AzureZoneType">AzureZoneType</a>
+        </em>
+      </td>
+      <td>
+        <em>(Optional)</em>
+        <p>ZoneType determines which type of Azure DNS zone to use.</p>
+        <p>Valid values are: - AzurePublicZone (default): Use a public Azure DNS zone. - AzurePrivateZone: Use an Azure Private DNS zone.</p>
+        <p>If not specified, AzurePublicZone is used.</p>
+        <p>Support for Azure Private DNS zones is currently experimental and may change in future releases.</p>
+      </td>
+    </tr>
   </tbody>
 </table>
 <h3 id="acme.cert-manager.io/v1.ACMEIssuerDNS01ProviderCloudDNS">ACMEIssuerDNS01ProviderCloudDNS</h3>
-<p> (<em>Appears on:</em> <a href="#acme.cert-manager.io/v1.ACMEChallengeSolverDNS01">ACMEChallengeSolverDNS01</a>) </p>
+<p>(<em>Appears on:</em> <a href="#acme.cert-manager.io/v1.ACMEChallengeSolverDNS01">ACMEChallengeSolverDNS01</a>)</p>
 <div>
   <p>ACMEIssuerDNS01ProviderCloudDNS is a structure containing the DNS configuration for Google Cloud DNS</p>
 </div>
@@ -1755,9 +1864,7 @@ description: >-
       <td>
         <code>serviceAccountSecretRef</code>
         <br />
-        <em>
-          <a href="#meta.cert-manager.io/v1.SecretKeySelector">SecretKeySelector</a>
-        </em>
+        <em>github.com/cert-manager/cert-manager/pkg/apis/meta/v1.SecretKeySelector</em>
       </td>
       <td>
         <em>(Optional)</em>
@@ -1785,9 +1892,9 @@ description: >-
   </tbody>
 </table>
 <h3 id="acme.cert-manager.io/v1.ACMEIssuerDNS01ProviderCloudflare">ACMEIssuerDNS01ProviderCloudflare</h3>
-<p> (<em>Appears on:</em> <a href="#acme.cert-manager.io/v1.ACMEChallengeSolverDNS01">ACMEChallengeSolverDNS01</a>) </p>
+<p>(<em>Appears on:</em> <a href="#acme.cert-manager.io/v1.ACMEChallengeSolverDNS01">ACMEChallengeSolverDNS01</a>)</p>
 <div>
-  <p> ACMEIssuerDNS01ProviderCloudflare is a structure containing the DNS configuration for Cloudflare. One of <code>apiKeySecretRef</code> or <code>apiTokenSecretRef</code> must be provided. </p>
+  <p>ACMEIssuerDNS01ProviderCloudflare is a structure containing the DNS configuration for Cloudflare. One of <code>apiKeySecretRef</code> or <code>apiTokenSecretRef</code> must be provided.</p>
 </div>
 <table>
   <thead>
@@ -1812,9 +1919,7 @@ description: >-
       <td>
         <code>apiKeySecretRef</code>
         <br />
-        <em>
-          <a href="#meta.cert-manager.io/v1.SecretKeySelector">SecretKeySelector</a>
-        </em>
+        <em>github.com/cert-manager/cert-manager/pkg/apis/meta/v1.SecretKeySelector</em>
       </td>
       <td>
         <em>(Optional)</em>
@@ -1825,9 +1930,7 @@ description: >-
       <td>
         <code>apiTokenSecretRef</code>
         <br />
-        <em>
-          <a href="#meta.cert-manager.io/v1.SecretKeySelector">SecretKeySelector</a>
-        </em>
+        <em>github.com/cert-manager/cert-manager/pkg/apis/meta/v1.SecretKeySelector</em>
       </td>
       <td>
         <em>(Optional)</em>
@@ -1837,7 +1940,7 @@ description: >-
   </tbody>
 </table>
 <h3 id="acme.cert-manager.io/v1.ACMEIssuerDNS01ProviderDigitalOcean">ACMEIssuerDNS01ProviderDigitalOcean</h3>
-<p> (<em>Appears on:</em> <a href="#acme.cert-manager.io/v1.ACMEChallengeSolverDNS01">ACMEChallengeSolverDNS01</a>) </p>
+<p>(<em>Appears on:</em> <a href="#acme.cert-manager.io/v1.ACMEChallengeSolverDNS01">ACMEChallengeSolverDNS01</a>)</p>
 <div>
   <p>ACMEIssuerDNS01ProviderDigitalOcean is a structure containing the DNS configuration for DigitalOcean Domains</p>
 </div>
@@ -1853,16 +1956,14 @@ description: >-
       <td>
         <code>tokenSecretRef</code>
         <br />
-        <em>
-          <a href="#meta.cert-manager.io/v1.SecretKeySelector">SecretKeySelector</a>
-        </em>
+        <em>github.com/cert-manager/cert-manager/pkg/apis/meta/v1.SecretKeySelector</em>
       </td>
       <td></td>
     </tr>
   </tbody>
 </table>
 <h3 id="acme.cert-manager.io/v1.ACMEIssuerDNS01ProviderRFC2136">ACMEIssuerDNS01ProviderRFC2136</h3>
-<p> (<em>Appears on:</em> <a href="#acme.cert-manager.io/v1.ACMEChallengeSolverDNS01">ACMEChallengeSolverDNS01</a>) </p>
+<p>(<em>Appears on:</em> <a href="#acme.cert-manager.io/v1.ACMEChallengeSolverDNS01">ACMEChallengeSolverDNS01</a>)</p>
 <div>
   <p>ACMEIssuerDNS01ProviderRFC2136 is a structure containing the configuration for RFC2136 DNS</p>
 </div>
@@ -1881,20 +1982,18 @@ description: >-
         <em>string</em>
       </td>
       <td>
-        <p>The IP address or hostname of an authoritative DNS server supporting RFC2136 in the form host:port. If the host is an IPv6 address it must be enclosed in square brackets (e.g [2001:db8::1]) ; port is optional. This field is required.</p>
+        <p>The IP address or hostname of an authoritative DNS server supporting RFC2136 in the form host:port. If the host is an IPv6 address it must be enclosed in square brackets (e.g [2001:db8::1]); port is optional. This field is required.</p>
       </td>
     </tr>
     <tr>
       <td>
         <code>tsigSecretSecretRef</code>
         <br />
-        <em>
-          <a href="#meta.cert-manager.io/v1.SecretKeySelector">SecretKeySelector</a>
-        </em>
+        <em>github.com/cert-manager/cert-manager/pkg/apis/meta/v1.SecretKeySelector</em>
       </td>
       <td>
         <em>(Optional)</em>
-        <p> The name of the secret containing the TSIG value. If <code>tsigKeyName</code> is defined, this field is required. </p>
+        <p>The name of the secret containing the TSIG value. If <code>tsigKeyName</code> is defined, this field is required.</p>
       </td>
     </tr>
     <tr>
@@ -1905,7 +2004,7 @@ description: >-
       </td>
       <td>
         <em>(Optional)</em>
-        <p> The TSIG Key name configured in the DNS. If <code>tsigSecretSecretRef</code> is defined, this field is required. </p>
+        <p>The TSIG Key name configured in the DNS. If <code>tsigSecretSecretRef</code> is defined, this field is required.</p>
       </td>
     </tr>
     <tr>
@@ -1916,13 +2015,26 @@ description: >-
       </td>
       <td>
         <em>(Optional)</em>
-        <p> The TSIG Algorithm configured in the DNS supporting RFC2136. Used only when <code>tsigSecretSecretRef</code> and <code>tsigKeyName</code> are defined. Supported values are (case-insensitive): <code>HMACMD5</code> (default), <code>HMACSHA1</code>, <code>HMACSHA256</code> or <code>HMACSHA512</code>. </p>
+        <p>The TSIG Algorithm configured in the DNS supporting RFC2136. Used only when <code>tsigSecretSecretRef</code> and <code>tsigKeyName</code> are defined. Supported values are (case-insensitive): <code>HMACMD5</code> (default), <code>HMACSHA1</code>, <code>HMACSHA256</code> or <code>HMACSHA512</code>.</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>protocol</code>
+        <br />
+        <em>
+          <a href="#acme.cert-manager.io/v1.RFC2136UpdateProtocol">RFC2136UpdateProtocol</a>
+        </em>
+      </td>
+      <td>
+        <em>(Optional)</em>
+        <p>Protocol to use for dynamic DNS update queries. Valid values are (case-sensitive) <code>TCP</code> and <code>UDP</code>; <code>UDP</code> (default).</p>
       </td>
     </tr>
   </tbody>
 </table>
 <h3 id="acme.cert-manager.io/v1.ACMEIssuerDNS01ProviderRoute53">ACMEIssuerDNS01ProviderRoute53</h3>
-<p> (<em>Appears on:</em> <a href="#acme.cert-manager.io/v1.ACMEChallengeSolverDNS01">ACMEChallengeSolverDNS01</a>) </p>
+<p>(<em>Appears on:</em> <a href="#acme.cert-manager.io/v1.ACMEChallengeSolverDNS01">ACMEChallengeSolverDNS01</a>)</p>
 <div>
   <p>ACMEIssuerDNS01ProviderRoute53 is a structure containing the Route 53 configuration for AWS</p>
 </div>
@@ -1955,33 +2067,29 @@ description: >-
       </td>
       <td>
         <em>(Optional)</em>
-        <p> The AccessKeyID is used for authentication. Cannot be set when SecretAccessKeyID is set. If neither the Access Key nor Key ID are set, we fall-back to using env vars, shared credentials file or AWS Instance metadata, see: <a href="https://docs.aws.amazon.com/sdk-for-go/v1/developer-guide/configuring-sdk.html#specifying-credentials">https://docs.aws.amazon.com/sdk-for-go/v1/developer-guide/configuring-sdk.html#specifying-credentials</a> </p>
+        <p>The AccessKeyID is used for authentication. Cannot be set when SecretAccessKeyID is set. If neither the Access Key nor Key ID are set, we fall back to using env vars, shared credentials file, or AWS Instance metadata, see: <a href="https://docs.aws.amazon.com/sdk-for-go/v1/developer-guide/configuring-sdk.html#specifying-credentials">https://docs.aws.amazon.com/sdk-for-go/v1/developer-guide/configuring-sdk.html#specifying-credentials</a></p>
       </td>
     </tr>
     <tr>
       <td>
         <code>accessKeyIDSecretRef</code>
         <br />
-        <em>
-          <a href="#meta.cert-manager.io/v1.SecretKeySelector">SecretKeySelector</a>
-        </em>
+        <em>github.com/cert-manager/cert-manager/pkg/apis/meta/v1.SecretKeySelector</em>
       </td>
       <td>
         <em>(Optional)</em>
-        <p> The SecretAccessKey is used for authentication. If set, pull the AWS access key ID from a key within a Kubernetes Secret. Cannot be set when AccessKeyID is set. If neither the Access Key nor Key ID are set, we fall-back to using env vars, shared credentials file or AWS Instance metadata, see: <a href="https://docs.aws.amazon.com/sdk-for-go/v1/developer-guide/configuring-sdk.html#specifying-credentials">https://docs.aws.amazon.com/sdk-for-go/v1/developer-guide/configuring-sdk.html#specifying-credentials</a> </p>
+        <p>The SecretAccessKey is used for authentication. If set, pull the AWS access key ID from a key within a Kubernetes Secret. Cannot be set when AccessKeyID is set. If neither the Access Key nor Key ID are set, we fall back to using env vars, shared credentials file, or AWS Instance metadata, see: <a href="https://docs.aws.amazon.com/sdk-for-go/v1/developer-guide/configuring-sdk.html#specifying-credentials">https://docs.aws.amazon.com/sdk-for-go/v1/developer-guide/configuring-sdk.html#specifying-credentials</a></p>
       </td>
     </tr>
     <tr>
       <td>
         <code>secretAccessKeySecretRef</code>
         <br />
-        <em>
-          <a href="#meta.cert-manager.io/v1.SecretKeySelector">SecretKeySelector</a>
-        </em>
+        <em>github.com/cert-manager/cert-manager/pkg/apis/meta/v1.SecretKeySelector</em>
       </td>
       <td>
         <em>(Optional)</em>
-        <p> The SecretAccessKey is used for authentication. If neither the Access Key nor Key ID are set, we fall-back to using env vars, shared credentials file or AWS Instance metadata, see: <a href="https://docs.aws.amazon.com/sdk-for-go/v1/developer-guide/configuring-sdk.html#specifying-credentials">https://docs.aws.amazon.com/sdk-for-go/v1/developer-guide/configuring-sdk.html#specifying-credentials</a> </p>
+        <p>The SecretAccessKey is used for authentication. If neither the Access Key nor Key ID are set, we fall back to using env vars, shared credentials file, or AWS Instance metadata, see: <a href="https://docs.aws.amazon.com/sdk-for-go/v1/developer-guide/configuring-sdk.html#specifying-credentials">https://docs.aws.amazon.com/sdk-for-go/v1/developer-guide/configuring-sdk.html#specifying-credentials</a></p>
       </td>
     </tr>
     <tr>
@@ -2015,16 +2123,16 @@ description: >-
       <td>
         <em>(Optional)</em>
         <p>Override the AWS region.</p>
-        <p> Route53 is a global service and does not have regional endpoints but the region specified here (or via environment variables) is used as a hint to help compute the correct AWS credential scope and partition when it connects to Route53. See: - <a href="https://docs.aws.amazon.com/general/latest/gr/r53.html">Amazon Route 53 endpoints and quotas</a>- <a href="https://docs.aws.amazon.com/whitepapers/latest/aws-fault-isolation-boundaries/global-services.html">Global services</a> </p>
+        <p>Route53 is a global service and does not have regional endpoints but the region specified here (or via environment variables) is used as a hint to help compute the correct AWS credential scope and partition when it connects to Route53. See: - <a href="https://docs.aws.amazon.com/general/latest/gr/r53.html">Amazon Route 53 endpoints and quotas</a>- <a href="https://docs.aws.amazon.com/whitepapers/latest/aws-fault-isolation-boundaries/global-services.html">Global services</a></p>
         <p>If you omit this region field, cert-manager will use the region from AWS_REGION and AWS_DEFAULT_REGION environment variables, if they are set in the cert-manager controller Pod.</p>
-        <p> The <code>region</code> field is not needed if you use <a href="https://docs.aws.amazon.com/eks/latest/userguide/iam-roles-for-service-accounts.html">IAM Roles for Service Accounts (IRSA)</a>. Instead an AWS_REGION environment variable is added to the cert-manager controller Pod by: <a href="https://github.com/aws/amazon-eks-pod-identity-webhook">Amazon EKS Pod Identity Webhook</a>. In this case this <code>region</code> field value is ignored. </p>
-        <p> The <code>region</code> field is not needed if you use <a href="https://docs.aws.amazon.com/eks/latest/userguide/pod-identities.html">EKS Pod Identities</a>. Instead an AWS_REGION environment variable is added to the cert-manager controller Pod by: <a href="https://github.com/aws/eks-pod-identity-agent">Amazon EKS Pod Identity Agent</a>, In this case this <code>region</code> field value is ignored. </p>
+        <p>The <code>region</code> field is not needed if you use <a href="https://docs.aws.amazon.com/eks/latest/userguide/iam-roles-for-service-accounts.html">IAM Roles for Service Accounts (IRSA)</a>. Instead an AWS_REGION environment variable is added to the cert-manager controller Pod by: <a href="https://github.com/aws/amazon-eks-pod-identity-webhook">Amazon EKS Pod Identity Webhook</a>. In this case this <code>region</code> field value is ignored.</p>
+        <p>The <code>region</code> field is not needed if you use <a href="https://docs.aws.amazon.com/eks/latest/userguide/pod-identities.html">EKS Pod Identities</a>. Instead an AWS_REGION environment variable is added to the cert-manager controller Pod by: <a href="https://github.com/aws/eks-pod-identity-agent">Amazon EKS Pod Identity Agent</a>, In this case this <code>region</code> field value is ignored.</p>
       </td>
     </tr>
   </tbody>
 </table>
 <h3 id="acme.cert-manager.io/v1.ACMEIssuerDNS01ProviderWebhook">ACMEIssuerDNS01ProviderWebhook</h3>
-<p> (<em>Appears on:</em> <a href="#acme.cert-manager.io/v1.ACMEChallengeSolverDNS01">ACMEChallengeSolverDNS01</a>) </p>
+<p>(<em>Appears on:</em> <a href="#acme.cert-manager.io/v1.ACMEChallengeSolverDNS01">ACMEChallengeSolverDNS01</a>)</p>
 <div>
   <p>ACMEIssuerDNS01ProviderWebhook specifies configuration for a webhook DNS01 provider, including where to POST ChallengePayload resources.</p>
 </div>
@@ -2072,7 +2180,7 @@ description: >-
   </tbody>
 </table>
 <h3 id="acme.cert-manager.io/v1.ACMEIssuerStatus">ACMEIssuerStatus</h3>
-<p> (<em>Appears on:</em> <a href="#cert-manager.io/v1.IssuerStatus">IssuerStatus</a>) </p>
+<p>(<em>Appears on:</em> <a href="#cert-manager.io/v1.IssuerStatus">IssuerStatus</a>)</p>
 <div></div>
 <table>
   <thead>
@@ -2117,8 +2225,35 @@ description: >-
     </tr>
   </tbody>
 </table>
+<h3 id="acme.cert-manager.io/v1.ACMERenewalInformationSource"> ACMERenewalInformationSource (<code>string</code> alias) </h3>
+<p>(<em>Appears on:</em> <a href="#acme.cert-manager.io/v1.ACMEIssuer">ACMEIssuer</a>)</p>
+<div>
+  <p>ACMERenewalInformationSource determines whether to fetch ACME Renewal Information from the ACME CA server. This field is used in conjunction with the <code>ACMEUseARI</code> feature gate i.e. if the feature gate is disabled then ARI Information won&rsquo;t be fetched.</p>
+</div>
+<table>
+  <thead>
+    <tr>
+      <th>Value</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <p>&#34;ARI&#34;</p>
+      </td>
+      <td></td>
+    </tr>
+    <tr>
+      <td>
+        <p>&#34;None&#34;</p>
+      </td>
+      <td></td>
+    </tr>
+  </tbody>
+</table>
 <h3 id="acme.cert-manager.io/v1.AzureDNSEnvironment"> AzureDNSEnvironment (<code>string</code> alias) </h3>
-<p> (<em>Appears on:</em> <a href="#acme.cert-manager.io/v1.ACMEIssuerDNS01ProviderAzureDNS">ACMEIssuerDNS01ProviderAzureDNS</a>) </p>
+<p>(<em>Appears on:</em> <a href="#acme.cert-manager.io/v1.ACMEIssuerDNS01ProviderAzureDNS">ACMEIssuerDNS01ProviderAzureDNS</a>)</p>
 <div></div>
 <table>
   <thead>
@@ -2155,9 +2290,9 @@ description: >-
   </tbody>
 </table>
 <h3 id="acme.cert-manager.io/v1.AzureManagedIdentity">AzureManagedIdentity</h3>
-<p> (<em>Appears on:</em> <a href="#acme.cert-manager.io/v1.ACMEIssuerDNS01ProviderAzureDNS">ACMEIssuerDNS01ProviderAzureDNS</a>) </p>
+<p>(<em>Appears on:</em> <a href="#acme.cert-manager.io/v1.ACMEIssuerDNS01ProviderAzureDNS">ACMEIssuerDNS01ProviderAzureDNS</a>)</p>
 <div>
-  <p>AzureManagedIdentity contains the configuration for Azure Workload Identity or Azure Managed Service Identity If the AZURE_FEDERATED_TOKEN_FILE environment variable is set, the Azure Workload Identity will be used. Otherwise, we fall-back to using Azure Managed Service Identity.</p>
+  <p>AzureManagedIdentity contains the configuration for Azure Workload Identity or Azure Managed Service Identity If the AZURE_FEDERATED_TOKEN_FILE environment variable is set, the Azure Workload Identity will be used. Otherwise, we fall back to using Azure Managed Service Identity.</p>
 </div>
 <table>
   <thead>
@@ -2202,13 +2337,38 @@ description: >-
     </tr>
   </tbody>
 </table>
+<h3 id="acme.cert-manager.io/v1.AzureZoneType"> AzureZoneType (<code>string</code> alias) </h3>
+<p>(<em>Appears on:</em> <a href="#acme.cert-manager.io/v1.ACMEIssuerDNS01ProviderAzureDNS">ACMEIssuerDNS01ProviderAzureDNS</a>)</p>
+<div></div>
+<table>
+  <thead>
+    <tr>
+      <th>Value</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <p>&#34;AzurePrivateZone&#34;</p>
+      </td>
+      <td></td>
+    </tr>
+    <tr>
+      <td>
+        <p>&#34;AzurePublicZone&#34;</p>
+      </td>
+      <td></td>
+    </tr>
+  </tbody>
+</table>
 <h3 id="acme.cert-manager.io/v1.CNAMEStrategy"> CNAMEStrategy (<code>string</code> alias) </h3>
-<p> (<em>Appears on:</em> <a href="#acme.cert-manager.io/v1.ACMEChallengeSolverDNS01">ACMEChallengeSolverDNS01</a>) </p>
+<p>(<em>Appears on:</em> <a href="#acme.cert-manager.io/v1.ACMEChallengeSolverDNS01">ACMEChallengeSolverDNS01</a>)</p>
 <div>
   <p>CNAMEStrategy configures how the DNS01 provider should handle CNAME records when found in DNS zones. By default, the None strategy will be applied (i.e. do not follow CNAMEs).</p>
 </div>
 <h3 id="acme.cert-manager.io/v1.CertificateDNSNameSelector">CertificateDNSNameSelector</h3>
-<p> (<em>Appears on:</em> <a href="#acme.cert-manager.io/v1.ACMEChallengeSolver">ACMEChallengeSolver</a>) </p>
+<p>(<em>Appears on:</em> <a href="#acme.cert-manager.io/v1.ACMEChallengeSolver">ACMEChallengeSolver</a>)</p>
 <div>
   <p>CertificateDNSNameSelector selects certificates using a label selector, and can optionally select individual DNS names within those certificates. If both MatchLabels and DNSNames are empty, this selector will match all certificates and DNS names within them.</p>
 </div>
@@ -2256,7 +2416,7 @@ description: >-
   </tbody>
 </table>
 <h3 id="acme.cert-manager.io/v1.ChallengeSpec">ChallengeSpec</h3>
-<p> (<em>Appears on:</em> <a href="#acme.cert-manager.io/v1.Challenge">Challenge</a>) </p>
+<p>(<em>Appears on:</em> <a href="#acme.cert-manager.io/v1.Challenge">Challenge</a>)</p>
 <div></div>
 <table>
   <thead>
@@ -2293,7 +2453,7 @@ description: >-
         <em>string</em>
       </td>
       <td>
-        <p> dnsName is the identifier that this challenge is for, e.g., example.com. If the requested DNSName is a &lsquo;wildcard&rsquo;, this field MUST be set to the non-wildcard domain, e.g., for <code>*.example.com</code>, it must be <code>example.com</code>. </p>
+        <p>dnsName is the identifier that this challenge is for, e.g., example.com. If the requested DNSName is a &lsquo;wildcard&rsquo;, this field MUST be set to the non-wildcard domain, e.g., for <code>*.example.com</code>, it must be <code>example.com</code>.</p>
       </td>
     </tr>
     <tr>
@@ -2336,12 +2496,10 @@ description: >-
         <em>string</em>
       </td>
       <td>
-        <p>
-          The ACME challenge key for this challenge For HTTP01 challenges, this is the value that must be responded with to complete the HTTP01 challenge in the format:
+        <p>The ACME challenge key for this challenge For HTTP01 challenges, this is the value that must be responded with to complete the HTTP01 challenge in the format:
           <code>&lt;private key JWK thumbprint&gt;.&lt;key from acme server for challenge&gt;</code>. For DNS01 challenges, this is the base64 encoded SHA256 sum of the
           <code>&lt;private key JWK thumbprint&gt;.&lt;key from acme server for challenge&gt;</code>
-          text that must be set as the TXT record content.
-        </p>
+          text that must be set as the TXT record content.</p>
       </td>
     </tr>
     <tr>
@@ -2360,9 +2518,7 @@ description: >-
       <td>
         <code>issuerRef</code>
         <br />
-        <em>
-          <a href="#meta.cert-manager.io/v1.ObjectReference">ObjectReference</a>
-        </em>
+        <em>github.com/cert-manager/cert-manager/pkg/apis/meta/v1.IssuerReference</em>
       </td>
       <td>
         <p>References a properly configured ACME-type Issuer which should be used to create this Challenge. If the Issuer does not exist, processing will be retried. If the Issuer is not an &lsquo;ACME&rsquo; Issuer, an error will be returned and the Challenge will be marked as failed.</p>
@@ -2371,7 +2527,7 @@ description: >-
   </tbody>
 </table>
 <h3 id="acme.cert-manager.io/v1.ChallengeStatus">ChallengeStatus</h3>
-<p> (<em>Appears on:</em> <a href="#acme.cert-manager.io/v1.Challenge">Challenge</a>) </p>
+<p>(<em>Appears on:</em> <a href="#acme.cert-manager.io/v1.Challenge">Challenge</a>)</p>
 <div></div>
 <table>
   <thead>
@@ -2400,7 +2556,20 @@ description: >-
       </td>
       <td>
         <em>(Optional)</em>
-        <p> presented will be set to true if the challenge values for this challenge are currently &lsquo;presented&rsquo;. This <em>does not</em> imply the self check is passing. Only that the values have been &lsquo;submitted&rsquo; for the appropriate challenge mechanism (i.e. the DNS01 TXT record has been presented, or the HTTP01 configuration has been configured). </p>
+        <p>Presented is true once cert-manager has configured the solver resources needed to expose this challenge&rsquo;s validation material. For example, the DNS01 TXT record has been created, or the HTTP01 solver has been configured to serve the challenge token. This does not imply the self check is passing, that the ACME server has validated the challenge, or that cert-manager has already accepted the challenge with the ACME server.</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>presentedAt</code>
+        <br />
+        <em>
+          <a href="https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.19/#time-v1-meta">Kubernetes meta/v1.Time</a>
+        </em>
+      </td>
+      <td>
+        <em>(Optional)</em>
+        <p>PresentedAt records when cert-manager first configured the solver resources for this challenge. This is used by the optional delay-based readiness logic.</p>
       </td>
     </tr>
     <tr>
@@ -2430,7 +2599,7 @@ description: >-
   </tbody>
 </table>
 <h3 id="acme.cert-manager.io/v1.HMACKeyAlgorithm"> HMACKeyAlgorithm (<code>string</code> alias) </h3>
-<p> (<em>Appears on:</em> <a href="#acme.cert-manager.io/v1.ACMEExternalAccountBinding">ACMEExternalAccountBinding</a>) </p>
+<p>(<em>Appears on:</em> <a href="#acme.cert-manager.io/v1.ACMEExternalAccountBinding">ACMEExternalAccountBinding</a>)</p>
 <div>
   <p>HMACKeyAlgorithm is the name of a key algorithm used for HMAC encryption</p>
 </div>
@@ -2463,7 +2632,7 @@ description: >-
   </tbody>
 </table>
 <h3 id="acme.cert-manager.io/v1.OrderSpec">OrderSpec</h3>
-<p> (<em>Appears on:</em> <a href="#acme.cert-manager.io/v1.Order">Order</a>) </p>
+<p>(<em>Appears on:</em> <a href="#acme.cert-manager.io/v1.Order">Order</a>)</p>
 <div></div>
 <table>
   <thead>
@@ -2487,9 +2656,7 @@ description: >-
       <td>
         <code>issuerRef</code>
         <br />
-        <em>
-          <a href="#meta.cert-manager.io/v1.ObjectReference">ObjectReference</a>
-        </em>
+        <em>github.com/cert-manager/cert-manager/pkg/apis/meta/v1.IssuerReference</em>
       </td>
       <td>
         <p>IssuerRef references a properly configured ACME-type Issuer which should be used to create this Order. If the Issuer does not exist, processing will be retried. If the Issuer is not an &lsquo;ACME&rsquo; Issuer, an error will be returned and the Order will be marked as failed.</p>
@@ -2503,7 +2670,7 @@ description: >-
       </td>
       <td>
         <em>(Optional)</em>
-        <p> CommonName is the common name as specified on the DER encoded CSR. If specified, this value must also be present in <code>dnsNames</code> or <code>ipAddresses</code>. This field must match the corresponding field on the DER encoded CSR. </p>
+        <p>CommonName is the common name as specified on the DER encoded CSR. If specified, this value must also be present in <code>dnsNames</code> or <code>ipAddresses</code>. This field must match the corresponding field on the DER encoded CSR.</p>
       </td>
     </tr>
     <tr>
@@ -2538,7 +2705,7 @@ description: >-
       </td>
       <td>
         <em>(Optional)</em>
-        <p>Duration is the duration for the not after date for the requested certificate. this is set on order creation as pe the ACME spec.</p>
+        <p>Duration is the duration for the not after date for the requested certificate. This is set on order creation as per the ACME spec.</p>
       </td>
     </tr>
     <tr>
@@ -2552,10 +2719,21 @@ description: >-
         <p>Profile allows requesting a certificate profile from the ACME server. Supported profiles are listed by the server&rsquo;s ACME directory URL.</p>
       </td>
     </tr>
+    <tr>
+      <td>
+        <code>replaces</code>
+        <br />
+        <em>string</em>
+      </td>
+      <td>
+        <em>(Optional)</em>
+        <p>Replaces is the ARI CertID (RFC 9773 §4.1) of the certificate that this Order is intended to replace. When set, cert-manager will include the &ldquo;replaces&rdquo; field on the newOrder request to the ACME server if and only if the server advertises ARI support in its directory. The CertID has the form &ldquo;base64url(AKI).base64url(serial)&rdquo; and is derived locally from the currently issued leaf certificate.</p>
+      </td>
+    </tr>
   </tbody>
 </table>
 <h3 id="acme.cert-manager.io/v1.OrderStatus">OrderStatus</h3>
-<p> (<em>Appears on:</em> <a href="#acme.cert-manager.io/v1.Order">Order</a>) </p>
+<p>(<em>Appears on:</em> <a href="#acme.cert-manager.io/v1.Order">Order</a>)</p>
 <div></div>
 <table>
   <thead>
@@ -2650,8 +2828,37 @@ description: >-
     </tr>
   </tbody>
 </table>
+<h3 id="acme.cert-manager.io/v1.RFC2136UpdateProtocol"> RFC2136UpdateProtocol (<code>string</code> alias) </h3>
+<p>(<em>Appears on:</em> <a href="#acme.cert-manager.io/v1.ACMEIssuerDNS01ProviderRFC2136">ACMEIssuerDNS01ProviderRFC2136</a>)</p>
+<div></div>
+<table>
+  <thead>
+    <tr>
+      <th>Value</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <p>&#34;TCP&#34;</p>
+      </td>
+      <td>
+        <p>RFC2136UpdateProtocolTCP utilizes TCP to update queries.</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>&#34;UDP&#34;</p>
+      </td>
+      <td>
+        <p>RFC2136UpdateProtocolUDP utilizes UDP to update queries.</p>
+      </td>
+    </tr>
+  </tbody>
+</table>
 <h3 id="acme.cert-manager.io/v1.Route53Auth">Route53Auth</h3>
-<p> (<em>Appears on:</em> <a href="#acme.cert-manager.io/v1.ACMEIssuerDNS01ProviderRoute53">ACMEIssuerDNS01ProviderRoute53</a>) </p>
+<p>(<em>Appears on:</em> <a href="#acme.cert-manager.io/v1.ACMEIssuerDNS01ProviderRoute53">ACMEIssuerDNS01ProviderRoute53</a>)</p>
 <div>
   <p>Route53Auth is configuration used to authenticate with a Route53.</p>
 </div>
@@ -2678,7 +2885,7 @@ description: >-
   </tbody>
 </table>
 <h3 id="acme.cert-manager.io/v1.Route53KubernetesAuth">Route53KubernetesAuth</h3>
-<p> (<em>Appears on:</em> <a href="#acme.cert-manager.io/v1.Route53Auth">Route53Auth</a>) </p>
+<p>(<em>Appears on:</em> <a href="#acme.cert-manager.io/v1.Route53Auth">Route53Auth</a>)</p>
 <div>
   <p>Route53KubernetesAuth is a configuration to authenticate against Route53 using a bound Kubernetes ServiceAccount token.</p>
 </div>
@@ -2705,7 +2912,7 @@ description: >-
   </tbody>
 </table>
 <h3 id="acme.cert-manager.io/v1.ServiceAccountRef">ServiceAccountRef</h3>
-<p> (<em>Appears on:</em> <a href="#acme.cert-manager.io/v1.Route53KubernetesAuth">Route53KubernetesAuth</a>) </p>
+<p>(<em>Appears on:</em> <a href="#acme.cert-manager.io/v1.Route53KubernetesAuth">Route53KubernetesAuth</a>)</p>
 <div>
   <p>ServiceAccountRef is a service account used by cert-manager to request a token. The expiration of the token is also set by cert-manager to 10 minutes.</p>
 </div>
@@ -2735,18 +2942,16 @@ description: >-
       </td>
       <td>
         <em>(Optional)</em>
-        <p> TokenAudiences is an optional list of audiences to include in the token passed to AWS. The default token consisting of the issuer&rsquo;s namespace and name is always included. If unset the audience defaults to <code>sts.amazonaws.com</code>. </p>
+        <p>TokenAudiences is an optional list of audiences to include in the token passed to AWS. The default token consisting of the issuer&rsquo;s namespace and name is always included. If unset the audience defaults to <code>sts.amazonaws.com</code>.</p>
       </td>
     </tr>
   </tbody>
 </table>
 <h3 id="acme.cert-manager.io/v1.State"> State (<code>string</code> alias) </h3>
-<p> (<em>Appears on:</em> <a href="#acme.cert-manager.io/v1.ACMEAuthorization">ACMEAuthorization</a>, <a href="#acme.cert-manager.io/v1.ChallengeStatus">ChallengeStatus</a>, <a href="#acme.cert-manager.io/v1.OrderStatus">OrderStatus</a>) </p>
+<p>(<em>Appears on:</em> <a href="#acme.cert-manager.io/v1.ACMEAuthorization">ACMEAuthorization</a>, <a href="#acme.cert-manager.io/v1.ChallengeStatus">ChallengeStatus</a>, <a href="#acme.cert-manager.io/v1.OrderStatus">OrderStatus</a>)</p>
 <div>
-  <p>
-    State represents the state of an ACME resource, such as an Order. The possible options here map to the corresponding values in the ACME specification. Full details of these values can be found here: <a href="https://tools.ietf.org/html/draft-ietf-acme-acme-15#section-7.1.6">https://tools.ietf.org/html/draft-ietf-acme-acme-15#section-7.1.6</a>
-    Clients utilising this type must also gracefully handle unknown values, as the contents of this enumeration may be added to over time.
-  </p>
+  <p>State represents the state of an ACME resource, such as an Order. The possible options here map to the corresponding values in the ACME specification. Full details of these values can be found here: <a href="https://tools.ietf.org/html/draft-ietf-acme-acme-15#section-7.1.6">https://tools.ietf.org/html/draft-ietf-acme-acme-15#section-7.1.6</a>
+    Clients utilising this type must also gracefully handle unknown values, as the contents of this enumeration may be added to over time.</p>
 </div>
 <table>
   <thead>
@@ -2861,6 +3066,16 @@ description: >-
     </tr>
     <tr>
       <td>
+        <code>ignoreNamespaces</code>
+        <br />
+        <em>[]string</em>
+      </td>
+      <td>
+        <p>Comma-separated list of namespaces to ignore secrets from. Should not be used with &ndash;namespace.</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
         <code>leaderElectionConfig</code>
         <br />
         <em>github.com/cert-manager/cert-manager/pkg/apis/config/shared/v1alpha1.LeaderElectionConfig</em>
@@ -2920,10 +3135,8 @@ description: >-
         <em>k8s.io/component-base/logs/api/v1.LoggingConfiguration</em>
       </td>
       <td>
-        <p>
-          logging configures the logging behaviour of the cainjector.
-          <a href="https://pkg.go.dev/k8s.io/component-base@v0.27.3/logs/api/v1#LoggingConfiguration">https://pkg.go.dev/k8s.io/component-base@v0.27.3/logs/api/v1#LoggingConfiguration</a>
-        </p>
+        <p>logging configures the logging behaviour of the cainjector.
+          <a href="https://pkg.go.dev/k8s.io/component-base@v0.27.3/logs/api/v1#LoggingConfiguration">https://pkg.go.dev/k8s.io/component-base@v0.27.3/logs/api/v1#LoggingConfiguration</a></p>
       </td>
     </tr>
     <tr>
@@ -2960,7 +3173,7 @@ description: >-
   </tbody>
 </table>
 <h3 id="cainjector.config.cert-manager.io/v1alpha1.EnableDataSourceConfig">EnableDataSourceConfig</h3>
-<p> (<em>Appears on:</em> <a href="#cainjector.config.cert-manager.io/v1alpha1.CAInjectorConfiguration">CAInjectorConfiguration</a>) </p>
+<p>(<em>Appears on:</em> <a href="#cainjector.config.cert-manager.io/v1alpha1.CAInjectorConfiguration">CAInjectorConfiguration</a>)</p>
 <div></div>
 <table>
   <thead>
@@ -2983,7 +3196,7 @@ description: >-
   </tbody>
 </table>
 <h3 id="cainjector.config.cert-manager.io/v1alpha1.EnableInjectableConfig">EnableInjectableConfig</h3>
-<p> (<em>Appears on:</em> <a href="#cainjector.config.cert-manager.io/v1alpha1.CAInjectorConfiguration">CAInjectorConfiguration</a>) </p>
+<p>(<em>Appears on:</em> <a href="#cainjector.config.cert-manager.io/v1alpha1.CAInjectorConfiguration">CAInjectorConfiguration</a>)</p>
 <div></div>
 <table>
   <thead>
@@ -3057,8 +3270,8 @@ description: >-
 </ul>
 <h3 id="cert-manager.io/v1.Certificate">Certificate</h3>
 <div>
-  <p> A Certificate resource should be created to ensure an up to date and signed X.509 certificate is stored in the Kubernetes Secret resource named in <code>spec.secretName</code>. </p>
-  <p> The stored certificate will be renewed before it expires (as configured by <code>spec.renewBefore</code>). </p>
+  <p>A Certificate resource should be created to ensure an up to date and signed X.509 certificate is stored in the Kubernetes Secret resource named in <code>spec.secretName</code>.</p>
+  <p>The stored certificate will be renewed before it expires (as configured by <code>spec.renewBefore</code>).</p>
 </div>
 <table>
   <thead>
@@ -3098,7 +3311,7 @@ description: >-
       </td>
       <td>
         <em>(Optional)</em>
-        <p> Standard object&rsquo;s metadata. More info: <a href="https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata">https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata</a> </p>
+        <p>Standard object&rsquo;s metadata. More info: <a href="https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata">https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata</a></p>
         Refer to the Kubernetes API documentation for the fields of the
         <code>metadata</code> field.
       </td>
@@ -3113,10 +3326,8 @@ description: >-
       </td>
       <td>
         <em>(Optional)</em>
-        <p>
-          Specification of the desired state of the Certificate resource.
-          <a href="https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status">https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status</a>
-        </p>
+        <p>Specification of the desired state of the Certificate resource.
+          <a href="https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status">https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status</a></p>
         <br />
         <br />
         <table>
@@ -3130,8 +3341,8 @@ description: >-
             </td>
             <td>
               <em>(Optional)</em>
-              <p> Requested set of X509 certificate subject attributes. More info: <a href="https://datatracker.ietf.org/doc/html/rfc5280#section-4.1.2.6">https://datatracker.ietf.org/doc/html/rfc5280#section-4.1.2.6</a> </p>
-              <p> The common name attribute is specified separately in the <code>commonName</code> field. Cannot be set if the <code>literalSubject</code> field is set. </p>
+              <p>Requested set of X509 certificate subject attributes. More info: <a href="https://datatracker.ietf.org/doc/html/rfc5280#section-4.1.2.6">https://datatracker.ietf.org/doc/html/rfc5280#section-4.1.2.6</a></p>
+              <p>The common name attribute is specified separately in the <code>commonName</code> field. Cannot be set if the <code>literalSubject</code> field is set.</p>
             </td>
           </tr>
           <tr>
@@ -3142,8 +3353,8 @@ description: >-
             </td>
             <td>
               <em>(Optional)</em>
-              <p> Requested X.509 certificate subject, represented using the LDAP &ldquo;String Representation of a Distinguished Name&rdquo; [1]. Important: the LDAP string format also specifies the order of the attributes in the subject, this is important when issuing certs for LDAP authentication. Example: <code>CN=foo,DC=corp,DC=example,DC=com</code> More info [1]: <a href="https://datatracker.ietf.org/doc/html/rfc4514">https://datatracker.ietf.org/doc/html/rfc4514</a> More info: <a href="https://github.com/cert-manager/cert-manager/issues/3203">https://github.com/cert-manager/cert-manager/issues/3203</a> More info: <a href="https://github.com/cert-manager/cert-manager/issues/4424">https://github.com/cert-manager/cert-manager/issues/4424</a> </p>
-              <p> Cannot be set if the <code>subject</code> or <code>commonName</code> field is set. </p>
+              <p>Requested X.509 certificate subject, represented using the LDAP &ldquo;String Representation of a Distinguished Name&rdquo; [1]. Important: the LDAP string format also specifies the order of the attributes in the subject, this is important when issuing certs for LDAP authentication. Example: <code>CN=foo,DC=corp,DC=example,DC=com</code> More info [1]: <a href="https://datatracker.ietf.org/doc/html/rfc4514">https://datatracker.ietf.org/doc/html/rfc4514</a> More info: <a href="https://github.com/cert-manager/cert-manager/issues/3203">https://github.com/cert-manager/cert-manager/issues/3203</a> More info: <a href="https://github.com/cert-manager/cert-manager/issues/4424">https://github.com/cert-manager/cert-manager/issues/4424</a></p>
+              <p>Cannot be set if the <code>subject</code> or <code>commonName</code> field is set.</p>
             </td>
           </tr>
           <tr>
@@ -3154,8 +3365,8 @@ description: >-
             </td>
             <td>
               <em>(Optional)</em>
-              <p> Requested common name X509 certificate subject attribute. More info: <a href="https://datatracker.ietf.org/doc/html/rfc5280#section-4.1.2.6">https://datatracker.ietf.org/doc/html/rfc5280#section-4.1.2.6</a> NOTE: TLS clients will ignore this value when any subject alternative name is set (see <a href="https://tools.ietf.org/html/rfc6125#section-6.4.4">https://tools.ietf.org/html/rfc6125#section-6.4.4</a>). </p>
-              <p> Should have a length of 64 characters or fewer to avoid generating invalid CSRs. Cannot be set if the <code>literalSubject</code> field is set. </p>
+              <p>Requested common name X509 certificate subject attribute. More info: <a href="https://datatracker.ietf.org/doc/html/rfc5280#section-4.1.2.6">https://datatracker.ietf.org/doc/html/rfc5280#section-4.1.2.6</a> NOTE: TLS clients will ignore this value when any subject alternative name is set (see <a href="https://tools.ietf.org/html/rfc6125#section-6.4.4">https://tools.ietf.org/html/rfc6125#section-6.4.4</a>).</p>
+              <p>Should have a length of 64 characters or fewer to avoid generating invalid CSRs. Cannot be set if the <code>literalSubject</code> field is set.</p>
             </td>
           </tr>
           <tr>
@@ -3169,7 +3380,7 @@ description: >-
             <td>
               <em>(Optional)</em>
               <p>Requested &lsquo;duration&rsquo; (i.e. lifetime) of the Certificate. Note that the issuer may choose to ignore the requested duration, just like any other requested attribute.</p>
-              <p> If unset, this defaults to 90 days. Minimum accepted duration is 1 hour. Value must be in units accepted by Go time.ParseDuration <a href="https://golang.org/pkg/time/#ParseDuration">https://golang.org/pkg/time/#ParseDuration</a>. </p>
+              <p>If unset, this defaults to 90 days. Minimum accepted duration is 1 hour. Value must be in units accepted by Go time.ParseDuration <a href="https://golang.org/pkg/time/#ParseDuration">https://golang.org/pkg/time/#ParseDuration</a>.</p>
             </td>
           </tr>
           <tr>
@@ -3182,9 +3393,9 @@ description: >-
             </td>
             <td>
               <em>(Optional)</em>
-              <p> How long before the currently issued certificate&rsquo;s expiry cert-manager should renew the certificate. For example, if a certificate is valid for 60 minutes, and <code>renewBefore=10m</code>, cert-manager will begin to attempt to renew the certificate 50 minutes after it was issued (i.e. when there are 10 minutes remaining until the certificate is no longer valid). </p>
+              <p>How long before the currently issued certificate&rsquo;s expiry cert-manager should renew the certificate. For example, if a certificate is valid for 60 minutes, and <code>renewBefore=10m</code>, cert-manager will begin to attempt to renew the certificate 50 minutes after it was issued (i.e. when there are 10 minutes remaining until the certificate is no longer valid).</p>
               <p>NOTE: The actual lifetime of the issued certificate is used to determine the renewal time. If an issuer returns a certificate with a different lifetime than the one requested, cert-manager will use the lifetime of the issued certificate.</p>
-              <p> If unset, this defaults to <sup>1</sup>&frasl;<sub>3</sub> of the issued certificate&rsquo;s lifetime. Minimum accepted value is 5 minutes. Value must be in units accepted by Go time.ParseDuration <a href="https://golang.org/pkg/time/#ParseDuration">https://golang.org/pkg/time/#ParseDuration</a>. Cannot be set if the <code>renewBeforePercentage</code> field is set. </p>
+              <p>If unset, this defaults to <sup>1</sup>&frasl;<sub>3</sub> of the issued certificate&rsquo;s lifetime. Minimum accepted value is 5 minutes. Value must be in units accepted by Go time.ParseDuration <a href="https://golang.org/pkg/time/#ParseDuration">https://golang.org/pkg/time/#ParseDuration</a>. Cannot be set if the <code>renewBeforePercentage</code> field is set.</p>
             </td>
           </tr>
           <tr>
@@ -3195,12 +3406,23 @@ description: >-
             </td>
             <td>
               <em>(Optional)</em>
-              <p> <code>renewBeforePercentage</code> is like <code>renewBefore</code>, except it is a relative percentage rather than an absolute duration. For example, if a certificate is valid for 60 minutes, and <code>renewBeforePercentage=25</code>, cert-manager will begin to attempt to renew the certificate 45 minutes after it was issued (i.e. when there are 15 minutes (25%) remaining until the certificate is no longer valid). </p>
+              <p><code>renewBeforePercentage</code> is like <code>renewBefore</code>, except it is a relative percentage rather than an absolute duration. For example, if a certificate is valid for 60 minutes, and <code>renewBeforePercentage=25</code>, cert-manager will begin to attempt to renew the certificate 45 minutes after it was issued (i.e. when there are 15 minutes (25%) remaining until the certificate is no longer valid).</p>
               <p>NOTE: The actual lifetime of the issued certificate is used to determine the renewal time. If an issuer returns a certificate with a different lifetime than the one requested, cert-manager will use the lifetime of the issued certificate.</p>
-              <p>
-                Value must be an integer in the range (0,100). The minimum effective
-                <code>renewBefore</code> derived from the <code>renewBeforePercentage</code> and <code>duration</code> fields is 5 minutes. Cannot be set if the <code>renewBefore</code> field is set.
-              </p>
+              <p>Value must be an integer in the range (0,100). The minimum effective
+                <code>renewBefore</code> derived from the <code>renewBeforePercentage</code> and <code>duration</code> fields is 5 minutes. Cannot be set if the <code>renewBefore</code> field is set.</p>
+            </td>
+          </tr>
+          <tr>
+            <td>
+              <code>renewal</code>
+              <br />
+              <em>
+                <a href="#cert-manager.io/v1.CertificateRenewal">CertificateRenewal</a>
+              </em>
+            </td>
+            <td>
+              <em>(Optional)</em>
+              <p><code>renewal</code> allows configuration of how your certificate is renewed. If the policy mentioned is <code>RenewBefore</code> then the controller respects <code>renewBefore</code> and <code>renewBeforePercentage</code>.</p>
             </td>
           </tr>
           <tr>
@@ -3211,7 +3433,7 @@ description: >-
             </td>
             <td>
               <em>(Optional)</em>
-              <p>Requested DNS subject alternative names.</p>
+              <p>Requested DNS subject alternative names. Values must be unique.</p>
             </td>
           </tr>
           <tr>
@@ -3222,7 +3444,7 @@ description: >-
             </td>
             <td>
               <em>(Optional)</em>
-              <p>Requested IP address subject alternative names.</p>
+              <p>Requested IP address subject alternative names. Values must be unique. Addresses are compared by parsed value, so equivalent spellings of one address count as duplicates.</p>
             </td>
           </tr>
           <tr>
@@ -3246,7 +3468,7 @@ description: >-
             </td>
             <td>
               <em>(Optional)</em>
-              <p> <code>otherNames</code> is an escape hatch for SAN that allows any type. We currently restrict the support to string like otherNames, cf RFC 5280 p 37 Any UTF8 String valued otherName can be passed with by setting the keys oid: x.x.x.x and UTF8Value: somevalue for <code>otherName</code>. Most commonly this would be UPN set with oid: 1.3.6.1.4.1.311.20.2.3 You should ensure that any OID passed is valid for the UTF8String type as we do not explicitly validate this. </p>
+              <p><code>otherNames</code> is an escape hatch for SAN that allows any type. We currently restrict the support to string like otherNames, cf RFC 5280 p 37 Any UTF8 String valued otherName can be passed with by setting the keys oid: x.x.x.x and UTF8Value: somevalue for <code>otherName</code>. Most commonly this would be UPN set with oid: 1.3.6.1.4.1.311.20.2.3 You should ensure that any OID passed is valid for the UTF8String type as we do not explicitly validate this.</p>
             </td>
           </tr>
           <tr>
@@ -3300,13 +3522,11 @@ description: >-
             <td>
               <code>issuerRef</code>
               <br />
-              <em>
-                <a href="#meta.cert-manager.io/v1.ObjectReference">ObjectReference</a>
-              </em>
+              <em>github.com/cert-manager/cert-manager/pkg/apis/meta/v1.IssuerReference</em>
             </td>
             <td>
               <p>Reference to the issuer responsible for issuing the certificate. If the issuer is namespace-scoped, it must be in the same namespace as the Certificate. If the issuer is cluster-scoped, it can be used from any namespace.</p>
-              <p> The <code>name</code> field of the reference must always be specified. </p>
+              <p>The <code>name</code> field of the reference must always be specified.</p>
             </td>
           </tr>
           <tr>
@@ -3317,8 +3537,8 @@ description: >-
             </td>
             <td>
               <em>(Optional)</em>
-              <p> Requested basic constraints isCA value. The isCA value is used to set the <code>isCA</code> field on the created CertificateRequest resources. Note that the issuer may choose to ignore the requested isCA value, just like any other requested attribute. </p>
-              <p> If true, this will automatically add the <code>cert sign</code> usage to the list of requested <code>usages</code>. </p>
+              <p>Requested basic constraints isCA value. The isCA value is used to set the <code>isCA</code> field on the created CertificateRequest resources. Note that the issuer may choose to ignore the requested isCA value, just like any other requested attribute.</p>
+              <p>If true, this will automatically add the <code>cert sign</code> usage to the list of requested <code>usages</code>.</p>
             </td>
           </tr>
           <tr>
@@ -3331,8 +3551,8 @@ description: >-
             </td>
             <td>
               <em>(Optional)</em>
-              <p> Requested key usages and extended key usages. These usages are used to set the <code>usages</code> field on the created CertificateRequest resources. If <code>encodeUsagesInRequest</code> is unset or set to <code>true</code>, the usages will additionally be encoded in the <code>request</code> field which contains the CSR blob. </p>
-              <p> If unset, defaults to <code>digital signature</code> and <code>key encipherment</code>. </p>
+              <p>Requested key usages and extended key usages. These usages are used to set the <code>usages</code> field on the created CertificateRequest resources. If <code>encodeUsagesInRequest</code> is unset or set to <code>true</code>, the usages will additionally be encoded in the <code>request</code> field which contains the CSR blob.</p>
+              <p>If unset, defaults to <code>digital signature</code> and <code>key encipherment</code>, or to <code>digital signature</code> alone for the <code>ECDSA</code>, <code>Ed25519</code> and <code>MLDSA</code> key algorithms.</p>
             </td>
           </tr>
           <tr>
@@ -3358,7 +3578,7 @@ description: >-
             </td>
             <td>
               <em>(Optional)</em>
-              <p>Signature algorithm to use. Allowed values for RSA keys: SHA256WithRSA, SHA384WithRSA, SHA512WithRSA. Allowed values for ECDSA keys: ECDSAWithSHA256, ECDSAWithSHA384, ECDSAWithSHA512. Allowed values for Ed25519 keys: PureEd25519.</p>
+              <p>Signature algorithm to use. Allowed values for RSA keys: SHA256WithRSA, SHA384WithRSA, SHA512WithRSA. Allowed values for ECDSA keys: ECDSAWithSHA256, ECDSAWithSHA384, ECDSAWithSHA512. Allowed values for Ed25519 keys: PureEd25519. Must be unset for MLDSA keys: the signature algorithm follows from the key&rsquo;s parameter set.</p>
             </td>
           </tr>
           <tr>
@@ -3381,11 +3601,9 @@ description: >-
             </td>
             <td>
               <em>(Optional)</em>
-              <p>
-                The maximum number of CertificateRequest revisions that are maintained in the Certificate&rsquo;s history. Each revision represents a single <code>CertificateRequest</code>
-                created by this Certificate, either when it was created, renewed, or Spec was changed. Revisions will be removed by oldest first if the number of revisions exceeds this number.
-              </p>
-              <p> If set, revisionHistoryLimit must be a value of <code>1</code> or greater. Default value is <code>1</code>. </p>
+              <p>The maximum number of CertificateRequest revisions that are maintained in the Certificate&rsquo;s history. Each revision represents a single <code>CertificateRequest</code>
+                created by this Certificate, either when it was created, renewed, or Spec was changed. Revisions will be removed by oldest first if the number of revisions exceeds this number.</p>
+              <p>If set, revisionHistoryLimit must be a value of <code>1</code> or greater. Default value is <code>1</code>.</p>
             </td>
           </tr>
           <tr>
@@ -3411,11 +3629,9 @@ description: >-
             </td>
             <td>
               <em>(Optional)</em>
-              <p> x.509 certificate NameConstraint extension which MUST NOT be used in a non-CA certificate. More Info: <a href="https://datatracker.ietf.org/doc/html/rfc5280#section-4.2.1.10">https://datatracker.ietf.org/doc/html/rfc5280#section-4.2.1.10</a> </p>
-              <p>
-                This is an Alpha Feature and is only enabled with the
-                <code>--feature-gates=NameConstraints=true</code> option set on both the controller and webhook components.
-              </p>
+              <p>x.509 certificate NameConstraint extension which MUST NOT be used in a non-CA certificate. More Info: <a href="https://datatracker.ietf.org/doc/html/rfc5280#section-4.2.1.10">https://datatracker.ietf.org/doc/html/rfc5280#section-4.2.1.10</a></p>
+              <p>This is an Alpha Feature and is only enabled with the
+                <code>--feature-gates=NameConstraints=true</code> option set on both the controller and webhook components.</p>
             </td>
           </tr>
         </table>
@@ -3431,7 +3647,7 @@ description: >-
       </td>
       <td>
         <em>(Optional)</em>
-        <p> Status of the Certificate. This is set and managed automatically. Read-only. More info: <a href="https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status">https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status</a> </p>
+        <p>Status of the Certificate. This is set and managed automatically. Read-only. More info: <a href="https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status">https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status</a></p>
       </td>
     </tr>
   </tbody>
@@ -3439,7 +3655,7 @@ description: >-
 <h3 id="cert-manager.io/v1.CertificateRequest">CertificateRequest</h3>
 <div>
   <p>A CertificateRequest is used to request a signed certificate from one of the configured issuers.</p>
-  <p> All fields within the CertificateRequest&rsquo;s <code>spec</code> are immutable after creation. A CertificateRequest will either succeed or fail, as denoted by its <code>Ready</code> status condition and its <code>status.failureTime</code> field. </p>
+  <p>All fields within the CertificateRequest&rsquo;s <code>spec</code> are immutable after creation. A CertificateRequest will either succeed or fail, as denoted by its <code>Ready</code> status condition and its <code>status.failureTime</code> field.</p>
   <p>A CertificateRequest is a one-shot resource, meaning it represents a single point in time request for a certificate and cannot be re-used.</p>
 </div>
 <table>
@@ -3480,7 +3696,7 @@ description: >-
       </td>
       <td>
         <em>(Optional)</em>
-        <p> Standard object&rsquo;s metadata. More info: <a href="https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata">https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata</a> </p>
+        <p>Standard object&rsquo;s metadata. More info: <a href="https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata">https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata</a></p>
         Refer to the Kubernetes API documentation for the fields of the
         <code>metadata</code> field.
       </td>
@@ -3495,10 +3711,8 @@ description: >-
       </td>
       <td>
         <em>(Optional)</em>
-        <p>
-          Specification of the desired state of the CertificateRequest resource.
-          <a href="https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status">https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status</a>
-        </p>
+        <p>Specification of the desired state of the CertificateRequest resource.
+          <a href="https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status">https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status</a></p>
         <br />
         <br />
         <table>
@@ -3519,13 +3733,11 @@ description: >-
             <td>
               <code>issuerRef</code>
               <br />
-              <em>
-                <a href="#meta.cert-manager.io/v1.ObjectReference">ObjectReference</a>
-              </em>
+              <em>github.com/cert-manager/cert-manager/pkg/apis/meta/v1.IssuerReference</em>
             </td>
             <td>
               <p>Reference to the issuer responsible for issuing the certificate. If the issuer is namespace-scoped, it must be in the same namespace as the Certificate. If the issuer is cluster-scoped, it can be used from any namespace.</p>
-              <p> The <code>name</code> field of the reference must always be specified. </p>
+              <p>The <code>name</code> field of the reference must always be specified.</p>
             </td>
           </tr>
           <tr>
@@ -3536,7 +3748,7 @@ description: >-
             </td>
             <td>
               <p>The PEM-encoded X.509 certificate signing request to be submitted to the issuer for signing.</p>
-              <p> If the CSR has a BasicConstraints extension, its isCA attribute must match the <code>isCA</code> value of this CertificateRequest. If the CSR has a KeyUsage extension, its key usages must match the key usages in the <code>usages</code> field of this CertificateRequest. If the CSR has a ExtKeyUsage extension, its extended key usages must match the extended key usages in the <code>usages</code> field of this CertificateRequest. </p>
+              <p>If the CSR has a BasicConstraints extension, its isCA attribute must match the <code>isCA</code> value of this CertificateRequest. If the CSR has a KeyUsage extension, its key usages must match the key usages in the <code>usages</code> field of this CertificateRequest. If the CSR has a ExtKeyUsage extension, its extended key usages must match the extended key usages in the <code>usages</code> field of this CertificateRequest.</p>
             </td>
           </tr>
           <tr>
@@ -3548,8 +3760,8 @@ description: >-
             <td>
               <em>(Optional)</em>
               <p>Requested basic constraints isCA value. Note that the issuer may choose to ignore the requested isCA value, just like any other requested attribute.</p>
-              <p> NOTE: If the CSR in the <code>Request</code> field has a BasicConstraints extension, it must have the same isCA value as specified here. </p>
-              <p> If true, this will automatically add the <code>cert sign</code> usage to the list of requested <code>usages</code>. </p>
+              <p>NOTE: If the CSR in the <code>Request</code> field has a BasicConstraints extension, it must have the same isCA value as specified here.</p>
+              <p>If true, this will automatically add the <code>cert sign</code> usage to the list of requested <code>usages</code>.</p>
             </td>
           </tr>
           <tr>
@@ -3563,8 +3775,8 @@ description: >-
             <td>
               <em>(Optional)</em>
               <p>Requested key usages and extended key usages.</p>
-              <p> NOTE: If the CSR in the <code>Request</code> field has uses the KeyUsage or ExtKeyUsage extension, these extensions must have the same values as specified here without any additional values. </p>
-              <p> If unset, defaults to <code>digital signature</code> and <code>key encipherment</code>. </p>
+              <p>NOTE: If the CSR in the <code>Request</code> field has uses the KeyUsage or ExtKeyUsage extension, these extensions must have the same values as specified here without any additional values.</p>
+              <p>If unset, defaults to <code>digital signature</code> and <code>key encipherment</code>, or to <code>digital signature</code> alone if the CSR has an ECDSA, Ed25519 or ML-DSA public key. A CSR with an ECDSA or Ed25519 public key which encodes <code>digital signature</code> and <code>key encipherment</code> is also accepted, and is issued with those usages.</p>
             </td>
           </tr>
           <tr>
@@ -3624,14 +3836,14 @@ description: >-
       </td>
       <td>
         <em>(Optional)</em>
-        <p> Status of the CertificateRequest. This is set and managed automatically. Read-only. More info: <a href="https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status">https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status</a> </p>
+        <p>Status of the CertificateRequest. This is set and managed automatically. Read-only. More info: <a href="https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status">https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status</a></p>
       </td>
     </tr>
   </tbody>
 </table>
 <h3 id="cert-manager.io/v1.ClusterIssuer">ClusterIssuer</h3>
 <div>
-  <p> A ClusterIssuer represents a certificate issuing authority which can be referenced as part of <code>issuerRef</code> fields. It is similar to an Issuer, however it is cluster-scoped and therefore can be referenced by resources that exist in <em>any</em> namespace, not just the same namespace as the referent. </p>
+  <p>A ClusterIssuer represents a certificate issuing authority which can be referenced as part of <code>issuerRef</code> fields. It is similar to an Issuer, however it is cluster-scoped and therefore can be referenced by resources that exist in <em>any</em> namespace, not just the same namespace as the referent.</p>
 </div>
 <table>
   <thead>
@@ -3696,7 +3908,7 @@ description: >-
               </em>
             </td>
             <td>
-              <p> (Members of <code>IssuerConfig</code> are embedded into this type.) </p>
+              <p>(Members of <code>IssuerConfig</code> are embedded into this type.)</p>
             </td>
           </tr>
         </table>
@@ -3719,7 +3931,7 @@ description: >-
 </table>
 <h3 id="cert-manager.io/v1.Issuer">Issuer</h3>
 <div>
-  <p> An Issuer represents a certificate issuing authority which can be referenced as part of <code>issuerRef</code> fields. It is scoped to a single namespace and can therefore only be referenced by resources within the same namespace. </p>
+  <p>An Issuer represents a certificate issuing authority which can be referenced as part of <code>issuerRef</code> fields. It is scoped to a single namespace and can therefore only be referenced by resources within the same namespace.</p>
 </div>
 <table>
   <thead>
@@ -3784,7 +3996,7 @@ description: >-
               </em>
             </td>
             <td>
-              <p> (Members of <code>IssuerConfig</code> are embedded into this type.) </p>
+              <p>(Members of <code>IssuerConfig</code> are embedded into this type.)</p>
             </td>
           </tr>
         </table>
@@ -3805,8 +4017,45 @@ description: >-
     </tr>
   </tbody>
 </table>
+<h3 id="cert-manager.io/v1.ACMERenewalWindow">ACMERenewalWindow</h3>
+<p>(<em>Appears on:</em> <a href="#cert-manager.io/v1.CertificateACMEARIStatus">CertificateACMEARIStatus</a>)</p>
+<div></div>
+<table>
+  <thead>
+    <tr>
+      <th>Field</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <code>start</code>
+        <br />
+        <em>
+          <a href="https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.19/#time-v1-meta">Kubernetes meta/v1.Time</a>
+        </em>
+      </td>
+      <td>
+        <p>Start is the start of the suggested renewal window.</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>end</code>
+        <br />
+        <em>
+          <a href="https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.19/#time-v1-meta">Kubernetes meta/v1.Time</a>
+        </em>
+      </td>
+      <td>
+        <p>End is the end of the suggested renewal window.</p>
+      </td>
+    </tr>
+  </tbody>
+</table>
 <h3 id="cert-manager.io/v1.CAIssuer">CAIssuer</h3>
-<p> (<em>Appears on:</em> <a href="#cert-manager.io/v1.IssuerConfig">IssuerConfig</a>) </p>
+<p>(<em>Appears on:</em> <a href="#cert-manager.io/v1.IssuerConfig">IssuerConfig</a>)</p>
 <div></div>
 <table>
   <thead>
@@ -3845,7 +4094,7 @@ description: >-
       </td>
       <td>
         <em>(Optional)</em>
-        <p> The OCSP server list is an X.509 v3 extension that defines a list of URLs of OCSP responders. The OCSP responders can be queried for the revocation status of an issued certificate. If not set, the certificate will be issued with no OCSP servers set. For example, an OCSP server URL could be &ldquo;<a href='http://ocsp.int-x3.letsencrypt.org"'>http://ocsp.int-x3.letsencrypt.org&rdquo;</a>. </p>
+        <p>The OCSP server list is an X.509 v3 extension that defines a list of URLs of OCSP responders. The OCSP responders can be queried for the revocation status of an issued certificate. If not set, the certificate will be issued with no OCSP servers set. For example, an OCSP server URL could be &ldquo;<a href='http://ocsp.int-x3.letsencrypt.org"'>http://ocsp.int-x3.letsencrypt.org&rdquo;</a>.</p>
       </td>
     </tr>
     <tr>
@@ -3856,13 +4105,124 @@ description: >-
       </td>
       <td>
         <em>(Optional)</em>
-        <p> IssuingCertificateURLs is a list of URLs which this issuer should embed into certificates it creates. See <a href="https://www.rfc-editor.org/rfc/rfc5280#section-4.2.2.1">https://www.rfc-editor.org/rfc/rfc5280#section-4.2.2.1</a> for more details. As an example, such a URL might be &ldquo;<a href='http://ca.domain.com/ca.crt"'>http://ca.domain.com/ca.crt&rdquo;</a>. </p>
+        <p>IssuingCertificateURLs is a list of URLs which this issuer should embed into certificates it creates. See <a href="https://www.rfc-editor.org/rfc/rfc5280#section-4.2.2.1">https://www.rfc-editor.org/rfc/rfc5280#section-4.2.2.1</a> for more details. As an example, such a URL might be &ldquo;<a href='http://ca.domain.com/ca.crt"'>http://ca.domain.com/ca.crt&rdquo;</a>.</p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<h3 id="cert-manager.io/v1.CertificateACMEARIStatus">CertificateACMEARIStatus</h3>
+<p>(<em>Appears on:</em> <a href="#cert-manager.io/v1.CertificateACMEStatus">CertificateACMEStatus</a>)</p>
+<div></div>
+<table>
+  <thead>
+    <tr>
+      <th>Field</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <code>suggestedWindow</code>
+        <br />
+        <em>
+          <a href="#cert-manager.io/v1.ACMERenewalWindow">ACMERenewalWindow</a>
+        </em>
+      </td>
+      <td>
+        <em>(Optional)</em>
+        <p>SuggestedWindow is the suggested renewal window as returned by the ACME server in accordance with RFC 9773.</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>explanationURL</code>
+        <br />
+        <em>string</em>
+      </td>
+      <td>
+        <em>(Optional)</em>
+        <p>ExplanationURL is a human-readable URL that may explain why the suggested window has its current value.</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>lastChecked</code>
+        <br />
+        <em>
+          <a href="https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.19/#time-v1-meta">Kubernetes meta/v1.Time</a>
+        </em>
+      </td>
+      <td>
+        <em>(Optional)</em>
+        <p>LastChecked is the time at which the ACME server was last checked for renewal information.</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>nextCheck</code>
+        <br />
+        <em>
+          <a href="https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.19/#time-v1-meta">Kubernetes meta/v1.Time</a>
+        </em>
+      </td>
+      <td>
+        <em>(Optional)</em>
+        <p>NextCheck is the time at which the ACME server will next be checked for renewal information.</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>lastError</code>
+        <br />
+        <em>string</em>
+      </td>
+      <td>
+        <em>(Optional)</em>
+        <p>LastError is the last error encountered when checking the ACME server for renewal information, if any.</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>certID</code>
+        <br />
+        <em>string</em>
+      </td>
+      <td>
+        <em>(Optional)</em>
+        <p>CertID is the ARI CertID (RFC 9773) of the certificate this renewal information was fetched for. This is used to determine if we need to re-fetch the renewal information as changed cert id means that ARI fetched before is stale.</p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<h3 id="cert-manager.io/v1.CertificateACMEStatus">CertificateACMEStatus</h3>
+<p>(<em>Appears on:</em> <a href="#cert-manager.io/v1.CertificateStatus">CertificateStatus</a>)</p>
+<div></div>
+<table>
+  <thead>
+    <tr>
+      <th>Field</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <code>ari</code>
+        <br />
+        <em>
+          <a href="#cert-manager.io/v1.CertificateACMEARIStatus">CertificateACMEARIStatus</a>
+        </em>
+      </td>
+      <td>
+        <em>(Optional)</em>
+        <p>ARI stores the ACME Renewal Information that is fetched from the ACME server in accordance with RFC 9773. This is only populated if the ARI feature gate is enabled.</p>
       </td>
     </tr>
   </tbody>
 </table>
 <h3 id="cert-manager.io/v1.CertificateAdditionalOutputFormat">CertificateAdditionalOutputFormat</h3>
-<p> (<em>Appears on:</em> <a href="#cert-manager.io/v1.CertificateSpec">CertificateSpec</a>) </p>
+<p>(<em>Appears on:</em> <a href="#cert-manager.io/v1.CertificateSpec">CertificateSpec</a>)</p>
 <div>
   <p>CertificateAdditionalOutputFormat defines an additional output format of a Certificate resource. These contain supplementary data formats of the signed certificate chain and paired private key.</p>
 </div>
@@ -3889,7 +4249,7 @@ description: >-
   </tbody>
 </table>
 <h3 id="cert-manager.io/v1.CertificateCondition">CertificateCondition</h3>
-<p> (<em>Appears on:</em> <a href="#cert-manager.io/v1.CertificateStatus">CertificateStatus</a>) </p>
+<p>(<em>Appears on:</em> <a href="#cert-manager.io/v1.CertificateStatus">CertificateStatus</a>)</p>
 <div>
   <p>CertificateCondition contains condition information for a Certificate.</p>
 </div>
@@ -3910,19 +4270,17 @@ description: >-
         </em>
       </td>
       <td>
-        <p> Type of the condition, known values are (<code>Ready</code>, <code>Issuing</code>). </p>
+        <p>Type of the condition, known values are (<code>Ready</code>, <code>Issuing</code>).</p>
       </td>
     </tr>
     <tr>
       <td>
         <code>status</code>
         <br />
-        <em>
-          <a href="#meta.cert-manager.io/v1.ConditionStatus">ConditionStatus</a>
-        </em>
+        <em>github.com/cert-manager/cert-manager/pkg/apis/meta/v1.ConditionStatus</em>
       </td>
       <td>
-        <p> Status of the condition, one of (<code>True</code>, <code>False</code>, <code>Unknown</code>). </p>
+        <p>Status of the condition, one of (<code>True</code>, <code>False</code>, <code>Unknown</code>).</p>
       </td>
     </tr>
     <tr>
@@ -3974,7 +4332,7 @@ description: >-
   </tbody>
 </table>
 <h3 id="cert-manager.io/v1.CertificateConditionType"> CertificateConditionType (<code>string</code> alias) </h3>
-<p> (<em>Appears on:</em> <a href="#cert-manager.io/v1.CertificateCondition">CertificateCondition</a>) </p>
+<p>(<em>Appears on:</em> <a href="#cert-manager.io/v1.CertificateCondition">CertificateCondition</a>)</p>
 <div>
   <p>CertificateConditionType represents a Certificate condition value.</p>
 </div>
@@ -3991,10 +4349,8 @@ description: >-
         <p>&#34;Issuing&#34;</p>
       </td>
       <td>
-        <p>
-          A condition added to Certificate resources when an issuance is required. This condition will be automatically added and set to true if: * No keypair data exists in the target Secret * The data stored in the Secret cannot be decoded * The private key and certificate do not have matching public keys * If a CertificateRequest for the current revision exists and the certificate data stored in the Secret does not match the
-          <code>status.certificate</code> on the CertificateRequest. * If no CertificateRequest resource exists for the current revision, the options on the Certificate resource are compared against the X.509 data in the Secret, similar to what&rsquo;s done in earlier versions. If there is a mismatch, an issuance is triggered. This condition may also be added by external API consumers to trigger a re-issuance manually for any other reason.
-        </p>
+        <p>A condition added to Certificate resources when an issuance is required. This condition will be automatically added and set to true if: * No keypair data exists in the target Secret * The data stored in the Secret cannot be decoded * The private key and certificate do not have matching public keys * If a CertificateRequest for the current revision exists and the certificate data stored in the Secret does not match the
+          <code>status.certificate</code> on the CertificateRequest. * If no CertificateRequest resource exists for the current revision, the options on the Certificate resource are compared against the X.509 data in the Secret, similar to what&rsquo;s done in earlier versions. If there is a mismatch, an issuance is triggered. This condition may also be added by external API consumers to trigger a re-issuance manually for any other reason.</p>
         <p>It will be removed by the &lsquo;issuing&rsquo; controller upon completing issuance.</p>
       </td>
     </tr>
@@ -4009,7 +4365,7 @@ description: >-
   </tbody>
 </table>
 <h3 id="cert-manager.io/v1.CertificateKeystores">CertificateKeystores</h3>
-<p> (<em>Appears on:</em> <a href="#cert-manager.io/v1.CertificateSpec">CertificateSpec</a>) </p>
+<p>(<em>Appears on:</em> <a href="#cert-manager.io/v1.CertificateSpec">CertificateSpec</a>)</p>
 <div>
   <p>CertificateKeystores configures additional keystore output formats to be created in the Certificate&rsquo;s output Secret.</p>
 </div>
@@ -4031,10 +4387,8 @@ description: >-
       </td>
       <td>
         <em>(Optional)</em>
-        <p>
-          JKS configures options for storing a JKS keystore in the
-          <code>spec.secretName</code> Secret resource.
-        </p>
+        <p>JKS configures options for storing a JKS keystore in the
+          <code>spec.secretName</code> Secret resource.</p>
       </td>
     </tr>
     <tr>
@@ -4047,21 +4401,17 @@ description: >-
       </td>
       <td>
         <em>(Optional)</em>
-        <p>
-          PKCS12 configures options for storing a PKCS12 keystore in the
-          <code>spec.secretName</code> Secret resource.
-        </p>
+        <p>PKCS12 configures options for storing a PKCS12 keystore in the
+          <code>spec.secretName</code> Secret resource.</p>
       </td>
     </tr>
   </tbody>
 </table>
 <h3 id="cert-manager.io/v1.CertificateOutputFormatType"> CertificateOutputFormatType (<code>string</code> alias) </h3>
-<p> (<em>Appears on:</em> <a href="#cert-manager.io/v1.CertificateAdditionalOutputFormat">CertificateAdditionalOutputFormat</a>) </p>
+<p>(<em>Appears on:</em> <a href="#cert-manager.io/v1.CertificateAdditionalOutputFormat">CertificateAdditionalOutputFormat</a>)</p>
 <div>
-  <p>
-    CertificateOutputFormatType specifies which additional output formats should be written to the Certificate&rsquo;s target Secret. Allowed values are <code>DER</code> or <code>CombinedPEM</code>. When Type is set to <code>DER</code> an additional entry <code>key.der</code> will be written to the Secret, containing the binary format of the private key. When Type is set to <code>CombinedPEM</code> an additional entry <code>tls-combined.pem</code>
-    will be written to the Secret, containing the PEM formatted private key and signed certificate chain (tls.key + tls.crt concatenated).
-  </p>
+  <p>CertificateOutputFormatType specifies which additional output formats should be written to the Certificate&rsquo;s target Secret. Allowed values are <code>DER</code> or <code>CombinedPEM</code>. When Type is set to <code>DER</code> an additional entry <code>key.der</code> will be written to the Secret, containing the binary format of the private key. When Type is set to <code>CombinedPEM</code> an additional entry <code>tls-combined.pem</code>
+    will be written to the Secret, containing the PEM formatted private key and signed certificate chain (tls.key + tls.crt concatenated).</p>
 </div>
 <table>
   <thead>
@@ -4076,10 +4426,8 @@ description: >-
         <p>&#34;CombinedPEM&#34;</p>
       </td>
       <td>
-        <p>
-          CertificateOutputFormatCombinedPEM writes the Certificate&rsquo;s signed certificate chain and private key, in PEM format, to the
-          <code>tls-combined.pem</code> target Secret Data key. The value at this key will include the private key PEM document, followed by at least one new line character, followed by the chain of signed certificate PEM documents (<code>&lt;private key&gt; + \n + &lt;signed certificate chain&gt;</code>).
-        </p>
+        <p>CertificateOutputFormatCombinedPEM writes the Certificate&rsquo;s signed certificate chain and private key, in PEM format, to the
+          <code>tls-combined.pem</code> target Secret Data key. The value at this key will include the private key PEM document, followed by at least one new line character, followed by the chain of signed certificate PEM documents (<code>&lt;private key&gt; + \n + &lt;signed certificate chain&gt;</code>).</p>
       </td>
     </tr>
     <tr>
@@ -4087,13 +4435,13 @@ description: >-
         <p>&#34;DER&#34;</p>
       </td>
       <td>
-        <p> CertificateOutputFormatDER writes the Certificate&rsquo;s private key in DER binary format to the <code>key.der</code> target Secret Data key. </p>
+        <p>CertificateOutputFormatDER writes the Certificate&rsquo;s private key in DER binary format to the <code>key.der</code> target Secret Data key.</p>
       </td>
     </tr>
   </tbody>
 </table>
 <h3 id="cert-manager.io/v1.CertificatePrivateKey">CertificatePrivateKey</h3>
-<p> (<em>Appears on:</em> <a href="#cert-manager.io/v1.CertificateSpec">CertificateSpec</a>) </p>
+<p>(<em>Appears on:</em> <a href="#cert-manager.io/v1.CertificateSpec">CertificateSpec</a>)</p>
 <div>
   <p>CertificatePrivateKey contains configuration options for private keys used by the Certificate controller. These include the key algorithm and size, the used encoding and the rotation policy.</p>
 </div>
@@ -4116,7 +4464,7 @@ description: >-
       <td>
         <em>(Optional)</em>
         <p>RotationPolicy controls how private keys should be regenerated when a re-issuance is being processed.</p>
-        <p> If set to <code>Never</code>, a private key will only be generated if one does not already exist in the target <code>spec.secretName</code>. If one does exist but it does not have the correct algorithm or size, a warning will be raised to await user intervention. If set to <code>Always</code>, a private key matching the specified requirements will be generated whenever a re-issuance occurs. Default is <code>Always</code>. The default was changed from <code>Never</code> to <code>Always</code> in cert-manager &gt;=v1.18.0. The new default can be disabled by setting the <code>--feature-gates=DefaultPrivateKeyRotationPolicyAlways=false</code> option on the controller component. </p>
+        <p>If set to <code>Never</code>, a private key will only be generated if one does not already exist in the target <code>spec.secretName</code>. If one does exist but it does not have the correct algorithm or size, a warning will be raised to await user intervention. If set to <code>Always</code>, a private key matching the specified requirements will be generated whenever a re-issuance occurs. Default is <code>Always</code>. The default was changed from <code>Never</code> to <code>Always</code> in cert-manager &gt;=v1.18.0.</p>
       </td>
     </tr>
     <tr>
@@ -4130,7 +4478,7 @@ description: >-
       <td>
         <em>(Optional)</em>
         <p>The private key cryptography standards (PKCS) encoding for this certificate&rsquo;s private key to be encoded in.</p>
-        <p> If provided, allowed values are <code>PKCS1</code> and <code>PKCS8</code> standing for PKCS#1 and PKCS#8, respectively. Defaults to <code>PKCS1</code> if not specified. </p>
+        <p>If provided, allowed values are <code>PKCS1</code> and <code>PKCS8</code> standing for PKCS#1 and PKCS#8, respectively. Defaults to <code>PKCS1</code> if not specified. <code>MLDSA</code> keys are always encoded as PKCS#8, whatever this field says.</p>
       </td>
     </tr>
     <tr>
@@ -4144,7 +4492,7 @@ description: >-
       <td>
         <em>(Optional)</em>
         <p>Algorithm is the private key algorithm of the corresponding private key for this certificate.</p>
-        <p> If provided, allowed values are either <code>RSA</code>, <code>ECDSA</code> or <code>Ed25519</code>. If <code>algorithm</code> is specified and <code>size</code> is not provided, key size of 2048 will be used for <code>RSA</code> key algorithm and key size of 256 will be used for <code>ECDSA</code> key algorithm. key size is ignored when using the <code>Ed25519</code> key algorithm. </p>
+        <p>If provided, allowed values are either <code>RSA</code>, <code>ECDSA</code>, <code>Ed25519</code> or <code>MLDSA</code>. <code>MLDSA</code> requires the <code>MLDSAPrivateKeys</code> feature gate. If <code>algorithm</code> is specified and <code>size</code> is not provided, key size of 2048 will be used for <code>RSA</code> key algorithm and key size of 384 will be used for <code>ECDSA</code> key algorithm. key size is ignored when using the <code>Ed25519</code> key algorithm. If <code>algorithm</code> is <code>MLDSA</code> and <code>size</code> is not provided, the ML-DSA-44 parameter set will be used.</p>
       </td>
     </tr>
     <tr>
@@ -4155,14 +4503,128 @@ description: >-
       </td>
       <td>
         <em>(Optional)</em>
-        <p>Size is the key bit size of the corresponding private key for this certificate.</p>
-        <p> If <code>algorithm</code> is set to <code>RSA</code>, valid values are <code>2048</code>, <code>4096</code> or <code>8192</code>, and will default to <code>2048</code> if not specified. If <code>algorithm</code> is set to <code>ECDSA</code>, valid values are <code>256</code>, <code>384</code> or <code>521</code>, and will default to <code>256</code> if not specified. If <code>algorithm</code> is set to <code>Ed25519</code>, Size is ignored. No other values are allowed. </p>
+        <p>Size is the key bit size of the corresponding private key for this certificate, or the parameter set for the <code>MLDSA</code> key algorithm.</p>
+        <p>If <code>algorithm</code> is set to <code>RSA</code>, valid values are between <code>2048</code> and <code>8192</code>, for example <code>2048</code>, <code>3072</code> or <code>4096</code>, and will default to <code>2048</code> if not specified. If <code>algorithm</code> is set to <code>ECDSA</code>, valid values are <code>256</code>, <code>384</code> or <code>521</code>, and will default to <code>384</code> if not specified. If <code>algorithm</code> is set to <code>Ed25519</code>, Size is ignored. If <code>algorithm</code> is set to <code>MLDSA</code>, valid values are <code>44</code>, <code>65</code> or <code>87</code>, selecting the ML-DSA-44, ML-DSA-65 or ML-DSA-87 parameter set, and will default to <code>44</code> if not specified. No other values are allowed.</p>
+        <p>Default sizes are subject to change. An existing key on an old default is kept, so upgrading cert-manager does not re-issue the Certificate: the new default applies when it is next issued. Set <code>size</code> to opt out.</p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<h3 id="cert-manager.io/v1.CertificateRenewal">CertificateRenewal</h3>
+<p>(<em>Appears on:</em> <a href="#cert-manager.io/v1.CertificateSpec">CertificateSpec</a>)</p>
+<div></div>
+<table>
+  <thead>
+    <tr>
+      <th>Field</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <code>policy</code>
+        <br />
+        <em>
+          <a href="#cert-manager.io/v1.CertificateRenewalPolicy">CertificateRenewalPolicy</a>
+        </em>
+      </td>
+      <td>
+        <p><code>policy</code> must be one of <code>Disabled</code>, <code>RenewBefore</code>.</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>windows</code>
+        <br />
+        <em>
+          <a href="#cert-manager.io/v1.CertificateRenewalWindows">[]CertificateRenewalWindows</a>
+        </em>
+      </td>
+      <td>
+        <em>(Optional)</em>
+        <p><code>windows</code> mentions the behavior of when the renewal must happen.</p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<h3 id="cert-manager.io/v1.CertificateRenewalPolicy"> CertificateRenewalPolicy (<code>string</code> alias) </h3>
+<p>(<em>Appears on:</em> <a href="#cert-manager.io/v1.CertificateRenewal">CertificateRenewal</a>)</p>
+<div></div>
+<table>
+  <thead>
+    <tr>
+      <th>Value</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <p>&#34;Disabled&#34;</p>
+      </td>
+      <td></td>
+    </tr>
+    <tr>
+      <td>
+        <p>&#34;RenewBefore&#34;</p>
+      </td>
+      <td></td>
+    </tr>
+  </tbody>
+</table>
+<h3 id="cert-manager.io/v1.CertificateRenewalWindows">CertificateRenewalWindows</h3>
+<p>(<em>Appears on:</em> <a href="#cert-manager.io/v1.CertificateRenewal">CertificateRenewal</a>)</p>
+<div>
+  <p>CertificateRenewalWindows is the definition for renewal windows</p>
+</div>
+<table>
+  <thead>
+    <tr>
+      <th>Field</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <code>timezone</code>
+        <br />
+        <em>string</em>
+      </td>
+      <td>
+        <em>(Optional)</em>
+        <p><code>timezone</code> is IANA compliant timezone. For example America/Denver. If this field is not set, timezone is treated as UTC.</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>windowDuration</code>
+        <br />
+        <em>
+          <a href="https://godoc.org/k8s.io/apimachinery/pkg/apis/meta/v1#Duration">Kubernetes meta/v1.Duration</a>
+        </em>
+      </td>
+      <td>
+        <p><code>windowDuration</code> is how long the cron definition is active for. Value must be in units accepted by Go time.ParseDuration <a href="https://golang.org/pkg/time/#ParseDuration">https://golang.org/pkg/time/#ParseDuration</a>.</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>cron</code>
+        <br />
+        <em>string</em>
+      </td>
+      <td>
+        <p><code>cron</code> is a cron compliant string to allow when the renewal should be allowed. Format is as shown below:</p>
+        <hr />
+        <p>| | | | | | | | | day of the week (0–6) (Sunday to Saturday; | | | month (1–12) 7 is also Sunday on some systems) | | day of the month (1–31) | hour (0–23) minute (0–59)</p>
       </td>
     </tr>
   </tbody>
 </table>
 <h3 id="cert-manager.io/v1.CertificateRequestCondition">CertificateRequestCondition</h3>
-<p> (<em>Appears on:</em> <a href="#cert-manager.io/v1.CertificateRequestStatus">CertificateRequestStatus</a>) </p>
+<p>(<em>Appears on:</em> <a href="#cert-manager.io/v1.CertificateRequestStatus">CertificateRequestStatus</a>)</p>
 <div>
   <p>CertificateRequestCondition contains condition information for a CertificateRequest.</p>
 </div>
@@ -4183,19 +4645,17 @@ description: >-
         </em>
       </td>
       <td>
-        <p> Type of the condition, known values are (<code>Ready</code>, <code>InvalidRequest</code>,<code>Approved</code>, <code>Denied</code>). </p>
+        <p>Type of the condition, known values are (<code>Ready</code>, <code>InvalidRequest</code>,<code>Approved</code>, <code>Denied</code>).</p>
       </td>
     </tr>
     <tr>
       <td>
         <code>status</code>
         <br />
-        <em>
-          <a href="#meta.cert-manager.io/v1.ConditionStatus">ConditionStatus</a>
-        </em>
+        <em>github.com/cert-manager/cert-manager/pkg/apis/meta/v1.ConditionStatus</em>
       </td>
       <td>
-        <p> Status of the condition, one of (<code>True</code>, <code>False</code>, <code>Unknown</code>). </p>
+        <p>Status of the condition, one of (<code>True</code>, <code>False</code>, <code>Unknown</code>).</p>
       </td>
     </tr>
     <tr>
@@ -4236,7 +4696,7 @@ description: >-
   </tbody>
 </table>
 <h3 id="cert-manager.io/v1.CertificateRequestConditionType"> CertificateRequestConditionType (<code>string</code> alias) </h3>
-<p> (<em>Appears on:</em> <a href="#cert-manager.io/v1.CertificateRequestCondition">CertificateRequestCondition</a>) </p>
+<p>(<em>Appears on:</em> <a href="#cert-manager.io/v1.CertificateRequestCondition">CertificateRequestCondition</a>)</p>
 <div>
   <p>CertificateRequestConditionType represents a Certificate condition value.</p>
 </div>
@@ -4253,10 +4713,8 @@ description: >-
         <p>&#34;Approved&#34;</p>
       </td>
       <td>
-        <p>
-          CertificateRequestConditionApproved indicates that a certificate request is approved and ready for signing. Condition must never have a status of
-          <code>False</code>, and cannot be modified once set. Cannot be set alongside <code>Denied</code>.
-        </p>
+        <p>CertificateRequestConditionApproved indicates that a certificate request is approved and ready for signing. Condition must never have a status of
+          <code>False</code>, and cannot be modified once set. Cannot be set alongside <code>Denied</code>.</p>
       </td>
     </tr>
     <tr>
@@ -4264,10 +4722,8 @@ description: >-
         <p>&#34;Denied&#34;</p>
       </td>
       <td>
-        <p>
-          CertificateRequestConditionDenied indicates that a certificate request is denied, and must never be signed. Condition must never have a status of
-          <code>False</code>, and cannot be modified once set. Cannot be set alongside <code>Approved</code>.
-        </p>
+        <p>CertificateRequestConditionDenied indicates that a certificate request is denied, and must never be signed. Condition must never have a status of
+          <code>False</code>, and cannot be modified once set. Cannot be set alongside <code>Approved</code>.</p>
       </td>
     </tr>
     <tr>
@@ -4275,7 +4731,7 @@ description: >-
         <p>&#34;InvalidRequest&#34;</p>
       </td>
       <td>
-        <p> CertificateRequestConditionInvalidRequest indicates that a certificate signer has refused to sign the request due to at least one of the input parameters being invalid. Additional information about why the request was rejected can be found in the <code>reason</code> and <code>message</code> fields. </p>
+        <p>CertificateRequestConditionInvalidRequest indicates that a certificate signer has refused to sign the request due to at least one of the input parameters being invalid. Additional information about why the request was rejected can be found in the <code>reason</code> and <code>message</code> fields.</p>
       </td>
     </tr>
     <tr>
@@ -4289,7 +4745,7 @@ description: >-
   </tbody>
 </table>
 <h3 id="cert-manager.io/v1.CertificateRequestSpec">CertificateRequestSpec</h3>
-<p> (<em>Appears on:</em> <a href="#cert-manager.io/v1.CertificateRequest">CertificateRequest</a>) </p>
+<p>(<em>Appears on:</em> <a href="#cert-manager.io/v1.CertificateRequest">CertificateRequest</a>)</p>
 <div>
   <p>CertificateRequestSpec defines the desired state of CertificateRequest</p>
   <p>NOTE: It is important to note that the issuer can choose to ignore or change any of the requested attributes. How the issuer maps a certificate request to a signed certificate is the full responsibility of the issuer itself. For example, as an edge case, an issuer that inverts the isCA value is free to do so.</p>
@@ -4319,13 +4775,11 @@ description: >-
       <td>
         <code>issuerRef</code>
         <br />
-        <em>
-          <a href="#meta.cert-manager.io/v1.ObjectReference">ObjectReference</a>
-        </em>
+        <em>github.com/cert-manager/cert-manager/pkg/apis/meta/v1.IssuerReference</em>
       </td>
       <td>
         <p>Reference to the issuer responsible for issuing the certificate. If the issuer is namespace-scoped, it must be in the same namespace as the Certificate. If the issuer is cluster-scoped, it can be used from any namespace.</p>
-        <p> The <code>name</code> field of the reference must always be specified. </p>
+        <p>The <code>name</code> field of the reference must always be specified.</p>
       </td>
     </tr>
     <tr>
@@ -4336,7 +4790,7 @@ description: >-
       </td>
       <td>
         <p>The PEM-encoded X.509 certificate signing request to be submitted to the issuer for signing.</p>
-        <p> If the CSR has a BasicConstraints extension, its isCA attribute must match the <code>isCA</code> value of this CertificateRequest. If the CSR has a KeyUsage extension, its key usages must match the key usages in the <code>usages</code> field of this CertificateRequest. If the CSR has a ExtKeyUsage extension, its extended key usages must match the extended key usages in the <code>usages</code> field of this CertificateRequest. </p>
+        <p>If the CSR has a BasicConstraints extension, its isCA attribute must match the <code>isCA</code> value of this CertificateRequest. If the CSR has a KeyUsage extension, its key usages must match the key usages in the <code>usages</code> field of this CertificateRequest. If the CSR has a ExtKeyUsage extension, its extended key usages must match the extended key usages in the <code>usages</code> field of this CertificateRequest.</p>
       </td>
     </tr>
     <tr>
@@ -4348,8 +4802,8 @@ description: >-
       <td>
         <em>(Optional)</em>
         <p>Requested basic constraints isCA value. Note that the issuer may choose to ignore the requested isCA value, just like any other requested attribute.</p>
-        <p> NOTE: If the CSR in the <code>Request</code> field has a BasicConstraints extension, it must have the same isCA value as specified here. </p>
-        <p> If true, this will automatically add the <code>cert sign</code> usage to the list of requested <code>usages</code>. </p>
+        <p>NOTE: If the CSR in the <code>Request</code> field has a BasicConstraints extension, it must have the same isCA value as specified here.</p>
+        <p>If true, this will automatically add the <code>cert sign</code> usage to the list of requested <code>usages</code>.</p>
       </td>
     </tr>
     <tr>
@@ -4363,8 +4817,8 @@ description: >-
       <td>
         <em>(Optional)</em>
         <p>Requested key usages and extended key usages.</p>
-        <p> NOTE: If the CSR in the <code>Request</code> field has uses the KeyUsage or ExtKeyUsage extension, these extensions must have the same values as specified here without any additional values. </p>
-        <p> If unset, defaults to <code>digital signature</code> and <code>key encipherment</code>. </p>
+        <p>NOTE: If the CSR in the <code>Request</code> field has uses the KeyUsage or ExtKeyUsage extension, these extensions must have the same values as specified here without any additional values.</p>
+        <p>If unset, defaults to <code>digital signature</code> and <code>key encipherment</code>, or to <code>digital signature</code> alone if the CSR has an ECDSA, Ed25519 or ML-DSA public key. A CSR with an ECDSA or Ed25519 public key which encodes <code>digital signature</code> and <code>key encipherment</code> is also accepted, and is issued with those usages.</p>
       </td>
     </tr>
     <tr>
@@ -4414,7 +4868,7 @@ description: >-
   </tbody>
 </table>
 <h3 id="cert-manager.io/v1.CertificateRequestStatus">CertificateRequestStatus</h3>
-<p> (<em>Appears on:</em> <a href="#cert-manager.io/v1.CertificateRequest">CertificateRequest</a>) </p>
+<p>(<em>Appears on:</em> <a href="#cert-manager.io/v1.CertificateRequest">CertificateRequest</a>)</p>
 <div>
   <p>CertificateRequestStatus defines the observed state of CertificateRequest and resulting signed certificate.</p>
 </div>
@@ -4436,7 +4890,7 @@ description: >-
       </td>
       <td>
         <em>(Optional)</em>
-        <p> List of status conditions to indicate the status of a CertificateRequest. Known condition types are <code>Ready</code>, <code>InvalidRequest</code>, <code>Approved</code> and <code>Denied</code>. </p>
+        <p>List of status conditions to indicate the status of a CertificateRequest. Known condition types are <code>Ready</code>, <code>InvalidRequest</code>, <code>Approved</code> and <code>Denied</code>.</p>
       </td>
     </tr>
     <tr>
@@ -4447,10 +4901,8 @@ description: >-
       </td>
       <td>
         <em>(Optional)</em>
-        <p>
-          The PEM encoded X.509 certificate resulting from the certificate signing request. If not set, the CertificateRequest has either not been completed or has failed. More information on failure can be found by checking the
-          <code>conditions</code> field.
-        </p>
+        <p>The PEM encoded X.509 certificate resulting from the certificate signing request. If not set, the CertificateRequest has either not been completed or has failed. More information on failure can be found by checking the
+          <code>conditions</code> field.</p>
       </td>
     </tr>
     <tr>
@@ -4480,9 +4932,9 @@ description: >-
   </tbody>
 </table>
 <h3 id="cert-manager.io/v1.CertificateSecretTemplate">CertificateSecretTemplate</h3>
-<p> (<em>Appears on:</em> <a href="#cert-manager.io/v1.CertificateSpec">CertificateSpec</a>) </p>
+<p>(<em>Appears on:</em> <a href="#cert-manager.io/v1.CertificateSpec">CertificateSpec</a>)</p>
 <div>
-  <p> CertificateSecretTemplate defines the default labels and annotations to be copied to the Kubernetes Secret resource named in <code>CertificateSpec.secretName</code>. </p>
+  <p>CertificateSecretTemplate defines the default labels and annotations to be copied to the Kubernetes Secret resource named in <code>CertificateSpec.secretName</code>.</p>
 </div>
 <table>
   <thead>
@@ -4517,7 +4969,7 @@ description: >-
   </tbody>
 </table>
 <h3 id="cert-manager.io/v1.CertificateSpec">CertificateSpec</h3>
-<p> (<em>Appears on:</em> <a href="#cert-manager.io/v1.Certificate">Certificate</a>) </p>
+<p>(<em>Appears on:</em> <a href="#cert-manager.io/v1.Certificate">Certificate</a>)</p>
 <div>
   <p>CertificateSpec defines the desired state of Certificate.</p>
   <p>NOTE: The specification contains a lot of &ldquo;requested&rdquo; certificate attributes, it is important to note that the issuer can choose to ignore or change any of these requested attributes. How the issuer maps a certificate request to a signed certificate is the full responsibility of the issuer itself. For example, as an edge case, an issuer that inverts the isCA value is free to do so.</p>
@@ -4541,8 +4993,8 @@ description: >-
       </td>
       <td>
         <em>(Optional)</em>
-        <p> Requested set of X509 certificate subject attributes. More info: <a href="https://datatracker.ietf.org/doc/html/rfc5280#section-4.1.2.6">https://datatracker.ietf.org/doc/html/rfc5280#section-4.1.2.6</a> </p>
-        <p> The common name attribute is specified separately in the <code>commonName</code> field. Cannot be set if the <code>literalSubject</code> field is set. </p>
+        <p>Requested set of X509 certificate subject attributes. More info: <a href="https://datatracker.ietf.org/doc/html/rfc5280#section-4.1.2.6">https://datatracker.ietf.org/doc/html/rfc5280#section-4.1.2.6</a></p>
+        <p>The common name attribute is specified separately in the <code>commonName</code> field. Cannot be set if the <code>literalSubject</code> field is set.</p>
       </td>
     </tr>
     <tr>
@@ -4553,8 +5005,8 @@ description: >-
       </td>
       <td>
         <em>(Optional)</em>
-        <p> Requested X.509 certificate subject, represented using the LDAP &ldquo;String Representation of a Distinguished Name&rdquo; [1]. Important: the LDAP string format also specifies the order of the attributes in the subject, this is important when issuing certs for LDAP authentication. Example: <code>CN=foo,DC=corp,DC=example,DC=com</code> More info [1]: <a href="https://datatracker.ietf.org/doc/html/rfc4514">https://datatracker.ietf.org/doc/html/rfc4514</a> More info: <a href="https://github.com/cert-manager/cert-manager/issues/3203">https://github.com/cert-manager/cert-manager/issues/3203</a> More info: <a href="https://github.com/cert-manager/cert-manager/issues/4424">https://github.com/cert-manager/cert-manager/issues/4424</a> </p>
-        <p> Cannot be set if the <code>subject</code> or <code>commonName</code> field is set. </p>
+        <p>Requested X.509 certificate subject, represented using the LDAP &ldquo;String Representation of a Distinguished Name&rdquo; [1]. Important: the LDAP string format also specifies the order of the attributes in the subject, this is important when issuing certs for LDAP authentication. Example: <code>CN=foo,DC=corp,DC=example,DC=com</code> More info [1]: <a href="https://datatracker.ietf.org/doc/html/rfc4514">https://datatracker.ietf.org/doc/html/rfc4514</a> More info: <a href="https://github.com/cert-manager/cert-manager/issues/3203">https://github.com/cert-manager/cert-manager/issues/3203</a> More info: <a href="https://github.com/cert-manager/cert-manager/issues/4424">https://github.com/cert-manager/cert-manager/issues/4424</a></p>
+        <p>Cannot be set if the <code>subject</code> or <code>commonName</code> field is set.</p>
       </td>
     </tr>
     <tr>
@@ -4565,8 +5017,8 @@ description: >-
       </td>
       <td>
         <em>(Optional)</em>
-        <p> Requested common name X509 certificate subject attribute. More info: <a href="https://datatracker.ietf.org/doc/html/rfc5280#section-4.1.2.6">https://datatracker.ietf.org/doc/html/rfc5280#section-4.1.2.6</a> NOTE: TLS clients will ignore this value when any subject alternative name is set (see <a href="https://tools.ietf.org/html/rfc6125#section-6.4.4">https://tools.ietf.org/html/rfc6125#section-6.4.4</a>). </p>
-        <p> Should have a length of 64 characters or fewer to avoid generating invalid CSRs. Cannot be set if the <code>literalSubject</code> field is set. </p>
+        <p>Requested common name X509 certificate subject attribute. More info: <a href="https://datatracker.ietf.org/doc/html/rfc5280#section-4.1.2.6">https://datatracker.ietf.org/doc/html/rfc5280#section-4.1.2.6</a> NOTE: TLS clients will ignore this value when any subject alternative name is set (see <a href="https://tools.ietf.org/html/rfc6125#section-6.4.4">https://tools.ietf.org/html/rfc6125#section-6.4.4</a>).</p>
+        <p>Should have a length of 64 characters or fewer to avoid generating invalid CSRs. Cannot be set if the <code>literalSubject</code> field is set.</p>
       </td>
     </tr>
     <tr>
@@ -4580,7 +5032,7 @@ description: >-
       <td>
         <em>(Optional)</em>
         <p>Requested &lsquo;duration&rsquo; (i.e. lifetime) of the Certificate. Note that the issuer may choose to ignore the requested duration, just like any other requested attribute.</p>
-        <p> If unset, this defaults to 90 days. Minimum accepted duration is 1 hour. Value must be in units accepted by Go time.ParseDuration <a href="https://golang.org/pkg/time/#ParseDuration">https://golang.org/pkg/time/#ParseDuration</a>. </p>
+        <p>If unset, this defaults to 90 days. Minimum accepted duration is 1 hour. Value must be in units accepted by Go time.ParseDuration <a href="https://golang.org/pkg/time/#ParseDuration">https://golang.org/pkg/time/#ParseDuration</a>.</p>
       </td>
     </tr>
     <tr>
@@ -4593,9 +5045,9 @@ description: >-
       </td>
       <td>
         <em>(Optional)</em>
-        <p> How long before the currently issued certificate&rsquo;s expiry cert-manager should renew the certificate. For example, if a certificate is valid for 60 minutes, and <code>renewBefore=10m</code>, cert-manager will begin to attempt to renew the certificate 50 minutes after it was issued (i.e. when there are 10 minutes remaining until the certificate is no longer valid). </p>
+        <p>How long before the currently issued certificate&rsquo;s expiry cert-manager should renew the certificate. For example, if a certificate is valid for 60 minutes, and <code>renewBefore=10m</code>, cert-manager will begin to attempt to renew the certificate 50 minutes after it was issued (i.e. when there are 10 minutes remaining until the certificate is no longer valid).</p>
         <p>NOTE: The actual lifetime of the issued certificate is used to determine the renewal time. If an issuer returns a certificate with a different lifetime than the one requested, cert-manager will use the lifetime of the issued certificate.</p>
-        <p> If unset, this defaults to <sup>1</sup>&frasl;<sub>3</sub> of the issued certificate&rsquo;s lifetime. Minimum accepted value is 5 minutes. Value must be in units accepted by Go time.ParseDuration <a href="https://golang.org/pkg/time/#ParseDuration">https://golang.org/pkg/time/#ParseDuration</a>. Cannot be set if the <code>renewBeforePercentage</code> field is set. </p>
+        <p>If unset, this defaults to <sup>1</sup>&frasl;<sub>3</sub> of the issued certificate&rsquo;s lifetime. Minimum accepted value is 5 minutes. Value must be in units accepted by Go time.ParseDuration <a href="https://golang.org/pkg/time/#ParseDuration">https://golang.org/pkg/time/#ParseDuration</a>. Cannot be set if the <code>renewBeforePercentage</code> field is set.</p>
       </td>
     </tr>
     <tr>
@@ -4606,12 +5058,23 @@ description: >-
       </td>
       <td>
         <em>(Optional)</em>
-        <p> <code>renewBeforePercentage</code> is like <code>renewBefore</code>, except it is a relative percentage rather than an absolute duration. For example, if a certificate is valid for 60 minutes, and <code>renewBeforePercentage=25</code>, cert-manager will begin to attempt to renew the certificate 45 minutes after it was issued (i.e. when there are 15 minutes (25%) remaining until the certificate is no longer valid). </p>
+        <p><code>renewBeforePercentage</code> is like <code>renewBefore</code>, except it is a relative percentage rather than an absolute duration. For example, if a certificate is valid for 60 minutes, and <code>renewBeforePercentage=25</code>, cert-manager will begin to attempt to renew the certificate 45 minutes after it was issued (i.e. when there are 15 minutes (25%) remaining until the certificate is no longer valid).</p>
         <p>NOTE: The actual lifetime of the issued certificate is used to determine the renewal time. If an issuer returns a certificate with a different lifetime than the one requested, cert-manager will use the lifetime of the issued certificate.</p>
-        <p>
-          Value must be an integer in the range (0,100). The minimum effective
-          <code>renewBefore</code> derived from the <code>renewBeforePercentage</code> and <code>duration</code> fields is 5 minutes. Cannot be set if the <code>renewBefore</code> field is set.
-        </p>
+        <p>Value must be an integer in the range (0,100). The minimum effective
+          <code>renewBefore</code> derived from the <code>renewBeforePercentage</code> and <code>duration</code> fields is 5 minutes. Cannot be set if the <code>renewBefore</code> field is set.</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>renewal</code>
+        <br />
+        <em>
+          <a href="#cert-manager.io/v1.CertificateRenewal">CertificateRenewal</a>
+        </em>
+      </td>
+      <td>
+        <em>(Optional)</em>
+        <p><code>renewal</code> allows configuration of how your certificate is renewed. If the policy mentioned is <code>RenewBefore</code> then the controller respects <code>renewBefore</code> and <code>renewBeforePercentage</code>.</p>
       </td>
     </tr>
     <tr>
@@ -4622,7 +5085,7 @@ description: >-
       </td>
       <td>
         <em>(Optional)</em>
-        <p>Requested DNS subject alternative names.</p>
+        <p>Requested DNS subject alternative names. Values must be unique.</p>
       </td>
     </tr>
     <tr>
@@ -4633,7 +5096,7 @@ description: >-
       </td>
       <td>
         <em>(Optional)</em>
-        <p>Requested IP address subject alternative names.</p>
+        <p>Requested IP address subject alternative names. Values must be unique. Addresses are compared by parsed value, so equivalent spellings of one address count as duplicates.</p>
       </td>
     </tr>
     <tr>
@@ -4657,7 +5120,7 @@ description: >-
       </td>
       <td>
         <em>(Optional)</em>
-        <p> <code>otherNames</code> is an escape hatch for SAN that allows any type. We currently restrict the support to string like otherNames, cf RFC 5280 p 37 Any UTF8 String valued otherName can be passed with by setting the keys oid: x.x.x.x and UTF8Value: somevalue for <code>otherName</code>. Most commonly this would be UPN set with oid: 1.3.6.1.4.1.311.20.2.3 You should ensure that any OID passed is valid for the UTF8String type as we do not explicitly validate this. </p>
+        <p><code>otherNames</code> is an escape hatch for SAN that allows any type. We currently restrict the support to string like otherNames, cf RFC 5280 p 37 Any UTF8 String valued otherName can be passed with by setting the keys oid: x.x.x.x and UTF8Value: somevalue for <code>otherName</code>. Most commonly this would be UPN set with oid: 1.3.6.1.4.1.311.20.2.3 You should ensure that any OID passed is valid for the UTF8String type as we do not explicitly validate this.</p>
       </td>
     </tr>
     <tr>
@@ -4711,13 +5174,11 @@ description: >-
       <td>
         <code>issuerRef</code>
         <br />
-        <em>
-          <a href="#meta.cert-manager.io/v1.ObjectReference">ObjectReference</a>
-        </em>
+        <em>github.com/cert-manager/cert-manager/pkg/apis/meta/v1.IssuerReference</em>
       </td>
       <td>
         <p>Reference to the issuer responsible for issuing the certificate. If the issuer is namespace-scoped, it must be in the same namespace as the Certificate. If the issuer is cluster-scoped, it can be used from any namespace.</p>
-        <p> The <code>name</code> field of the reference must always be specified. </p>
+        <p>The <code>name</code> field of the reference must always be specified.</p>
       </td>
     </tr>
     <tr>
@@ -4728,8 +5189,8 @@ description: >-
       </td>
       <td>
         <em>(Optional)</em>
-        <p> Requested basic constraints isCA value. The isCA value is used to set the <code>isCA</code> field on the created CertificateRequest resources. Note that the issuer may choose to ignore the requested isCA value, just like any other requested attribute. </p>
-        <p> If true, this will automatically add the <code>cert sign</code> usage to the list of requested <code>usages</code>. </p>
+        <p>Requested basic constraints isCA value. The isCA value is used to set the <code>isCA</code> field on the created CertificateRequest resources. Note that the issuer may choose to ignore the requested isCA value, just like any other requested attribute.</p>
+        <p>If true, this will automatically add the <code>cert sign</code> usage to the list of requested <code>usages</code>.</p>
       </td>
     </tr>
     <tr>
@@ -4742,8 +5203,8 @@ description: >-
       </td>
       <td>
         <em>(Optional)</em>
-        <p> Requested key usages and extended key usages. These usages are used to set the <code>usages</code> field on the created CertificateRequest resources. If <code>encodeUsagesInRequest</code> is unset or set to <code>true</code>, the usages will additionally be encoded in the <code>request</code> field which contains the CSR blob. </p>
-        <p> If unset, defaults to <code>digital signature</code> and <code>key encipherment</code>. </p>
+        <p>Requested key usages and extended key usages. These usages are used to set the <code>usages</code> field on the created CertificateRequest resources. If <code>encodeUsagesInRequest</code> is unset or set to <code>true</code>, the usages will additionally be encoded in the <code>request</code> field which contains the CSR blob.</p>
+        <p>If unset, defaults to <code>digital signature</code> and <code>key encipherment</code>, or to <code>digital signature</code> alone for the <code>ECDSA</code>, <code>Ed25519</code> and <code>MLDSA</code> key algorithms.</p>
       </td>
     </tr>
     <tr>
@@ -4769,7 +5230,7 @@ description: >-
       </td>
       <td>
         <em>(Optional)</em>
-        <p>Signature algorithm to use. Allowed values for RSA keys: SHA256WithRSA, SHA384WithRSA, SHA512WithRSA. Allowed values for ECDSA keys: ECDSAWithSHA256, ECDSAWithSHA384, ECDSAWithSHA512. Allowed values for Ed25519 keys: PureEd25519.</p>
+        <p>Signature algorithm to use. Allowed values for RSA keys: SHA256WithRSA, SHA384WithRSA, SHA512WithRSA. Allowed values for ECDSA keys: ECDSAWithSHA256, ECDSAWithSHA384, ECDSAWithSHA512. Allowed values for Ed25519 keys: PureEd25519. Must be unset for MLDSA keys: the signature algorithm follows from the key&rsquo;s parameter set.</p>
       </td>
     </tr>
     <tr>
@@ -4792,11 +5253,9 @@ description: >-
       </td>
       <td>
         <em>(Optional)</em>
-        <p>
-          The maximum number of CertificateRequest revisions that are maintained in the Certificate&rsquo;s history. Each revision represents a single <code>CertificateRequest</code>
-          created by this Certificate, either when it was created, renewed, or Spec was changed. Revisions will be removed by oldest first if the number of revisions exceeds this number.
-        </p>
-        <p> If set, revisionHistoryLimit must be a value of <code>1</code> or greater. Default value is <code>1</code>. </p>
+        <p>The maximum number of CertificateRequest revisions that are maintained in the Certificate&rsquo;s history. Each revision represents a single <code>CertificateRequest</code>
+          created by this Certificate, either when it was created, renewed, or Spec was changed. Revisions will be removed by oldest first if the number of revisions exceeds this number.</p>
+        <p>If set, revisionHistoryLimit must be a value of <code>1</code> or greater. Default value is <code>1</code>.</p>
       </td>
     </tr>
     <tr>
@@ -4822,17 +5281,15 @@ description: >-
       </td>
       <td>
         <em>(Optional)</em>
-        <p> x.509 certificate NameConstraint extension which MUST NOT be used in a non-CA certificate. More Info: <a href="https://datatracker.ietf.org/doc/html/rfc5280#section-4.2.1.10">https://datatracker.ietf.org/doc/html/rfc5280#section-4.2.1.10</a> </p>
-        <p>
-          This is an Alpha Feature and is only enabled with the
-          <code>--feature-gates=NameConstraints=true</code> option set on both the controller and webhook components.
-        </p>
+        <p>x.509 certificate NameConstraint extension which MUST NOT be used in a non-CA certificate. More Info: <a href="https://datatracker.ietf.org/doc/html/rfc5280#section-4.2.1.10">https://datatracker.ietf.org/doc/html/rfc5280#section-4.2.1.10</a></p>
+        <p>This is an Alpha Feature and is only enabled with the
+          <code>--feature-gates=NameConstraints=true</code> option set on both the controller and webhook components.</p>
       </td>
     </tr>
   </tbody>
 </table>
 <h3 id="cert-manager.io/v1.CertificateStatus">CertificateStatus</h3>
-<p> (<em>Appears on:</em> <a href="#cert-manager.io/v1.Certificate">Certificate</a>) </p>
+<p>(<em>Appears on:</em> <a href="#cert-manager.io/v1.Certificate">Certificate</a>)</p>
 <div>
   <p>CertificateStatus defines the observed state of Certificate</p>
 </div>
@@ -4854,7 +5311,7 @@ description: >-
       </td>
       <td>
         <em>(Optional)</em>
-        <p> List of status conditions to indicate the status of certificates. Known condition types are <code>Ready</code> and <code>Issuing</code>. </p>
+        <p>List of status conditions to indicate the status of certificates. Known condition types are <code>Ready</code> and <code>Issuing</code>.</p>
       </td>
     </tr>
     <tr>
@@ -4880,7 +5337,7 @@ description: >-
       </td>
       <td>
         <em>(Optional)</em>
-        <p> The time after which the certificate stored in the secret named by this resource in <code>spec.secretName</code> is valid. </p>
+        <p>The time after which the certificate stored in the secret named by this resource in <code>spec.secretName</code> is valid.</p>
       </td>
     </tr>
     <tr>
@@ -4893,7 +5350,7 @@ description: >-
       </td>
       <td>
         <em>(Optional)</em>
-        <p> The expiration time of the certificate stored in the secret named by this resource in <code>spec.secretName</code>. </p>
+        <p>The expiration time of the certificate stored in the secret named by this resource in <code>spec.secretName</code>.</p>
       </td>
     </tr>
     <tr>
@@ -4918,10 +5375,8 @@ description: >-
       <td>
         <em>(Optional)</em>
         <p>The current &lsquo;revision&rsquo; of the certificate as issued.</p>
-        <p>
-          When a CertificateRequest resource is created, it will have the
-          <code>cert-manager.io/certificate-revision</code> set to one greater than the current value of this field.
-        </p>
+        <p>When a CertificateRequest resource is created, it will have the
+          <code>cert-manager.io/certificate-revision</code> set to one greater than the current value of this field.</p>
         <p>Upon issuance, this field will be set to the value of the annotation on the CertificateRequest resource used to issue the certificate.</p>
         <p>Persisting the value on the CertificateRequest resource allows the certificates controller to know whether a request is part of an old issuance or if it is part of the ongoing revision&rsquo;s issuance by checking if the revision value in the annotation is greater than this field.</p>
       </td>
@@ -4934,10 +5389,8 @@ description: >-
       </td>
       <td>
         <em>(Optional)</em>
-        <p>
-          The name of the Secret resource containing the private key to be used for the next certificate iteration. The keymanager controller will automatically set this field if the
-          <code>Issuing</code> condition is set to <code>True</code>. It will automatically unset this field when the Issuing condition is not set or False.
-        </p>
+        <p>The name of the Secret resource containing the private key to be used for the next certificate iteration. The keymanager controller will automatically set this field if the
+          <code>Issuing</code> condition is set to <code>True</code>. It will automatically unset this field when the Issuing condition is not set or False.</p>
       </td>
     </tr>
     <tr>
@@ -4951,12 +5404,25 @@ description: >-
         <p>The number of continuous failed issuance attempts up till now. This field gets removed (if set) on a successful issuance and gets set to 1 if unset and an issuance has failed. If an issuance has failed, the delay till the next issuance will be calculated using formula time.Hour * 2 ^ (failedIssuanceAttempts - 1).</p>
       </td>
     </tr>
+    <tr>
+      <td>
+        <code>acme</code>
+        <br />
+        <em>
+          <a href="#cert-manager.io/v1.CertificateACMEStatus">CertificateACMEStatus</a>
+        </em>
+      </td>
+      <td>
+        <em>(Optional)</em>
+        <p>ACME stores information that is fetched from the ACME CA server.</p>
+      </td>
+    </tr>
   </tbody>
 </table>
 <h3 id="cert-manager.io/v1.GenericIssuer">GenericIssuer</h3>
 <div></div>
 <h3 id="cert-manager.io/v1.IssuerCondition">IssuerCondition</h3>
-<p> (<em>Appears on:</em> <a href="#cert-manager.io/v1.IssuerStatus">IssuerStatus</a>) </p>
+<p>(<em>Appears on:</em> <a href="#cert-manager.io/v1.IssuerStatus">IssuerStatus</a>)</p>
 <div>
   <p>IssuerCondition contains condition information for an Issuer.</p>
 </div>
@@ -4977,19 +5443,17 @@ description: >-
         </em>
       </td>
       <td>
-        <p> Type of the condition, known values are (<code>Ready</code>). </p>
+        <p>Type of the condition, known values are (<code>Ready</code>).</p>
       </td>
     </tr>
     <tr>
       <td>
         <code>status</code>
         <br />
-        <em>
-          <a href="#meta.cert-manager.io/v1.ConditionStatus">ConditionStatus</a>
-        </em>
+        <em>github.com/cert-manager/cert-manager/pkg/apis/meta/v1.ConditionStatus</em>
       </td>
       <td>
-        <p> Status of the condition, one of (<code>True</code>, <code>False</code>, <code>Unknown</code>). </p>
+        <p>Status of the condition, one of (<code>True</code>, <code>False</code>, <code>Unknown</code>).</p>
       </td>
     </tr>
     <tr>
@@ -5041,7 +5505,7 @@ description: >-
   </tbody>
 </table>
 <h3 id="cert-manager.io/v1.IssuerConditionType"> IssuerConditionType (<code>string</code> alias) </h3>
-<p> (<em>Appears on:</em> <a href="#cert-manager.io/v1.IssuerCondition">IssuerCondition</a>) </p>
+<p>(<em>Appears on:</em> <a href="#cert-manager.io/v1.IssuerCondition">IssuerCondition</a>)</p>
 <div>
   <p>IssuerConditionType represents an Issuer condition value.</p>
 </div>
@@ -5058,13 +5522,13 @@ description: >-
         <p>&#34;Ready&#34;</p>
       </td>
       <td>
-        <p> IssuerConditionReady represents the fact that a given Issuer condition is in ready state and able to issue certificates. If the <code>status</code> of this condition is <code>False</code>, CertificateRequest controllers should prevent attempts to sign certificates. </p>
+        <p>IssuerConditionReady represents the fact that a given Issuer condition is in ready state and able to issue certificates. If the <code>status</code> of this condition is <code>False</code>, CertificateRequest controllers should prevent attempts to sign certificates.</p>
       </td>
     </tr>
   </tbody>
 </table>
 <h3 id="cert-manager.io/v1.IssuerConfig">IssuerConfig</h3>
-<p> (<em>Appears on:</em> <a href="#cert-manager.io/v1.IssuerSpec">IssuerSpec</a>) </p>
+<p>(<em>Appears on:</em> <a href="#cert-manager.io/v1.IssuerSpec">IssuerSpec</a>)</p>
 <div>
   <p>The configuration for the issuer. Only one of these can be set.</p>
 </div>
@@ -5138,13 +5602,13 @@ description: >-
       </td>
       <td>
         <em>(Optional)</em>
-        <p>Venafi configures this issuer to sign certificates using a Venafi TPP or Venafi Cloud policy zone.</p>
+        <p>Venafi configures this issuer to sign certificates using a CyberArk Certificate Manager Self-Hosted or SaaS policy zone.</p>
       </td>
     </tr>
   </tbody>
 </table>
 <h3 id="cert-manager.io/v1.IssuerSpec">IssuerSpec</h3>
-<p> (<em>Appears on:</em> <a href="#cert-manager.io/v1.ClusterIssuer">ClusterIssuer</a>, <a href="#cert-manager.io/v1.Issuer">Issuer</a>) </p>
+<p>(<em>Appears on:</em> <a href="#cert-manager.io/v1.ClusterIssuer">ClusterIssuer</a>, <a href="#cert-manager.io/v1.Issuer">Issuer</a>)</p>
 <div>
   <p>IssuerSpec is the specification of an Issuer. This includes any configuration required for the issuer.</p>
 </div>
@@ -5165,13 +5629,13 @@ description: >-
         </em>
       </td>
       <td>
-        <p> (Members of <code>IssuerConfig</code> are embedded into this type.) </p>
+        <p>(Members of <code>IssuerConfig</code> are embedded into this type.)</p>
       </td>
     </tr>
   </tbody>
 </table>
 <h3 id="cert-manager.io/v1.IssuerStatus">IssuerStatus</h3>
-<p> (<em>Appears on:</em> <a href="#cert-manager.io/v1.ClusterIssuer">ClusterIssuer</a>, <a href="#cert-manager.io/v1.Issuer">Issuer</a>) </p>
+<p>(<em>Appears on:</em> <a href="#cert-manager.io/v1.ClusterIssuer">ClusterIssuer</a>, <a href="#cert-manager.io/v1.Issuer">Issuer</a>)</p>
 <div>
   <p>IssuerStatus contains status information about an Issuer</p>
 </div>
@@ -5193,7 +5657,7 @@ description: >-
       </td>
       <td>
         <em>(Optional)</em>
-        <p> List of status conditions to indicate the status of a CertificateRequest. Known condition types are <code>Ready</code>. </p>
+        <p>List of status conditions to indicate the status of a CertificateRequest. Known condition types are <code>Ready</code>.</p>
       </td>
     </tr>
     <tr>
@@ -5212,7 +5676,7 @@ description: >-
   </tbody>
 </table>
 <h3 id="cert-manager.io/v1.JKSKeystore">JKSKeystore</h3>
-<p> (<em>Appears on:</em> <a href="#cert-manager.io/v1.CertificateKeystores">CertificateKeystores</a>) </p>
+<p>(<em>Appears on:</em> <a href="#cert-manager.io/v1.CertificateKeystores">CertificateKeystores</a>)</p>
 <div>
   <p>JKS configures options for storing a JKS keystore in the target secret. Either PasswordSecretRef or Password must be provided.</p>
 </div>
@@ -5231,10 +5695,8 @@ description: >-
         <em>bool</em>
       </td>
       <td>
-        <p>
-          Create enables JKS keystore creation for the Certificate. If true, a file named <code>keystore.jks</code> will be created in the target Secret resource, encrypted using the password stored in <code>passwordSecretRef</code> or <code>password</code>. The keystore file will be updated immediately. If the issuer provided a CA certificate, a file named <code>truststore.jks</code> will also be created in the target Secret resource, encrypted using the password stored in <code>passwordSecretRef</code>
-          containing the issuing Certificate Authority
-        </p>
+        <p>Create enables JKS keystore creation for the Certificate. If true, a file named <code>keystore.jks</code> will be created in the target Secret resource, encrypted using the password stored in <code>passwordSecretRef</code> or <code>password</code>. The keystore file will be updated immediately. If the issuer provided a CA certificate, a file named <code>truststore.jks</code> will also be created in the target Secret resource, encrypted using the password stored in <code>passwordSecretRef</code>
+          containing the issuing Certificate Authority</p>
       </td>
     </tr>
     <tr>
@@ -5245,16 +5707,14 @@ description: >-
       </td>
       <td>
         <em>(Optional)</em>
-        <p> Alias specifies the alias of the key in the keystore, required by the JKS format. If not provided, the default alias <code>certificate</code> will be used. </p>
+        <p>Alias specifies the alias of the key in the keystore, required by the JKS format. If not provided, the default alias <code>certificate</code> will be used.</p>
       </td>
     </tr>
     <tr>
       <td>
         <code>passwordSecretRef</code>
         <br />
-        <em>
-          <a href="#meta.cert-manager.io/v1.SecretKeySelector">SecretKeySelector</a>
-        </em>
+        <em>github.com/cert-manager/cert-manager/pkg/apis/meta/v1.SecretKeySelector</em>
       </td>
       <td>
         <em>(Optional)</em>
@@ -5275,13 +5735,11 @@ description: >-
   </tbody>
 </table>
 <h3 id="cert-manager.io/v1.KeyUsage"> KeyUsage (<code>string</code> alias) </h3>
-<p> (<em>Appears on:</em> <a href="#cert-manager.io/v1.CertificateRequestSpec">CertificateRequestSpec</a>, <a href="#cert-manager.io/v1.CertificateSpec">CertificateSpec</a>) </p>
+<p>(<em>Appears on:</em> <a href="#cert-manager.io/v1.CertificateRequestSpec">CertificateRequestSpec</a>, <a href="#cert-manager.io/v1.CertificateSpec">CertificateSpec</a>)</p>
 <div>
-  <p>
-    KeyUsage specifies valid usage contexts for keys. See:
+  <p>KeyUsage specifies valid usage contexts for keys. See:
     <a href="https://tools.ietf.org/html/rfc5280#section-4.2.1.3">https://tools.ietf.org/html/rfc5280#section-4.2.1.3</a>
-    <a href="https://tools.ietf.org/html/rfc5280#section-4.2.1.12">https://tools.ietf.org/html/rfc5280#section-4.2.1.12</a>
-  </p>
+    <a href="https://tools.ietf.org/html/rfc5280#section-4.2.1.12">https://tools.ietf.org/html/rfc5280#section-4.2.1.12</a></p>
   <p>Valid KeyUsage values are as follows: &ldquo;signing&rdquo;, &ldquo;digital signature&rdquo;, &ldquo;content commitment&rdquo;, &ldquo;key encipherment&rdquo;, &ldquo;key agreement&rdquo;, &ldquo;data encipherment&rdquo;, &ldquo;cert sign&rdquo;, &ldquo;crl sign&rdquo;, &ldquo;encipher only&rdquo;, &ldquo;decipher only&rdquo;, &ldquo;any&rdquo;, &ldquo;server auth&rdquo;, &ldquo;client auth&rdquo;, &ldquo;code signing&rdquo;, &ldquo;email protection&rdquo;, &ldquo;s/mime&rdquo;, &ldquo;ipsec end system&rdquo;, &ldquo;ipsec tunnel&rdquo;, &ldquo;ipsec user&rdquo;, &ldquo;timestamping&rdquo;, &ldquo;ocsp signing&rdquo;, &ldquo;microsoft sgc&rdquo;, &ldquo;netscape sgc&rdquo;</p>
 </div>
 <table>
@@ -5433,7 +5891,7 @@ description: >-
   </tbody>
 </table>
 <h3 id="cert-manager.io/v1.NameConstraintItem">NameConstraintItem</h3>
-<p> (<em>Appears on:</em> <a href="#cert-manager.io/v1.NameConstraints">NameConstraints</a>) </p>
+<p>(<em>Appears on:</em> <a href="#cert-manager.io/v1.NameConstraints">NameConstraints</a>)</p>
 <div></div>
 <table>
   <thead>
@@ -5490,7 +5948,7 @@ description: >-
   </tbody>
 </table>
 <h3 id="cert-manager.io/v1.NameConstraints">NameConstraints</h3>
-<p> (<em>Appears on:</em> <a href="#cert-manager.io/v1.CertificateSpec">CertificateSpec</a>) </p>
+<p>(<em>Appears on:</em> <a href="#cert-manager.io/v1.CertificateSpec">CertificateSpec</a>)</p>
 <div>
   <p>NameConstraints is a type to represent x509 NameConstraints</p>
 </div>
@@ -5542,7 +6000,7 @@ description: >-
   </tbody>
 </table>
 <h3 id="cert-manager.io/v1.OtherName">OtherName</h3>
-<p> (<em>Appears on:</em> <a href="#cert-manager.io/v1.CertificateSpec">CertificateSpec</a>) </p>
+<p>(<em>Appears on:</em> <a href="#cert-manager.io/v1.CertificateSpec">CertificateSpec</a>)</p>
 <div></div>
 <table>
   <thead>
@@ -5575,12 +6033,10 @@ description: >-
   </tbody>
 </table>
 <h3 id="cert-manager.io/v1.PKCS12Keystore">PKCS12Keystore</h3>
-<p> (<em>Appears on:</em> <a href="#cert-manager.io/v1.CertificateKeystores">CertificateKeystores</a>) </p>
+<p>(<em>Appears on:</em> <a href="#cert-manager.io/v1.CertificateKeystores">CertificateKeystores</a>)</p>
 <div>
-  <p>
-    PKCS12 configures options for storing a PKCS12 keystore in the
-    <code>spec.secretName</code> Secret resource.
-  </p>
+  <p>PKCS12 configures options for storing a PKCS12 keystore in the
+    <code>spec.secretName</code> Secret resource.</p>
 </div>
 <table>
   <thead>
@@ -5597,7 +6053,7 @@ description: >-
         <em>bool</em>
       </td>
       <td>
-        <p> Create enables PKCS12 keystore creation for the Certificate. If true, a file named <code>keystore.p12</code> will be created in the target Secret resource, encrypted using the password stored in <code>passwordSecretRef</code> or in <code>password</code>. The keystore file will be updated immediately. If the issuer provided a CA certificate, a file named <code>truststore.p12</code> will also be created in the target Secret resource, encrypted using the password stored in <code>passwordSecretRef</code> containing the issuing Certificate Authority </p>
+        <p>Create enables PKCS12 keystore creation for the Certificate. If true, a file named <code>keystore.p12</code> will be created in the target Secret resource, encrypted using the password stored in <code>passwordSecretRef</code> or in <code>password</code>. The keystore file will be updated immediately. If the issuer provided a CA certificate, a file named <code>truststore.p12</code> will also be created in the target Secret resource, encrypted using the password stored in <code>passwordSecretRef</code> containing the issuing Certificate Authority</p>
       </td>
     </tr>
     <tr>
@@ -5610,20 +6066,16 @@ description: >-
       </td>
       <td>
         <em>(Optional)</em>
-        <p> Profile specifies the key and certificate encryption algorithms and the HMAC algorithm used to create the PKCS12 keystore. Default value is <code>LegacyRC2</code> for backward compatibility. </p>
-        <p>
-          If provided, allowed values are:
-          <code>LegacyRC2</code>: Deprecated. Not supported by default in OpenSSL 3 or Java 20. <code>LegacyDES</code>: Less secure algorithm. Use this option for maximal compatibility. <code>Modern2023</code>: Secure algorithm. Use this option in case you have to always use secure algorithms (e.g., because of company policy). Please note that the security of the algorithm is not that important in reality, because the unencrypted certificate and private key are also stored in the Secret.
-        </p>
+        <p>Profile specifies the key and certificate encryption algorithms and the HMAC algorithm used to create the PKCS12 keystore. Default value is <code>LegacyRC2</code> for backward compatibility.</p>
+        <p>If provided, allowed values are:
+          <code>LegacyRC2</code>: Deprecated. Not supported by default in OpenSSL 3 or Java 20. <code>LegacyDES</code>: Less secure algorithm. Use this option for maximal compatibility. <code>Modern2023</code>: Secure algorithm. Use this option in case you have to always use secure algorithms (e.g., because of company policy). Please note that the security of the algorithm is not that important in reality, because the unencrypted certificate and private key are also stored in the Secret. <code>Modern2026</code>: Encodes PKCS#12 files using algorithms that are considered modern as of 2026. Private keys and certificates are encrypted using PBES2 with PBKDF2-HMAC-SHA-256 and AES-256-CBC. The MAC algorithm is PBMAC1 with PBKDF2-HMAC-SHA-256 and HMAC-SHA256. Files produced with this profile can be read by OpenSSL 3.4.0 and higher, Java 26 and higher, or with Java using compatible versions of Bouncy Castle. Meets FIPS 140-3 requirements.</p>
       </td>
     </tr>
     <tr>
       <td>
         <code>passwordSecretRef</code>
         <br />
-        <em>
-          <a href="#meta.cert-manager.io/v1.SecretKeySelector">SecretKeySelector</a>
-        </em>
+        <em>github.com/cert-manager/cert-manager/pkg/apis/meta/v1.SecretKeySelector</em>
       </td>
       <td>
         <em>(Optional)</em>
@@ -5644,7 +6096,7 @@ description: >-
   </tbody>
 </table>
 <h3 id="cert-manager.io/v1.PKCS12Profile"> PKCS12Profile (<code>string</code> alias) </h3>
-<p> (<em>Appears on:</em> <a href="#cert-manager.io/v1.PKCS12Keystore">PKCS12Keystore</a>) </p>
+<p>(<em>Appears on:</em> <a href="#cert-manager.io/v1.PKCS12Keystore">PKCS12Keystore</a>)</p>
 <div></div>
 <table>
   <thead>
@@ -5659,7 +6111,7 @@ description: >-
         <p>&#34;LegacyDES&#34;</p>
       </td>
       <td>
-        <p> see: <a href="https://pkg.go.dev/software.sslmate.com/src/go-pkcs12#LegacyDES">https://pkg.go.dev/software.sslmate.com/src/go-pkcs12#LegacyDES</a> </p>
+        <p>see: <a href="https://pkg.go.dev/software.sslmate.com/src/go-pkcs12#LegacyDES">https://pkg.go.dev/software.sslmate.com/src/go-pkcs12#LegacyDES</a></p>
       </td>
     </tr>
     <tr>
@@ -5667,7 +6119,7 @@ description: >-
         <p>&#34;LegacyRC2&#34;</p>
       </td>
       <td>
-        <p> see: <a href="https://pkg.go.dev/software.sslmate.com/src/go-pkcs12#LegacyRC2">https://pkg.go.dev/software.sslmate.com/src/go-pkcs12#LegacyRC2</a> </p>
+        <p>see: <a href="https://pkg.go.dev/software.sslmate.com/src/go-pkcs12#LegacyRC2">https://pkg.go.dev/software.sslmate.com/src/go-pkcs12#LegacyRC2</a></p>
       </td>
     </tr>
     <tr>
@@ -5675,13 +6127,21 @@ description: >-
         <p>&#34;Modern2023&#34;</p>
       </td>
       <td>
-        <p> see: <a href="https://pkg.go.dev/software.sslmate.com/src/go-pkcs12#Modern2023">https://pkg.go.dev/software.sslmate.com/src/go-pkcs12#Modern2023</a> </p>
+        <p>see: <a href="https://pkg.go.dev/software.sslmate.com/src/go-pkcs12#Modern2023">https://pkg.go.dev/software.sslmate.com/src/go-pkcs12#Modern2023</a></p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>&#34;Modern2026&#34;</p>
+      </td>
+      <td>
+        <p>see: <a href="https://pkg.go.dev/software.sslmate.com/src/go-pkcs12#Modern2026">https://pkg.go.dev/software.sslmate.com/src/go-pkcs12#Modern2026</a></p>
       </td>
     </tr>
   </tbody>
 </table>
 <h3 id="cert-manager.io/v1.PrivateKeyAlgorithm"> PrivateKeyAlgorithm (<code>string</code> alias) </h3>
-<p> (<em>Appears on:</em> <a href="#cert-manager.io/v1.CertificatePrivateKey">CertificatePrivateKey</a>) </p>
+<p>(<em>Appears on:</em> <a href="#cert-manager.io/v1.CertificatePrivateKey">CertificatePrivateKey</a>)</p>
 <div></div>
 <table>
   <thead>
@@ -5709,6 +6169,14 @@ description: >-
     </tr>
     <tr>
       <td>
+        <p>&#34;MLDSA&#34;</p>
+      </td>
+      <td>
+        <p>ML-DSA (FIPS 204) private key algorithm. Requires the MLDSAPrivateKeys feature gate.</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
         <p>&#34;RSA&#34;</p>
       </td>
       <td>
@@ -5718,7 +6186,7 @@ description: >-
   </tbody>
 </table>
 <h3 id="cert-manager.io/v1.PrivateKeyEncoding"> PrivateKeyEncoding (<code>string</code> alias) </h3>
-<p> (<em>Appears on:</em> <a href="#cert-manager.io/v1.CertificatePrivateKey">CertificatePrivateKey</a>) </p>
+<p>(<em>Appears on:</em> <a href="#cert-manager.io/v1.CertificatePrivateKey">CertificatePrivateKey</a>)</p>
 <div></div>
 <table>
   <thead>
@@ -5733,7 +6201,7 @@ description: >-
         <p>&#34;PKCS1&#34;</p>
       </td>
       <td>
-        <p> PKCS1 private key encoding. PKCS1 produces a PEM block that contains the private key algorithm in the header and the private key in the body. A key that uses this can be recognised by its <code>BEGIN RSA PRIVATE KEY</code> or <code>BEGIN EC PRIVATE KEY</code> header. NOTE: This encoding is not supported for Ed25519 keys. Attempting to use this encoding with an Ed25519 key will be ignored and default to PKCS8. </p>
+        <p>PKCS1 private key encoding. For RSA keys: produces PEM block with <code>BEGIN RSA PRIVATE KEY</code> header and private key in PKCS#1 format. For EC keys: produces PEM block with <code>BEGIN EC PRIVATE KEY</code> header and private key in SEC 1 format. For Ed25519 keys: option will be ignored and PKCS8 encoding will be used instead.</p>
       </td>
     </tr>
     <tr>
@@ -5741,18 +6209,18 @@ description: >-
         <p>&#34;PKCS8&#34;</p>
       </td>
       <td>
-        <p> PKCS8 private key encoding. PKCS8 produces a PEM block with a static header and both the private key algorithm and the private key in the body. A key that uses this encoding can be recognised by its <code>BEGIN PRIVATE KEY</code> header. </p>
+        <p>PKCS8 private key encoding. PKCS8 produces a PEM block with a static header and both the private key algorithm and the private key in the body. A key that uses this encoding can be recognised by its <code>BEGIN PRIVATE KEY</code> header.</p>
       </td>
     </tr>
   </tbody>
 </table>
 <h3 id="cert-manager.io/v1.PrivateKeyRotationPolicy"> PrivateKeyRotationPolicy (<code>string</code> alias) </h3>
-<p> (<em>Appears on:</em> <a href="#cert-manager.io/v1.CertificatePrivateKey">CertificatePrivateKey</a>) </p>
+<p>(<em>Appears on:</em> <a href="#cert-manager.io/v1.CertificatePrivateKey">CertificatePrivateKey</a>)</p>
 <div>
   <p>Denotes how private keys should be generated or sourced when a Certificate is being issued.</p>
 </div>
 <h3 id="cert-manager.io/v1.SelfSignedIssuer">SelfSignedIssuer</h3>
-<p> (<em>Appears on:</em> <a href="#cert-manager.io/v1.IssuerConfig">IssuerConfig</a>) </p>
+<p>(<em>Appears on:</em> <a href="#cert-manager.io/v1.IssuerConfig">IssuerConfig</a>)</p>
 <div>
   <p>Configures an issuer to &lsquo;self sign&rsquo; certificates using the private key used to create the CertificateRequest object.</p>
 </div>
@@ -5778,9 +6246,9 @@ description: >-
   </tbody>
 </table>
 <h3 id="cert-manager.io/v1.ServiceAccountRef">ServiceAccountRef</h3>
-<p> (<em>Appears on:</em> <a href="#cert-manager.io/v1.VaultKubernetesAuth">VaultKubernetesAuth</a>) </p>
+<p>(<em>Appears on:</em> <a href="#cert-manager.io/v1.VaultAWSAuth">VaultAWSAuth</a>, <a href="#cert-manager.io/v1.VaultKubernetesAuth">VaultKubernetesAuth</a>)</p>
 <div>
-  <p> ServiceAccountRef is a service account used by cert-manager to request a token. Default audience is generated by cert-manager and takes the form <code>vault://namespace-name/issuer-name</code> for an Issuer and <code>vault://issuer-name</code> for a ClusterIssuer. The expiration of the token is also set by cert-manager to 10 minutes. </p>
+  <p>ServiceAccountRef is a service account used by cert-manager to request a token. By default two audiences are included: the address of the Vault server as specified on the issuer, and a generated audience taking the form of <code>vault://namespace-name/issuer-name</code> for an Issuer and <code>vault://issuer-name</code> for a ClusterIssuer. The expiration of the token is also set by cert-manager to 10 minutes.</p>
 </div>
 <table>
   <thead>
@@ -5808,13 +6276,13 @@ description: >-
       </td>
       <td>
         <em>(Optional)</em>
-        <p>TokenAudiences is an optional list of extra audiences to include in the token passed to Vault. The default token consisting of the issuer&rsquo;s namespace and name is always included.</p>
+        <p>TokenAudiences is an optional list of extra audiences to include in the token passed to Vault. The default audiences are always included in the token.</p>
       </td>
     </tr>
   </tbody>
 </table>
 <h3 id="cert-manager.io/v1.SignatureAlgorithm"> SignatureAlgorithm (<code>string</code> alias) </h3>
-<p> (<em>Appears on:</em> <a href="#cert-manager.io/v1.CertificateSpec">CertificateSpec</a>) </p>
+<p>(<em>Appears on:</em> <a href="#cert-manager.io/v1.CertificateSpec">CertificateSpec</a>)</p>
 <div></div>
 <table>
   <thead>
@@ -5868,8 +6336,90 @@ description: >-
     </tr>
   </tbody>
 </table>
+<h3 id="cert-manager.io/v1.VaultAWSAuth">VaultAWSAuth</h3>
+<p>(<em>Appears on:</em> <a href="#cert-manager.io/v1.VaultAuth">VaultAuth</a>)</p>
+<div>
+  <p>VaultAWSAuth authenticates with Vault using AWS IAM authentication. See <a href="https://www.vaultproject.io/docs/auth/aws">https://www.vaultproject.io/docs/auth/aws</a> for more details.</p>
+</div>
+<table>
+  <thead>
+    <tr>
+      <th>Field</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <code>mountPath</code>
+        <br />
+        <em>string</em>
+      </td>
+      <td>
+        <em>(Optional)</em>
+        <p>The Vault mountPath here is the mount path to use when authenticating with Vault. For example, setting a value to <code>/v1/auth/foo</code>, will use the path <code>/v1/auth/foo/login</code> to authenticate with Vault. If unspecified, the default value &ldquo;/v1/auth/aws&rdquo; will be used.</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>role</code>
+        <br />
+        <em>string</em>
+      </td>
+      <td>
+        <p>A required field containing the Vault Role to assume when authenticating.</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>region</code>
+        <br />
+        <em>string</em>
+      </td>
+      <td>
+        <em>(Optional)</em>
+        <p>The AWS region to use for authentication. If not specified, the region will be determined from AWS_REGION or AWS_DEFAULT_REGION environment variables, falling back to &ldquo;us-east-1&rdquo; if not set.</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>serviceAccountRef</code>
+        <br />
+        <em>
+          <a href="#cert-manager.io/v1.ServiceAccountRef">ServiceAccountRef</a>
+        </em>
+      </td>
+      <td>
+        <em>(Optional)</em>
+        <p>A reference to a service account that will be used to request a web identity token for IRSA (IAM Roles for Service Accounts) authentication.</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>iamRoleArn</code>
+        <br />
+        <em>string</em>
+      </td>
+      <td>
+        <em>(Optional)</em>
+        <p>The ARN of the AWS IAM role to assume using the Kubernetes service account token. Required when using IRSA (serviceAccountRef is set). This role must have a trust policy that allows the OIDC provider to assume it.</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>vaultHeaderValue</code>
+        <br />
+        <em>string</em>
+      </td>
+      <td>
+        <em>(Optional)</em>
+        <p>The Vault header value to include in the STS signing request. This is used to prevent replay attacks.</p>
+      </td>
+    </tr>
+  </tbody>
+</table>
 <h3 id="cert-manager.io/v1.VaultAppRole">VaultAppRole</h3>
-<p> (<em>Appears on:</em> <a href="#cert-manager.io/v1.VaultAuth">VaultAuth</a>) </p>
+<p>(<em>Appears on:</em> <a href="#cert-manager.io/v1.VaultAuth">VaultAuth</a>)</p>
 <div>
   <p>VaultAppRole authenticates with Vault using the App Role auth mechanism, with the role and secret stored in a Kubernetes Secret resource.</p>
 </div>
@@ -5905,20 +6455,18 @@ description: >-
       <td>
         <code>secretRef</code>
         <br />
-        <em>
-          <a href="#meta.cert-manager.io/v1.SecretKeySelector">SecretKeySelector</a>
-        </em>
+        <em>github.com/cert-manager/cert-manager/pkg/apis/meta/v1.SecretKeySelector</em>
       </td>
       <td>
-        <p> Reference to a key in a Secret that contains the App Role secret used to authenticate with Vault. The <code>key</code> field must be specified and denotes which entry within the Secret resource is used as the app role secret. </p>
+        <p>Reference to a key in a Secret that contains the App Role secret used to authenticate with Vault. The <code>key</code> field must be specified and denotes which entry within the Secret resource is used as the app role secret.</p>
       </td>
     </tr>
   </tbody>
 </table>
 <h3 id="cert-manager.io/v1.VaultAuth">VaultAuth</h3>
-<p> (<em>Appears on:</em> <a href="#cert-manager.io/v1.VaultIssuer">VaultIssuer</a>) </p>
+<p>(<em>Appears on:</em> <a href="#cert-manager.io/v1.VaultIssuer">VaultIssuer</a>)</p>
 <div>
-  <p> VaultAuth is configuration used to authenticate with a Vault server. The order of precedence is [<code>tokenSecretRef</code>, <code>appRole</code>, <code>clientCertificate</code> or <code>kubernetes</code>]. </p>
+  <p>VaultAuth is configuration used to authenticate with a Vault server. The order of precedence is [<code>tokenSecretRef</code>, <code>appRole</code>, <code>clientCertificate</code>, <code>kubernetes</code>, <code>aws</code>].</p>
 </div>
 <table>
   <thead>
@@ -5932,9 +6480,7 @@ description: >-
       <td>
         <code>tokenSecretRef</code>
         <br />
-        <em>
-          <a href="#meta.cert-manager.io/v1.SecretKeySelector">SecretKeySelector</a>
-        </em>
+        <em>github.com/cert-manager/cert-manager/pkg/apis/meta/v1.SecretKeySelector</em>
       </td>
       <td>
         <em>(Optional)</em>
@@ -5980,12 +6526,25 @@ description: >-
         <p>Kubernetes authenticates with Vault by passing the ServiceAccount token stored in the named Secret resource to the Vault server.</p>
       </td>
     </tr>
+    <tr>
+      <td>
+        <code>aws</code>
+        <br />
+        <em>
+          <a href="#cert-manager.io/v1.VaultAWSAuth">VaultAWSAuth</a>
+        </em>
+      </td>
+      <td>
+        <em>(Optional)</em>
+        <p>AWS authenticates with Vault using AWS IAM authentication. This allows authentication using IAM roles for service accounts (IRSA), EKS Pod Identity (PIA), or ambient credentials (EC2 instance profiles, ECS task role).</p>
+      </td>
+    </tr>
   </tbody>
 </table>
 <h3 id="cert-manager.io/v1.VaultClientCertificateAuth">VaultClientCertificateAuth</h3>
-<p> (<em>Appears on:</em> <a href="#cert-manager.io/v1.VaultAuth">VaultAuth</a>) </p>
+<p>(<em>Appears on:</em> <a href="#cert-manager.io/v1.VaultAuth">VaultAuth</a>)</p>
 <div>
-  <p>VaultKubernetesAuth is used to authenticate against Vault using a client certificate stored in a Secret.</p>
+  <p>VaultClientCertificateAuth is used to authenticate against Vault using a client certificate stored in a Secret.</p>
 </div>
 <table>
   <thead>
@@ -6003,7 +6562,7 @@ description: >-
       </td>
       <td>
         <em>(Optional)</em>
-        <p> The Vault mountPath here is the mount path to use when authenticating with Vault. For example, setting a value to <code>/v1/auth/foo</code>, will use the path <code>/v1/auth/foo/login</code> to authenticate with Vault. If unspecified, the default value &ldquo;/v1/auth/cert&rdquo; will be used. </p>
+        <p>The Vault mountPath here is the mount path to use when authenticating with Vault. For example, setting a value to <code>/v1/auth/foo</code>, will use the path <code>/v1/auth/foo/login</code> to authenticate with Vault. If unspecified, the default value &ldquo;/v1/auth/cert&rdquo; will be used.</p>
       </td>
     </tr>
     <tr>
@@ -6031,7 +6590,7 @@ description: >-
   </tbody>
 </table>
 <h3 id="cert-manager.io/v1.VaultIssuer">VaultIssuer</h3>
-<p> (<em>Appears on:</em> <a href="#cert-manager.io/v1.IssuerConfig">IssuerConfig</a>) </p>
+<p>(<em>Appears on:</em> <a href="#cert-manager.io/v1.IssuerConfig">IssuerConfig</a>)</p>
 <div>
   <p>Configures an issuer to sign certificates using a HashiCorp Vault PKI backend.</p>
 </div>
@@ -6062,7 +6621,7 @@ description: >-
         <em>string</em>
       </td>
       <td>
-        <p> Server is the connection address for the Vault server, e.g: &ldquo;<a href='https://vault.example.com:8200"'>https://vault.example.com:8200&rdquo;</a>. </p>
+        <p>Server is the connection address for the Vault server, e.g: &ldquo;<a href='https://vault.example.com:8200"'>https://vault.example.com:8200&rdquo;</a>.</p>
       </td>
     </tr>
     <tr>
@@ -6083,7 +6642,7 @@ description: >-
         <em>string</em>
       </td>
       <td>
-        <p> Path is the mount path of the Vault PKI backend&rsquo;s <code>sign</code> endpoint, e.g: &ldquo;my_pki_mount/sign/my-role-name&rdquo;. </p>
+        <p>Path is the mount path of the Vault PKI backend&rsquo;s <code>sign</code> endpoint, e.g: &ldquo;my_pki_mount/sign/my-role-name&rdquo;.</p>
       </td>
     </tr>
     <tr>
@@ -6094,7 +6653,7 @@ description: >-
       </td>
       <td>
         <em>(Optional)</em>
-        <p> Name of the vault namespace. Namespaces is a set of features within Vault Enterprise that allows Vault environments to support Secure Multi-tenancy. e.g: &ldquo;ns1&rdquo; More about namespaces can be found here <a href="https://www.vaultproject.io/docs/enterprise/namespaces">https://www.vaultproject.io/docs/enterprise/namespaces</a> </p>
+        <p>Name of the vault namespace. Namespaces is a set of features within Vault Enterprise that allows Vault environments to support Secure Multi-tenancy. e.g: &ldquo;ns1&rdquo; More about namespaces can be found here <a href="https://www.vaultproject.io/docs/enterprise/namespaces">https://www.vaultproject.io/docs/enterprise/namespaces</a></p>
       </td>
     </tr>
     <tr>
@@ -6112,9 +6671,7 @@ description: >-
       <td>
         <code>caBundleSecretRef</code>
         <br />
-        <em>
-          <a href="#meta.cert-manager.io/v1.SecretKeySelector">SecretKeySelector</a>
-        </em>
+        <em>github.com/cert-manager/cert-manager/pkg/apis/meta/v1.SecretKeySelector</em>
       </td>
       <td>
         <em>(Optional)</em>
@@ -6125,9 +6682,7 @@ description: >-
       <td>
         <code>clientCertSecretRef</code>
         <br />
-        <em>
-          <a href="#meta.cert-manager.io/v1.SecretKeySelector">SecretKeySelector</a>
-        </em>
+        <em>github.com/cert-manager/cert-manager/pkg/apis/meta/v1.SecretKeySelector</em>
       </td>
       <td>
         <em>(Optional)</em>
@@ -6138,9 +6693,7 @@ description: >-
       <td>
         <code>clientKeySecretRef</code>
         <br />
-        <em>
-          <a href="#meta.cert-manager.io/v1.SecretKeySelector">SecretKeySelector</a>
-        </em>
+        <em>github.com/cert-manager/cert-manager/pkg/apis/meta/v1.SecretKeySelector</em>
       </td>
       <td>
         <em>(Optional)</em>
@@ -6150,7 +6703,7 @@ description: >-
   </tbody>
 </table>
 <h3 id="cert-manager.io/v1.VaultKubernetesAuth">VaultKubernetesAuth</h3>
-<p> (<em>Appears on:</em> <a href="#cert-manager.io/v1.VaultAuth">VaultAuth</a>) </p>
+<p>(<em>Appears on:</em> <a href="#cert-manager.io/v1.VaultAuth">VaultAuth</a>)</p>
 <div>
   <p>Authenticate against Vault using a Kubernetes ServiceAccount token stored in a Secret.</p>
 </div>
@@ -6170,16 +6723,14 @@ description: >-
       </td>
       <td>
         <em>(Optional)</em>
-        <p> The Vault mountPath here is the mount path to use when authenticating with Vault. For example, setting a value to <code>/v1/auth/foo</code>, will use the path <code>/v1/auth/foo/login</code> to authenticate with Vault. If unspecified, the default value &ldquo;/v1/auth/kubernetes&rdquo; will be used. </p>
+        <p>The Vault mountPath here is the mount path to use when authenticating with Vault. For example, setting a value to <code>/v1/auth/foo</code>, will use the path <code>/v1/auth/foo/login</code> to authenticate with Vault. If unspecified, the default value &ldquo;/v1/auth/kubernetes&rdquo; will be used.</p>
       </td>
     </tr>
     <tr>
       <td>
         <code>secretRef</code>
         <br />
-        <em>
-          <a href="#meta.cert-manager.io/v1.SecretKeySelector">SecretKeySelector</a>
-        </em>
+        <em>github.com/cert-manager/cert-manager/pkg/apis/meta/v1.SecretKeySelector</em>
       </td>
       <td>
         <em>(Optional)</em>
@@ -6212,9 +6763,9 @@ description: >-
   </tbody>
 </table>
 <h3 id="cert-manager.io/v1.VenafiCloud">VenafiCloud</h3>
-<p> (<em>Appears on:</em> <a href="#cert-manager.io/v1.VenafiIssuer">VenafiIssuer</a>) </p>
+<p>(<em>Appears on:</em> <a href="#cert-manager.io/v1.VenafiIssuer">VenafiIssuer</a>)</p>
 <div>
-  <p>VenafiCloud defines connection configuration details for Venafi Cloud</p>
+  <p>VenafiCloud defines connection configuration details for CyberArk Certificate Manager SaaS</p>
 </div>
 <table>
   <thead>
@@ -6232,27 +6783,25 @@ description: >-
       </td>
       <td>
         <em>(Optional)</em>
-        <p> URL is the base URL for Venafi Cloud. Defaults to &ldquo;<a href='https://api.venafi.cloud/"'>https://api.venafi.cloud/&rdquo;</a>. </p>
+        <p>URL is the base URL for CyberArk Certificate Manager SaaS. Defaults to &ldquo;<a href='https://api.venafi.cloud/"'>https://api.venafi.cloud/&rdquo;</a>.</p>
       </td>
     </tr>
     <tr>
       <td>
         <code>apiTokenSecretRef</code>
         <br />
-        <em>
-          <a href="#meta.cert-manager.io/v1.SecretKeySelector">SecretKeySelector</a>
-        </em>
+        <em>github.com/cert-manager/cert-manager/pkg/apis/meta/v1.SecretKeySelector</em>
       </td>
       <td>
-        <p>APITokenSecretRef is a secret key selector for the Venafi Cloud API token.</p>
+        <p>APITokenSecretRef is a secret key selector for the CyberArk Certificate Manager SaaS API token.</p>
       </td>
     </tr>
   </tbody>
 </table>
 <h3 id="cert-manager.io/v1.VenafiIssuer">VenafiIssuer</h3>
-<p> (<em>Appears on:</em> <a href="#cert-manager.io/v1.IssuerConfig">IssuerConfig</a>) </p>
+<p>(<em>Appears on:</em> <a href="#cert-manager.io/v1.IssuerConfig">IssuerConfig</a>)</p>
 <div>
-  <p>Configures an issuer to sign certificates using a Venafi TPP or Cloud policy zone.</p>
+  <p>Configures an issuer to sign certificates using a CyberArk Certificate Manager Self-Hosted or SaaS policy zone.</p>
 </div>
 <table>
   <thead>
@@ -6269,7 +6818,7 @@ description: >-
         <em>string</em>
       </td>
       <td>
-        <p>Zone is the Venafi Policy Zone to use for this issuer. All requests made to the Venafi platform will be restricted by the named zone policy. This field is required.</p>
+        <p>Zone is the Certificate Manager Policy Zone to use for this issuer. All requests made to the Certificate Manager platform will be restricted by the named zone policy. This field is required.</p>
       </td>
     </tr>
     <tr>
@@ -6282,7 +6831,7 @@ description: >-
       </td>
       <td>
         <em>(Optional)</em>
-        <p>TPP specifies Trust Protection Platform configuration settings. Only one of TPP or Cloud may be specified.</p>
+        <p>TPP specifies CyberArk Certificate Manager Self-Hosted configuration settings. Only one of CyberArk Certificate Manager may be specified.</p>
       </td>
     </tr>
     <tr>
@@ -6295,15 +6844,28 @@ description: >-
       </td>
       <td>
         <em>(Optional)</em>
-        <p>Cloud specifies the Venafi cloud configuration settings. Only one of TPP or Cloud may be specified.</p>
+        <p>Cloud specifies the CyberArk Certificate Manager SaaS configuration settings. Only one of CyberArk Certificate Manager may be specified.</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>ngts</code>
+        <br />
+        <em>
+          <a href="#cert-manager.io/v1.VenafiNGTS">VenafiNGTS</a>
+        </em>
+      </td>
+      <td>
+        <em>(Optional)</em>
+        <p>NGTS specifies Palo Alto Networks Next Generation Trust Services (NGTS) configuration using OAuth 2.0 Client Credentials. Only one of tpp, cloud, or ngts may be specified.</p>
       </td>
     </tr>
   </tbody>
 </table>
-<h3 id="cert-manager.io/v1.VenafiTPP">VenafiTPP</h3>
-<p> (<em>Appears on:</em> <a href="#cert-manager.io/v1.VenafiIssuer">VenafiIssuer</a>) </p>
+<h3 id="cert-manager.io/v1.VenafiNGTS">VenafiNGTS</h3>
+<p>(<em>Appears on:</em> <a href="#cert-manager.io/v1.VenafiIssuer">VenafiIssuer</a>)</p>
 <div>
-  <p>VenafiTPP defines connection configuration details for a Venafi TPP instance</p>
+  <p>VenafiNGTS defines connection configuration for the Palo Alto Networks Next Generation Trust Services (NGTS) platform using OAuth 2.0 Client Credentials.</p>
 </div>
 <table>
   <thead>
@@ -6320,19 +6882,85 @@ description: >-
         <em>string</em>
       </td>
       <td>
-        <p> URL is the base URL for the vedsdk endpoint of the Venafi TPP instance, for example: &ldquo;<a href='https://tpp.example.com/vedsdk"'>https://tpp.example.com/vedsdk&rdquo;</a>. </p>
+        <em>(Optional)</em>
+        <p>URL is the base URL for the NGTS API endpoint. Defaults to &ldquo;<a href='https://api.strata.paloaltonetworks.com/ngts"'>https://api.strata.paloaltonetworks.com/ngts&rdquo;</a> if not set.</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>tokenEndpoint</code>
+        <br />
+        <em>string</em>
+      </td>
+      <td>
+        <em>(Optional)</em>
+        <p>TokenEndpoint is the OAuth 2.0 token endpoint URL used to obtain access tokens, for example &ldquo;<a href='https://auth.apps.paloaltonetworks.com/oauth2/access_token"'>https://auth.apps.paloaltonetworks.com/oauth2/access_token&rdquo;</a>. Defaults to &ldquo;<a href='https://auth.apps.paloaltonetworks.com/oauth2/access_token"'>https://auth.apps.paloaltonetworks.com/oauth2/access_token&rdquo;</a> if not set.</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>tsgID</code>
+        <br />
+        <em>string</em>
+      </td>
+      <td>
+        <p>TSGID is the Tenant Service Group ID used to scope the OAuth 2.0 access token, for example &ldquo;1234567890&rdquo;. The tsg_id: prefix is added automatically. It must be the 10-digit TSG ID of the tenant, not a workspace ID. If it is shorter than 10 digits, for example because a workspace ID was used by mistake, the Issuer does not become Ready and reports that the scope is not in the format &ldquo;tsg_id:&lt;TSG_ID&gt;&rdquo;. To issue certificates in a workspace, set WorkspaceID as well. This field is required.</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>workspaceID</code>
+        <br />
+        <em>string</em>
+      </td>
+      <td>
+        <em>(Optional)</em>
+        <p>WorkspaceID is the ID of the NGTS workspace to send requests to, for example &ldquo;1001&rdquo;. When set, it is sent as the workspace_id query parameter on every NGTS API request. It does not replace TSGID: the access token is still scoped to the tenant, so TSGID must remain the tenant&rsquo;s 10-digit TSG ID. If not set, no workspace is sent.</p>
       </td>
     </tr>
     <tr>
       <td>
         <code>credentialsRef</code>
         <br />
-        <em>
-          <a href="#meta.cert-manager.io/v1.LocalObjectReference">LocalObjectReference</a>
-        </em>
+        <em>github.com/cert-manager/cert-manager/pkg/apis/meta/v1.LocalObjectReference</em>
       </td>
       <td>
-        <p>CredentialsRef is a reference to a Secret containing the Venafi TPP API credentials. The secret must contain the key &lsquo;access-token&rsquo; for the Access Token Authentication, or two keys, &lsquo;username&rsquo; and &lsquo;password&rsquo; for the API Keys Authentication.</p>
+        <p>CredentialsRef is a reference to a Kubernetes Secret containing the OAuth 2.0 Client ID and Client Secret. The secret must contain the keys &lsquo;client-id&rsquo; and &lsquo;client-secret&rsquo;.</p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<h3 id="cert-manager.io/v1.VenafiTPP">VenafiTPP</h3>
+<p>(<em>Appears on:</em> <a href="#cert-manager.io/v1.VenafiIssuer">VenafiIssuer</a>)</p>
+<div>
+  <p>VenafiTPP defines connection configuration details for a CyberArk Certificate Manager Self-Hosted instance</p>
+</div>
+<table>
+  <thead>
+    <tr>
+      <th>Field</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <code>url</code>
+        <br />
+        <em>string</em>
+      </td>
+      <td>
+        <p>URL is the base URL for the vedsdk endpoint of the CyberArk Certificate Manager Self-Hosted instance, for example: &ldquo;<a href='https://tpp.example.com/vedsdk"'>https://tpp.example.com/vedsdk&rdquo;</a>.</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>credentialsRef</code>
+        <br />
+        <em>github.com/cert-manager/cert-manager/pkg/apis/meta/v1.LocalObjectReference</em>
+      </td>
+      <td>
+        <p>CredentialsRef is a reference to a Secret containing the CyberArk Certificate Manager Self-Hosted API credentials. The secret must contain the key &lsquo;access-token&rsquo; for the Access Token Authentication, or two keys, &lsquo;username&rsquo; and &lsquo;password&rsquo; for the API Keys Authentication.</p>
       </td>
     </tr>
     <tr>
@@ -6343,26 +6971,24 @@ description: >-
       </td>
       <td>
         <em>(Optional)</em>
-        <p>Base64-encoded bundle of PEM CAs which will be used to validate the certificate chain presented by the TPP server. Only used if using HTTPS; ignored for HTTP. If undefined, the certificate bundle in the cert-manager controller container is used to validate the chain.</p>
+        <p>Base64-encoded bundle of PEM CAs which will be used to validate the certificate chain presented by the CyberArk Certificate Manager Self-Hosted server. Only used if using HTTPS; ignored for HTTP. If undefined, the certificate bundle in the cert-manager controller container is used to validate the chain.</p>
       </td>
     </tr>
     <tr>
       <td>
         <code>caBundleSecretRef</code>
         <br />
-        <em>
-          <a href="#meta.cert-manager.io/v1.SecretKeySelector">SecretKeySelector</a>
-        </em>
+        <em>github.com/cert-manager/cert-manager/pkg/apis/meta/v1.SecretKeySelector</em>
       </td>
       <td>
         <em>(Optional)</em>
-        <p>Reference to a Secret containing a base64-encoded bundle of PEM CAs which will be used to validate the certificate chain presented by the TPP server. Only used if using HTTPS; ignored for HTTP. Mutually exclusive with CABundle. If neither CABundle nor CABundleSecretRef is defined, the certificate bundle in the cert-manager controller container is used to validate the TLS connection.</p>
+        <p>Reference to a Secret containing a base64-encoded bundle of PEM CAs which will be used to validate the certificate chain presented by the CyberArk Certificate Manager Self-Hosted server. Only used if using HTTPS; ignored for HTTP. Mutually exclusive with CABundle. If neither CABundle nor CABundleSecretRef is defined, the certificate bundle in the cert-manager controller container is used to validate the TLS connection.</p>
       </td>
     </tr>
   </tbody>
 </table>
 <h3 id="cert-manager.io/v1.X509Subject">X509Subject</h3>
-<p> (<em>Appears on:</em> <a href="#cert-manager.io/v1.CertificateSpec">CertificateSpec</a>) </p>
+<p>(<em>Appears on:</em> <a href="#cert-manager.io/v1.CertificateSpec">CertificateSpec</a>)</p>
 <div>
   <p>X509Subject Full X509 name specification</p>
 </div>
@@ -6472,7 +7098,7 @@ description: >-
 <p>Resource Types:</p>
 <ul></ul>
 <h3 id="controller.config.cert-manager.io/v1alpha1.ACMEDNS01Config">ACMEDNS01Config</h3>
-<p> (<em>Appears on:</em> <a href="#controller.config.cert-manager.io/v1alpha1.ControllerConfiguration">ControllerConfiguration</a>) </p>
+<p>(<em>Appears on:</em> <a href="#controller.config.cert-manager.io/v1alpha1.ControllerConfiguration">ControllerConfiguration</a>)</p>
 <div></div>
 <table>
   <thead>
@@ -6489,7 +7115,7 @@ description: >-
         <em>[]string</em>
       </td>
       <td>
-        <p> Each nameserver can be either the IP address and port of a standard recursive DNS server, or the endpoint to an RFC 8484 DNS over HTTPS endpoint. For example, the following values are valid: - &ldquo;8.8.8.8:53&rdquo; (Standard DNS) - &ldquo;<a href='https://1.1.1.1/dns-query"'>https://1.1.1.1/dns-query&rdquo;</a> (DNS over HTTPS) </p>
+        <p>Each nameserver can be either the IP address and port of a standard recursive DNS server, or the endpoint to an RFC 8484 DNS over HTTPS endpoint. For example, the following values are valid: - &ldquo;8.8.8.8:53&rdquo; (Standard DNS) - &ldquo;<a href='https://1.1.1.1/dns-query"'>https://1.1.1.1/dns-query&rdquo;</a> (DNS over HTTPS)</p>
       </td>
     </tr>
     <tr>
@@ -6515,7 +7141,7 @@ description: >-
   </tbody>
 </table>
 <h3 id="controller.config.cert-manager.io/v1alpha1.ACMEHTTP01Config">ACMEHTTP01Config</h3>
-<p> (<em>Appears on:</em> <a href="#controller.config.cert-manager.io/v1alpha1.ControllerConfiguration">ControllerConfiguration</a>) </p>
+<p>(<em>Appears on:</em> <a href="#controller.config.cert-manager.io/v1alpha1.ControllerConfiguration">ControllerConfiguration</a>)</p>
 <div></div>
 <table>
   <thead>
@@ -6587,12 +7213,42 @@ description: >-
     </tr>
     <tr>
       <td>
+        <code>solverRuntimeClassName</code>
+        <br />
+        <em>string</em>
+      </td>
+      <td>
+        <p>Defines the runtime class used when spawning new ACME HTTP01 challenge solver pods.</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
         <code>solverNameservers</code>
         <br />
         <em>[]string</em>
       </td>
       <td>
         <p>A list of comma separated dns server endpoints used for ACME HTTP01 check requests. This should be a list containing host and port, for example [&ldquo;8.8.8.8:53&rdquo;,&ldquo;8.8.4.4:53&rdquo;] Allows specifying a list of custom nameservers to perform HTTP01 checks on.</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>solverExtraLabels</code>
+        <br />
+        <em>map[string]string</em>
+      </td>
+      <td>
+        <p>Extra labels applied to all dynamically-created ACME HTTP01 solver resources (pods, services, ingresses, or Gateway API HTTPRoutes). Applied in addition to the standard ACME challenge identification labels. The following ACME identity label keys are reserved and will be silently ignored: acme.cert-manager.io/http-domain, acme.cert-manager.io/http-token, acme.cert-manager.io/http01-solver.</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>solverProxyProtocol</code>
+        <br />
+        <em>bool</em>
+      </td>
+      <td>
+        <p>Defines the ability to run the http01 solver with ProxyProtocol. If true, ACME HTTP-01 solver pods require a PROXY protocol v1 or v2 header on every connection. Only enable this if every connection to the solver pods comes through a proxy that sends the header.</p>
       </td>
     </tr>
   </tbody>
@@ -6624,7 +7280,8 @@ description: >-
         <em>string</em>
       </td>
       <td>
-        <p> apiServerHost is used to override the API server connection address. Deprecated: use <code>kubeConfig</code> instead. </p>
+        <p>apiServerHost is used to override the API server connection address.</p>
+        <p>Deprecated: use <code>kubeConfig</code> instead.</p>
       </td>
     </tr>
     <tr>
@@ -6634,7 +7291,7 @@ description: >-
         <em>float32</em>
       </td>
       <td>
-        <p> Indicates the maximum queries-per-second requests to the Kubernetes apiserver TODO: floats are not recommended. Maybe we should use resource.Quantity? <a href="https://kubernetes.io/docs/reference/kubernetes-api/common-definitions/quantity/">https://kubernetes.io/docs/reference/kubernetes-api/common-definitions/quantity/</a> </p>
+        <p>Indicates the maximum queries-per-second requests to the Kubernetes apiserver TODO: floats are not recommended. Maybe we should use resource.Quantity? <a href="https://kubernetes.io/docs/reference/kubernetes-api/common-definitions/quantity/">https://kubernetes.io/docs/reference/kubernetes-api/common-definitions/quantity/</a></p>
       </td>
     </tr>
     <tr>
@@ -6686,7 +7343,7 @@ description: >-
         <em>[]string</em>
       </td>
       <td>
-        <p> A list of controllers to enable. [&rsquo;<em>&rsquo;] enables all controllers, [&lsquo;foo&rsquo;] enables only the foo controller [&rsquo;</em>&rsquo;, &lsquo;-foo&rsquo;] disables the controller named foo. </p>
+        <p>A list of controllers to enable. [&rsquo;<em>&rsquo;] enables all controllers, [&lsquo;foo&rsquo;] enables only the foo controller [&rsquo;</em>&rsquo;, &lsquo;-foo&rsquo;] disables the controller named foo.</p>
       </td>
     </tr>
     <tr>
@@ -6727,6 +7384,18 @@ description: >-
       </td>
       <td>
         <p>Whether gateway API integration is enabled within cert-manager. The ExperimentalGatewayAPISupport feature gate must also be enabled (default as of 1.15).</p>
+        <p>Deprecated: use GatewayAPIConfig.Enabled instead.</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>enableGatewayAPIListenerSet</code>
+        <br />
+        <em>bool</em>
+      </td>
+      <td>
+        <p>Specifies whether the ListenerSet controller should be enabled with-in cert-manager. This along with ListenerSet feature gate enabled allows the user to consume ListenerSet for self-service TLS.</p>
+        <p>Deprecated: use GatewayAPIConfig.EnableListenerSet instead.</p>
       </td>
     </tr>
     <tr>
@@ -6816,10 +7485,8 @@ description: >-
         <em>k8s.io/component-base/logs/api/v1.LoggingConfiguration</em>
       </td>
       <td>
-        <p>
-          logging configures the logging behaviour of the controller.
-          <a href="https://pkg.go.dev/k8s.io/component-base@v0.27.3/logs/api/v1#LoggingConfiguration">https://pkg.go.dev/k8s.io/component-base@v0.27.3/logs/api/v1#LoggingConfiguration</a>
-        </p>
+        <p>logging configures the logging behaviour of the controller.
+          <a href="https://pkg.go.dev/k8s.io/component-base@v0.27.3/logs/api/v1#LoggingConfiguration">https://pkg.go.dev/k8s.io/component-base@v0.27.3/logs/api/v1#LoggingConfiguration</a></p>
       </td>
     </tr>
     <tr>
@@ -6835,7 +7502,7 @@ description: >-
     </tr>
     <tr>
       <td>
-        <code>ingressShimConfig</code>
+        <code>ingressShimConfig,omitzero</code>
         <br />
         <em>
           <a href="#controller.config.cert-manager.io/v1alpha1.IngressShimConfig">IngressShimConfig</a>
@@ -6847,7 +7514,7 @@ description: >-
     </tr>
     <tr>
       <td>
-        <code>acmeHTTP01Config</code>
+        <code>acmeHTTP01Config,omitzero</code>
         <br />
         <em>
           <a href="#controller.config.cert-manager.io/v1alpha1.ACMEHTTP01Config">ACMEHTTP01Config</a>
@@ -6859,7 +7526,7 @@ description: >-
     </tr>
     <tr>
       <td>
-        <code>acmeDNS01Config</code>
+        <code>acmeDNS01Config,omitzero</code>
         <br />
         <em>
           <a href="#controller.config.cert-manager.io/v1alpha1.ACMEDNS01Config">ACMEDNS01Config</a>
@@ -6869,10 +7536,97 @@ description: >-
         <p>acmeDNS01Config configures the behaviour of the ACME DNS01 challenge solver</p>
       </td>
     </tr>
+    <tr>
+      <td>
+        <code>pemSizeLimitsConfig,omitzero</code>
+        <br />
+        <em>
+          <a href="#controller.config.cert-manager.io/v1alpha1.PEMSizeLimitsConfig">PEMSizeLimitsConfig</a>
+        </em>
+      </td>
+      <td>
+        <p>pemSizeLimitsConfig configures the maximum sizes for PEM-encoded data</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>gatewayAPI,omitzero</code>
+        <br />
+        <em>
+          <a href="#controller.config.cert-manager.io/v1alpha1.GatewayAPIConfig">GatewayAPIConfig</a>
+        </em>
+      </td>
+      <td>
+        <p>gatewayAPI configures the behaviour of the Gateway API integration</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>certificateRequestMinimumBackoffDuration</code>
+        <br />
+        <em>github.com/cert-manager/cert-manager/pkg/apis/config/shared/v1alpha1.Duration</em>
+      </td>
+      <td>
+        <p>certificateRequestMinimumBackoffDuration configures the minimum backoff duration when a certificate request fails (default 1h). The backoff delay starts at this value and is exponentially increased with each consecutive failure, up to the configured maximum backoff duration.</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>certificateRequestMaximumBackoffDuration</code>
+        <br />
+        <em>github.com/cert-manager/cert-manager/pkg/apis/config/shared/v1alpha1.Duration</em>
+      </td>
+      <td>
+        <p>certificateRequestMaximumBackoffDuration configures the maximum backoff duration when a certificate request fails. The backoff delay starts at the minimum backoff duration and is exponentially increased with each consecutive failure, but will never exceed this maximum (default 32h).</p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<h3 id="controller.config.cert-manager.io/v1alpha1.GatewayAPIConfig">GatewayAPIConfig</h3>
+<p>(<em>Appears on:</em> <a href="#controller.config.cert-manager.io/v1alpha1.ControllerConfiguration">ControllerConfiguration</a>)</p>
+<div></div>
+<table>
+  <thead>
+    <tr>
+      <th>Field</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <code>enabled</code>
+        <br />
+        <em>bool</em>
+      </td>
+      <td>
+        <p>Enabled specifies whether Gateway API integration is enabled within cert-manager. The ExperimentalGatewayAPISupport feature gate must also be enabled (default as of 1.15).</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>enableListenerSet</code>
+        <br />
+        <em>bool</em>
+      </td>
+      <td>
+        <p>EnableListenerSet specifies whether the ListenerSet controller should be enabled within cert-manager. This along with the ListenerSet feature gate enabled allows the user to consume ListenerSet for self-service TLS.</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>extraProtocols</code>
+        <br />
+        <em>[]string</em>
+      </td>
+      <td>
+        <p>ExtraProtocols is a list of additional Gateway Listener protocol types that the Gateway API shim should treat as TLS-capable. By default, only HTTPS and TLS protocol types are processed. Each entry must exactly match the protocol string as it appears on the Gateway Listener, e.g. &ldquo;DTLS&rdquo;.</p>
+      </td>
+    </tr>
   </tbody>
 </table>
 <h3 id="controller.config.cert-manager.io/v1alpha1.IngressShimConfig">IngressShimConfig</h3>
-<p> (<em>Appears on:</em> <a href="#controller.config.cert-manager.io/v1alpha1.ControllerConfiguration">ControllerConfiguration</a>) </p>
+<p>(<em>Appears on:</em> <a href="#controller.config.cert-manager.io/v1alpha1.ControllerConfiguration">ControllerConfiguration</a>)</p>
 <div></div>
 <table>
   <thead>
@@ -6935,7 +7689,7 @@ description: >-
   </tbody>
 </table>
 <h3 id="controller.config.cert-manager.io/v1alpha1.LeaderElectionConfig">LeaderElectionConfig</h3>
-<p> (<em>Appears on:</em> <a href="#controller.config.cert-manager.io/v1alpha1.ControllerConfiguration">ControllerConfiguration</a>) </p>
+<p>(<em>Appears on:</em> <a href="#controller.config.cert-manager.io/v1alpha1.ControllerConfiguration">ControllerConfiguration</a>)</p>
 <div></div>
 <table>
   <thead>
@@ -6952,7 +7706,7 @@ description: >-
         <em>github.com/cert-manager/cert-manager/pkg/apis/config/shared/v1alpha1.LeaderElectionConfig</em>
       </td>
       <td>
-        <p> (Members of <code>LeaderElectionConfig</code> are embedded into this type.) </p>
+        <p>(Members of <code>LeaderElectionConfig</code> are embedded into this type.)</p>
       </td>
     </tr>
     <tr>
@@ -6967,57 +7721,9 @@ description: >-
     </tr>
   </tbody>
 </table>
-<hr />
-<h2 id="meta.cert-manager.io/v1">meta.cert-manager.io/v1</h2>
-<div>
-  <p>Package v1 contains meta types for cert-manager APIs</p>
-</div>
-<p>Resource Types:</p>
-<ul></ul>
-<h3 id="meta.cert-manager.io/v1.ConditionStatus"> ConditionStatus (<code>string</code> alias) </h3>
-<p> (<em>Appears on:</em> <a href="#cert-manager.io/v1.CertificateCondition">CertificateCondition</a>, <a href="#cert-manager.io/v1.CertificateRequestCondition">CertificateRequestCondition</a>, <a href="#cert-manager.io/v1.IssuerCondition">IssuerCondition</a>) </p>
-<div>
-  <p>ConditionStatus represents a condition&rsquo;s status.</p>
-</div>
-<table>
-  <thead>
-    <tr>
-      <th>Value</th>
-      <th>Description</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>
-        <p>&#34;False&#34;</p>
-      </td>
-      <td>
-        <p>ConditionFalse represents the fact that a given condition is false</p>
-      </td>
-    </tr>
-    <tr>
-      <td>
-        <p>&#34;True&#34;</p>
-      </td>
-      <td>
-        <p>ConditionTrue represents the fact that a given condition is true</p>
-      </td>
-    </tr>
-    <tr>
-      <td>
-        <p>&#34;Unknown&#34;</p>
-      </td>
-      <td>
-        <p>ConditionUnknown represents the fact that a given condition is unknown</p>
-      </td>
-    </tr>
-  </tbody>
-</table>
-<h3 id="meta.cert-manager.io/v1.LocalObjectReference">LocalObjectReference</h3>
-<p> (<em>Appears on:</em> <a href="#cert-manager.io/v1.VenafiTPP">VenafiTPP</a>, <a href="#meta.cert-manager.io/v1.SecretKeySelector">SecretKeySelector</a>) </p>
-<div>
-  <p>A reference to an object in the same namespace as the referent. If the referent is a cluster-scoped resource (e.g., a ClusterIssuer), the reference instead refers to the resource with the given name in the configured &lsquo;cluster resource namespace&rsquo;, which is set as a flag on the controller component (and defaults to the namespace that cert-manager runs in).</p>
-</div>
+<h3 id="controller.config.cert-manager.io/v1alpha1.PEMSizeLimitsConfig">PEMSizeLimitsConfig</h3>
+<p>(<em>Appears on:</em> <a href="#controller.config.cert-manager.io/v1alpha1.ControllerConfiguration">ControllerConfiguration</a>)</p>
+<div></div>
 <table>
   <thead>
     <tr>
@@ -7028,101 +7734,42 @@ description: >-
   <tbody>
     <tr>
       <td>
-        <code>name</code>
+        <code>maxCertificateSize</code>
         <br />
-        <em>string</em>
+        <em>int32</em>
       </td>
       <td>
-        <p> Name of the resource being referred to. More info: <a href="https://kubernetes.io/docs/concepts/overview/working-with-objects/names/#names">https://kubernetes.io/docs/concepts/overview/working-with-objects/names/#names</a> </p>
+        <p>Maximum size for a single PEM-encoded certificate (in bytes). Defaults to 36500 bytes.</p>
       </td>
     </tr>
-  </tbody>
-</table>
-<h3 id="meta.cert-manager.io/v1.ObjectReference">ObjectReference</h3>
-<p> (<em>Appears on:</em> <a href="#acme.cert-manager.io/v1.ChallengeSpec">ChallengeSpec</a>, <a href="#acme.cert-manager.io/v1.OrderSpec">OrderSpec</a>, <a href="#cert-manager.io/v1.CertificateRequestSpec">CertificateRequestSpec</a>, <a href="#cert-manager.io/v1.CertificateSpec">CertificateSpec</a>) </p>
-<div>
-  <p>ObjectReference is a reference to an object with a given name, kind and group.</p>
-</div>
-<table>
-  <thead>
-    <tr>
-      <th>Field</th>
-      <th>Description</th>
-    </tr>
-  </thead>
-  <tbody>
     <tr>
       <td>
-        <code>name</code>
+        <code>maxPrivateKeySize</code>
         <br />
-        <em>string</em>
+        <em>int32</em>
       </td>
       <td>
-        <p>Name of the resource being referred to.</p>
+        <p>Maximum size for a single PEM-encoded private key (in bytes). Defaults to 13000 bytes.</p>
       </td>
     </tr>
     <tr>
       <td>
-        <code>kind</code>
+        <code>maxChainLength</code>
         <br />
-        <em>string</em>
+        <em>int32</em>
       </td>
       <td>
-        <em>(Optional)</em>
-        <p>Kind of the resource being referred to.</p>
+        <p>Maximum size for a PEM-encoded certificate chain (in bytes). Defaults to 95000 bytes.</p>
       </td>
     </tr>
     <tr>
       <td>
-        <code>group</code>
+        <code>maxBundleSize</code>
         <br />
-        <em>string</em>
+        <em>int32</em>
       </td>
       <td>
-        <em>(Optional)</em>
-        <p>Group of the resource being referred to.</p>
-      </td>
-    </tr>
-  </tbody>
-</table>
-<h3 id="meta.cert-manager.io/v1.SecretKeySelector">SecretKeySelector</h3>
-<p>
-  (<em>Appears on:</em> <a href="#acme.cert-manager.io/v1.ACMEExternalAccountBinding">ACMEExternalAccountBinding</a>, <a href="#acme.cert-manager.io/v1.ACMEIssuer">ACMEIssuer</a>, <a href="#acme.cert-manager.io/v1.ACMEIssuerDNS01ProviderAcmeDNS">ACMEIssuerDNS01ProviderAcmeDNS</a>, <a href="#acme.cert-manager.io/v1.ACMEIssuerDNS01ProviderAkamai">ACMEIssuerDNS01ProviderAkamai</a>, <a href="#acme.cert-manager.io/v1.ACMEIssuerDNS01ProviderAzureDNS">ACMEIssuerDNS01ProviderAzureDNS</a>, <a href="#acme.cert-manager.io/v1.ACMEIssuerDNS01ProviderCloudDNS">ACMEIssuerDNS01ProviderCloudDNS</a>, <a href="#acme.cert-manager.io/v1.ACMEIssuerDNS01ProviderCloudflare">ACMEIssuerDNS01ProviderCloudflare</a>, <a href="#acme.cert-manager.io/v1.ACMEIssuerDNS01ProviderDigitalOcean">ACMEIssuerDNS01ProviderDigitalOcean</a>, <a href="#acme.cert-manager.io/v1.ACMEIssuerDNS01ProviderRFC2136">ACMEIssuerDNS01ProviderRFC2136</a>,
-  <a href="#acme.cert-manager.io/v1.ACMEIssuerDNS01ProviderRoute53">ACMEIssuerDNS01ProviderRoute53</a>, <a href="#cert-manager.io/v1.JKSKeystore">JKSKeystore</a>, <a href="#cert-manager.io/v1.PKCS12Keystore">PKCS12Keystore</a>, <a href="#cert-manager.io/v1.VaultAppRole">VaultAppRole</a>, <a href="#cert-manager.io/v1.VaultAuth">VaultAuth</a>, <a href="#cert-manager.io/v1.VaultIssuer">VaultIssuer</a>, <a href="#cert-manager.io/v1.VaultKubernetesAuth">VaultKubernetesAuth</a>, <a href="#cert-manager.io/v1.VenafiCloud">VenafiCloud</a>, <a href="#cert-manager.io/v1.VenafiTPP">VenafiTPP</a>)
-</p>
-<div>
-  <p> A reference to a specific &lsquo;key&rsquo; within a Secret resource. In some instances, <code>key</code> is a required field. </p>
-</div>
-<table>
-  <thead>
-    <tr>
-      <th>Field</th>
-      <th>Description</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>
-        <code>LocalObjectReference</code>
-        <br />
-        <em>
-          <a href="#meta.cert-manager.io/v1.LocalObjectReference">LocalObjectReference</a>
-        </em>
-      </td>
-      <td>
-        <p> (Members of <code>LocalObjectReference</code> are embedded into this type.) </p>
-        <p>The name of the Secret resource being referred to.</p>
-      </td>
-    </tr>
-    <tr>
-      <td>
-        <code>key</code>
-        <br />
-        <em>string</em>
-      </td>
-      <td>
-        <em>(Optional)</em>
-        <p> The key of the entry in the Secret resource&rsquo;s <code>data</code> field to be used. Some instances of this field may be defaulted, in others it may be required. </p>
+        <p>Maximum size for PEM-encoded certificate bundles (in bytes). Defaults to 330000 bytes.</p>
       </td>
     </tr>
   </tbody>
@@ -7134,6 +7781,59 @@ description: >-
 </div>
 <p>Resource Types:</p>
 <ul></ul>
+<h3 id="webhook.config.cert-manager.io/v1alpha1.PEMSizeLimitsConfig">PEMSizeLimitsConfig</h3>
+<p>(<em>Appears on:</em> <a href="#webhook.config.cert-manager.io/v1alpha1.WebhookConfiguration">WebhookConfiguration</a>)</p>
+<div></div>
+<table>
+  <thead>
+    <tr>
+      <th>Field</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <code>maxCertificateSize</code>
+        <br />
+        <em>int32</em>
+      </td>
+      <td>
+        <p>Maximum size for a single PEM-encoded certificate (in bytes). Defaults to 36500 bytes.</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>maxPrivateKeySize</code>
+        <br />
+        <em>int32</em>
+      </td>
+      <td>
+        <p>Maximum size for a single PEM-encoded private key (in bytes). Defaults to 13000 bytes.</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>maxChainLength</code>
+        <br />
+        <em>int32</em>
+      </td>
+      <td>
+        <p>Maximum size for a PEM-encoded certificate chain (in bytes). Defaults to 95000 bytes.</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>maxBundleSize</code>
+        <br />
+        <em>int32</em>
+      </td>
+      <td>
+        <p>Maximum size for PEM-encoded certificate bundles (in bytes). Defaults to 330000 bytes.</p>
+      </td>
+    </tr>
+  </tbody>
+</table>
 <h3 id="webhook.config.cert-manager.io/v1alpha1.WebhookConfiguration">WebhookConfiguration</h3>
 <div></div>
 <table>
@@ -7191,7 +7891,8 @@ description: >-
         <em>string</em>
       </td>
       <td>
-        <p> apiServerHost is used to override the API server connection address. Deprecated: use <code>kubeConfig</code> instead. </p>
+        <p>apiServerHost is used to override the API server connection address.</p>
+        <p>Deprecated: use <code>kubeConfig</code> instead.</p>
       </td>
     </tr>
     <tr>
@@ -7221,10 +7922,8 @@ description: >-
         <em>k8s.io/component-base/logs/api/v1.LoggingConfiguration</em>
       </td>
       <td>
-        <p>
-          logging configures the logging behaviour of the webhook.
-          <a href="https://pkg.go.dev/k8s.io/component-base@v0.27.3/logs/api/v1#LoggingConfiguration">https://pkg.go.dev/k8s.io/component-base@v0.27.3/logs/api/v1#LoggingConfiguration</a>
-        </p>
+        <p>logging configures the logging behaviour of the webhook.
+          <a href="https://pkg.go.dev/k8s.io/component-base@v0.27.3/logs/api/v1#LoggingConfiguration">https://pkg.go.dev/k8s.io/component-base@v0.27.3/logs/api/v1#LoggingConfiguration</a></p>
       </td>
     </tr>
     <tr>
@@ -7258,9 +7957,49 @@ description: >-
         <p>metricsTLSConfig is used to configure the metrics server TLS settings.</p>
       </td>
     </tr>
+    <tr>
+      <td>
+        <code>enableClientVerification</code>
+        <br />
+        <em>bool</em>
+      </td>
+      <td>
+        <p>EnableClientVerification turns on client verification of requests made to the webhook server</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>clientCAPath</code>
+        <br />
+        <em>string</em>
+      </td>
+      <td>
+        <p>ClientCAPath is the CA certificate name which server used to verify remote(client)&rsquo;s certificate. Defaults to &ldquo;&rdquo;, which means server does not verify client&rsquo;s certificate.</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>clientCertificateSubjects</code>
+        <br />
+        <em>[]string</em>
+      </td>
+      <td>
+        <p>ClientCertificateSubjects is a list of acceptable subject names for client certificates used by the apiserver to contact webhooks. Each entry will be matched against the certificate&rsquo;s CommonName and DNS SubjectAltNames. Multiple values allow zero-downtime rotations.</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>pemSizeLimitsConfig,omitzero</code>
+        <br />
+        <em>
+          <a href="#webhook.config.cert-manager.io/v1alpha1.PEMSizeLimitsConfig">PEMSizeLimitsConfig</a>
+        </em>
+      </td>
+      <td>
+        <p>pemSizeLimitsConfig configures the maximum sizes for PEM-encoded data</p>
+      </td>
+    </tr>
   </tbody>
 </table>
 <hr />
-<p>
-  <em> Generated with <code>gen-crd-api-reference-docs</code> on git commit <code>3ab737e</code>. </em>
-</p>
+<p><em> Generated with <code>gen-crd-api-reference-docs</code> on git commit <code>33474b7</code>. </em></p>

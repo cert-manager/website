@@ -43,7 +43,7 @@ You will see errors like this in the cert-manager controller logs:
 
 > Error presenting challenge: admission webhook `validate.nginx.ingress.kubernetes.io` denied the request: ingress contains invalid paths: path `/.well-known/acme-challenge/oTw4h9_WsobTRn5COTSyaiAx3aWn0M7_aYisoz1gXQw` cannot be used with `pathType` Exact
 
-If you use `ingress-nginx`, choose **one** of the following two options:
+If you use `ingress-nginx`, choose **one** of the following three options:
 
 #### Option 1. Disable the `ACMEHTTP01IngressPathTypeExact` feature in cert-manager
 
@@ -73,6 +73,20 @@ controller:
     # https://github.com/kubernetes/ingress-nginx/issues/11176
     strict-validate-path-type: false
 ```
+
+#### Option 3. Upgrade `ingress-nginx`
+
+This issue is resolved in `ingress-nginx` versions `v1.13.2` and `v1.12.6`, both released on August 29, 2025.
+
+If you are running ingress-nginx `v1.13.2+` or `v1.12.6+`, you do not need to apply the workarounds described above.
+
+See the [fix commit](https://github.com/kubernetes/ingress-nginx/commit/618aae18515213bcf3fb820e6f8c234703d844b2)
+
+#### OpenShift's built-in Ingress-to-Route conversion
+
+This change is also incompatible with OpenShift's built-in router, which is unrelated to the ingress-nginx options above.
+OpenShift's Ingress-to-Route conversion skips rules which use `pathType: Exact`, so the HTTP01 challenge fails with a 503 response.
+See [OpenShift](../../installation/compatibility.md#openshift) on the compatibility page for details and the feature gate to disable.
 
 ### ACME Certificate Profiles
 
@@ -148,7 +162,7 @@ When you upgrade to cert-manager 1.18, all stale `CertificateRequest` resources 
 ### Copy annotations from Ingress or Gateway to the Certificate
 
 We've added a new configuration option to the cert-manager controller: `--extra-certificate-annotations`, which allows you to specify annotation keys to be copied from an Ingress or Gateway resource to the resulting Certificate object.
-Read [Annotated Ingress resource: Copy annotations to the Certificate](../../usage/ingress.md#copy-annotations-to-the-certificate ), and
+Read [Annotated Ingress resource: Copy annotations to the Certificate](../../usage/ingress.md#copying-annotations-to-the-certificate), and
 [Annotated Gateway resource: Copy annotations to the Certificate](../../usage/gateway.md#copy-annotations-to-the-certificate), to learn more.
 
 ## Community
@@ -193,6 +207,87 @@ And finally, thanks to the cert-manager steering committee for their feedback in
 - [@ianarsenault](https://github.com/ianarsenault)
 - [@TrilokGeer](https://github.com/TrilokGeer)
 
+## `v1.18.6`
+
+A simple bug-fix release to address [`CVE-2025-68121`](https://github.com/advisories/GHSA-h355-32pf-p2xm). All users should upgrade.
+
+Note that no efforts were made to patch [`CVE-2026-24051`](https://github.com/advisories/GHSA-9h8m-3fm2-qjrq) - this vulnerability only affects macOS and as such does not affect cert-manager running in Kubernetes clusters.
+
+### Changes by Kind
+
+#### Bug or Regression
+
+- Bump Go to address `CVE-2025-68121` ([#8525](https://github.com/cert-manager/cert-manager/pull/8525), [@SgtCoDFish](https://github.com/SgtCoDFish))
+
+## `v1.18.5`
+
+This release contains three bug fixes, including a fix for the moderate severity DoS issue in [`GHSA-gx3x-vq4p-mhhv`](https://github.com/cert-manager/cert-manager/security/advisories/GHSA-gx3x-vq4p-mhhv).
+
+All users should upgrade to the latest release. Thanks to Oleh Konko for reporting the issue!
+
+### Changes by Kind
+
+#### Bug or Regression
+
+- Fixed an infinite re-issuance loop that could occur when an issuer returns a certificate with a public key that doesn't match the CSR. The issuing controller now validates the certificate before storing it and fails with backoff on mismatch. ([#8414](https://github.com/cert-manager/cert-manager/pull/8414), [@cert-manager-bot](https://github.com/cert-manager-bot))
+- Fixed an issue where HTTP-01 challenges failed when the Host header contains an IPv6 address. This means that users can now issue IP address certificates for IPv6 address subjects. ([#8437](https://github.com/cert-manager/cert-manager/pull/8437), [@cert-manager-bot](https://github.com/cert-manager-bot))
+- Security (MODERATE): Fix a potential panic in the cert-manager controller when a DNS response in an unexpected order was cached. If an attacker was able to modify DNS responses (or if they controlled the DNS server) it was possible to cause denial of service for the cert-manager controller. ([#8467](https://github.com/cert-manager/cert-manager/pull/8467), [@SgtCoDFish](https://github.com/SgtCoDFish))
+
+#### Other (Cleanup or Flake)
+
+- Bump go to 1.24.12 ([#8460](https://github.com/cert-manager/cert-manager/pull/8460), [@SgtCoDFish](https://github.com/SgtCoDFish))
+
+## `v1.18.4`
+
+We updated Go to fix some vulnerabilities in the Go standard library.
+
+Changes since `v1.18.3`:
+
+### Bug or Regression
+
+- Address false positive vulnerabilities `CVE-2025-47914` and `CVE-2025-58181` which were reported by Trivy. ([`#8282`](https://github.com/cert-manager/cert-manager/pull/8282), [`@SgtCoDFish`](https://github.com/SgtCoDFish))
+- Update Go to `v1.24.11` to fix `CVE-2025-61727` and `CVE-2025-61729` ([`#8295`](https://github.com/cert-manager/cert-manager/pull/8295), [`@wallrj-cyberark`](https://github.com/wallrj-cyberark))
+
+### Other (Cleanup or Flake)
+
+- Update cert-manager's ACME client, forked from `golang/x/crypto` ([`#8271`](https://github.com/cert-manager/cert-manager/pull/8271), [`@SgtCoDFish`](https://github.com/SgtCoDFish))
+- Updated Debian 12 distroless base images ([`#8328`](https://github.com/cert-manager/cert-manager/pull/8328), [`@wallrj-cyberark`](https://github.com/wallrj-cyberark))
+
+## `v1.18.3`
+
+We fixed a bug which caused certificates to be re-issued unexpectedly, if the
+`issuerRef` kind or group was changed to one of the "runtime" default values.
+We increased the size limit when parsing PEM certificate chains to handle leaf
+certificates with large numbers of DNS named or other identities.
+We upgraded Go to `1.24.9` to fix various non-critical security vulnerabilities.
+
+Changes since `v1.18.2`:
+
+### Bug or Regression
+
+- BUGFIX: in case kind or group in the `issuerRef` of a Certificate was omitted, upgrading to `1.19.x` incorrectly caused the certificate to be renewed ([`#8174`](https://github.com/cert-manager/cert-manager/pull/8174), [`@cert-manager-bot`](https://github.com/cert-manager-bot))
+- Bump Go to `1.24.9`. Fixes the following vulnerabilities: `CVE-2025-61724`, `CVE-2025-58187`, `CVE-2025-47912`, `CVE-2025-58183`, `CVE-2025-61723`, `CVE-2025-58186`, `CVE-2025-58185`, `CVE-2025-58188`, `CVE-2025-61725` ([`#8176`](https://github.com/cert-manager/cert-manager/pull/8176), [`@wallrj-cyberark`](https://github.com/wallrj-cyberark))
+- Increase maximum sizes of PEM certificates and chains which can be parsed in cert-manager, to handle leaf certificates with large numbers of DNS names or other identities ([`#7966`](https://github.com/cert-manager/cert-manager/pull/7966), [`@cert-manager-bot`](https://github.com/cert-manager-bot))
+
+### Other (Cleanup or Flake)
+
+- Improve error messages when certificates, CRLs or private keys fail admission due to malformed or missing PEM data ([`#7964`](https://github.com/cert-manager/cert-manager/pull/7964), [`@cert-manager-bot`](https://github.com/cert-manager-bot))
+- Upgrades Go to `v1.24.6` ([`#7974`](https://github.com/cert-manager/cert-manager/pull/7974), [`@SgtCoDFish`](https://github.com/SgtCoDFish))
+
+## `v1.18.2`
+
+We fixed a bug in the CSR's name constraints construction (only applies if you have enabled the `NameConstraints` feature gate).
+We dropped the new `global.rbac.disableHTTPChallengesRole` Helm option due to a bug we found, this feature will be released in `v1.19` instead.
+
+Changes since `v1.18.1`:
+
+### Bug or Regression
+
+- BUGFIX: permitted URI domains were incorrectly used to set the excluded URI domains in the CSR's name constraints ([`#7833`][#7833])
+- Reverted adding the `global.rbac.disableHTTPChallengesRole` Helm option. ([`#7837`][#7837])
+
+[#7833]: https://github.com/cert-manager/cert-manager/issues/7833
+[#7837]: https://github.com/cert-manager/cert-manager/issues/7837
 
 ## `v1.18.1`
 

@@ -13,7 +13,7 @@ and how to deploy an HTTPS web server and make it available on the Internet.
 You will learn how to configure cert-manager to get a signed certificate from Let's Encrypt,
 which will allow clients to connect to your HTTPS website securely.
 You will configure cert-manager to use the [Let's Encrypt DNS-01 challenge protocol](https://letsencrypt.org/docs/challenge-types/#dns-01-challenge) with AWS Route53 DNS.
-You will authenticate to Route53 using a [dedicated Kubernetes ServiceAccount token](../../configuration/acme/dns01/route53.md#referencing-your-own-serviceaccount-within-in-an-issuer-or-clusterissuer).
+You will authenticate to Route53 using a [dedicated Kubernetes ServiceAccount token](../../configuration/acme/dns01/route53.md#iam-role-with-dedicated-kubernetes-serviceaccount).
 
 # Part 1
 
@@ -162,8 +162,7 @@ Now you can install and configure cert-manager.
 Install cert-manager using `helm` as follows:
 
 ```bash
-helm install cert-manager cert-manager \
-  --repo https://charts.jetstack.io \
+helm install cert-manager oci://quay.io/jetstack/charts/cert-manager \
   --namespace cert-manager \
   --create-namespace \
   --set crds.enabled=true
@@ -514,7 +513,8 @@ Status:
 > ℹ️ Let's Encrypt uses the Automatic Certificate Management Environment (ACME) protocol
 > which is why the configuration above is under a key called `acme`.
 >
-> ℹ️ The email address is only used by Let's Encrypt to remind you to renew the certificate after 30 days before expiry. You will only receive this email if something goes wrong when renewing the certificate with cert-manager.
+> ℹ️ Let's Encrypt [ended certificate expiration emails](https://letsencrypt.org/2025/06/26/expiration-notification-service-has-ended) on June 4, 2025.
+> Set up separate certificate monitoring if you need expiration alerts.
 >
 > ℹ️ The Let's Encrypt production issuer has [very strict rate limits](https://letsencrypt.org/docs/rate-limits/).
 > When you're experimenting and learning, it can be very easy to hit those limits. Because of that risk,

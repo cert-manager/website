@@ -3,6 +3,12 @@ title: "Securing Ingresses with ZeroSSL"
 linkTitle: "Securing Ingresses with ZeroSSL"
 ---
 
+> **Warning:** ingress-nginx was retired in March 2026 and no longer receives
+> bug fixes or security patches. Not recommended for new deployments.
+> For new clusters, use the [Gateway API](../../usage/gateway.md) instead. See
+> [Ingress-nginx End-of-Life: What cert-manager Supports Today and What's Coming](/announcements/2025/11/26/ingress-nginx-eol-and-gateway-api)
+> for migration guidance.
+
 # The ZeroSSL
 
 This guide walks you through how to secure a Kubernetes [Ingress](https://kubernetes.io/docs/concepts/services-networking/ingress/) resource using the ZeroSSL Issuer type.
@@ -47,7 +53,7 @@ crds:
 
 Install it using helm:
 ```
-helm upgrade  --install --namespace cert-manager  --version [[VAR::cert_manager_latest_version]] cert-manager jetstack/cert-manager -f values.yaml 
+helm upgrade  --install --namespace cert-manager  --version [[VAR::cert_manager_latest_version]] cert-manager oci://quay.io/jetstack/charts/cert-manager -f values.yaml 
 ```
 
 ## Configure your DNS records
@@ -101,7 +107,7 @@ spec:
     privateKeySecretRef:
       name: zerossl-prod
 
-    # for each cert-manager new EAB credencials are required
+    # for each cert-manager new EAB credentials are required
     externalAccountBinding:
       keyID: YOUR_ZEROSSL_EAB_KEY_ID
       keySecretRef:

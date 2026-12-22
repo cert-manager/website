@@ -25,13 +25,13 @@ function Home({ router }) {
         description: page.description
       }}
     />
-    <div className="bg-gray-1 relative overflow-x-hidden pb-117px">
+    <div className="bg-gray-1 relative overflow-x-hidden pb-[117px]">
       <Hero
         heading={page.hero.heading}
         description={page.hero.description}
         image={page.hero.image}
       />
-      <div className="hidden lg:block absolute top-600px right-0 z-0">
+      <div className="hidden lg:block absolute top-[600px] right-0 z-0">
         <CirclesBackground />
       </div>
       <div className="relative z-100">
@@ -40,21 +40,22 @@ function Home({ router }) {
           <CtasRow className="my-8 lg:my-12" ctas={page.topCta.ctas} />
           <div className="mb-16 lg:mt-20 max-w-3xl mx-auto">
             <Image
-              src="images/cert-manager-diagram.svg"
+              src="/images/cert-manager-diagram.svg"
               alt="Cert Manager"
               width={756}
-              height={518}
-              layout="responsive"
+              height={529}
+              sizes="100vw"
+              style={{ width: '100%', height: 'auto' }}
+              priority
             />
           </div>
           <Card className="mb-10 pt-7 pb-8 px-8 text-center md:flex md:gap-10 md:items-center md:text-left md:py-6 lg:px-12">
-            <div className="flex-shrink-0">
+            <div className="shrink-0">
               <Image
                 src={page.certManager.image.src}
                 alt={page.certManager.image.alt}
                 width={141}
-                height={136}
-                layout="fixed"
+                height={141}
               />
             </div>
             <p className="font-semibold text-lg mt-8 md:mt-0">
@@ -71,7 +72,6 @@ function Home({ router }) {
                 alt="cloud native computing foundation logo"
                 width={283}
                 height={81}
-                layout="fixed"
               />
             </div>
             <div className="pt-9 text-lg md:pt-0 md:pl-14">
@@ -86,11 +86,11 @@ function Home({ router }) {
 
                 </Link>
                 <span className="block mt-5">
-                  It was proudly &nbsp;
-                  <Link href="https://www.jetstack.io/blog/cert-manager-cncf/" target="_blank">
-                    donated
+                  It was proudly donated to the CNCF in 2020, and is now a{' '}
+                  <Link href="/announcements/2024/11/12/cert-manager-graduation">
+                    CNCF Graduated project
                   </Link>
-                  &nbsp; to CNCF in 2020.
+                  .
                 </span>
               </p>
             </div>

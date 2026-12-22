@@ -6,8 +6,8 @@ description: 'cert-manager usage: Kubernetes CertificateSigningRequest resources
 > **apiVersion:** certificates.k8s.io/v1  
 > **kind:** CertificateSigningRequest
 
-<div style={{textAlign: "center"}}>
-<object data="/images/request-certificate-overview/request-certificate-csr.svg"></object>
+<div class="text-center">
+<object class="inline" data="/images/request-certificate-overview/request-certificate-csr.svg"></object>
 </div>
 
 Kubernetes has an in-built
@@ -30,7 +30,7 @@ either an [Issuer or ClusterIssuer](../configuration/README.md).
 This feature is currently in an _experimental_ state, and its behavior is
 subject to change in further releases.
 
-<div className="warning">
+:::warning
 
 ⛔️ This feature is only enabled by adding it to the `--feature-gates` flag on
 the cert-manager controller:
@@ -43,7 +43,7 @@ Which can be added using Helm:
 
 ```bash
 $ helm install \
-  cert-manager jetstack/cert-manager \
+  cert-manager oci://quay.io/jetstack/charts/cert-manager \
   --namespace cert-manager \
   --create-namespace \
   --set featureGates="ExperimentalCertificateSigningRequestControllers=true" \
@@ -58,8 +58,19 @@ $ helm install \
 > the [Kubernetes documentation](https://kubernetes.io/docs/reference/access-authn-authz/certificate-signing-requests/#request-signing-process)
 > for the request process of CertificateSigningRequests.
 
+:::
 
-</div>
+#### ML-DSA (post-quantum) requests
+
+The SelfSigned and CA signers can sign CertificateSigningRequests with an
+ML-DSA public key if the cert-manager controller has both the
+`ExperimentalCertificateSigningRequestControllers` and the alpha
+`MLDSAPrivateKeys` feature gates enabled. However, the Kubernetes API server
+rejects ML-DSA CertificateSigningRequests unless it's built with Go 1.27 or later,
+which Kubernetes v1.37 and earlier aren't. The signers also refuse to sign an ML-DSA
+request whose `spec.usages` includes a usage that ML-DSA keys can't have, such as
+`key encipherment`. See
+[Post-quantum certificates (ML-DSA)](./post-quantum.md#kubernetes-certificatesigningrequests).
 
 
 ## Signer Name
@@ -127,7 +138,7 @@ Requester annotations:
 - `experimental.cert-manager.io/request-duration`: **Set by the requester**. Accepts
     a [Go time duration](https://golang.org/pkg/time/#ParseDuration) string
     specifying the requested certificate duration. Defaults to 90 days. Some
-    signers such as Venafi or ACME typically _do not_ allow requesting a
+    signers such as CyberArk or ACME typically _do not_ allow requesting a
     duration.
 
 - `experimental.cert-manager.io/request-is-ca`: **Set by the requester**. If set to
@@ -140,10 +151,9 @@ Requester annotations:
     request.
 
 - `venafi.experimental.cert-manager.io/custom-fields`: **Set by the
-    requester**. Optional for only the Venafi signer. Used for adding custom
-    fields to the Venafi request. This will only work with Venafi TPP `v19.3`
-    and higher. The value is a JSON array with objects containing the name and
-    value keys, for example:
+    requester**. Optional for only the CyberArk signer. Used for adding custom
+    fields to the CyberArk request. The value is a JSON array with objects containing
+    the name and value keys, for example:
     ```
     venafi.experimental.cert-manager.io/custom-fields: |-
       [
@@ -155,8 +165,8 @@ Requester annotations:
 Signer annotations:
 
 - `venafi.experimental.cert-manager.io/pickup-id`: **Set by the signer**. Only
-    used for the Venafi signer. Used to record the Venafi Pickup ID of a
-    certificate signing request that has been submitted to the Venafi API for
+    used for the CyberArk signer. Used to record the Pickup ID of a
+    certificate signing request that has been submitted to the CyberArk API for
     collection during issuance.
 
 ## Usage
@@ -174,4 +184,4 @@ $ kubectl certificate approve <name>
 
 ## Inner workings diagram for developers
 
-<object data="/images/request-certificate-debug/certificate-signing-request-flow.svg"></object>
+<object class="inline" data="/images/request-certificate-debug/certificate-signing-request-flow.svg"></object>

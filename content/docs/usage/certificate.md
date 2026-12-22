@@ -6,8 +6,8 @@ description: 'cert-manager usage: Certificates'
 > **apiVersion:** cert-manager.io/v1<br/>
 > **kind:** Certificate
 
-<div style={{textAlign: "center"}}>
-<object data="/images/request-certificate-overview/request-certificate-cert.svg"></object>
+<div class="text-center">
+<object class="inline" data="/images/request-certificate-overview/request-certificate-cert.svg"></object>
 </div>
 
 In cert-manager, the `Certificate` resource represents a human readable definition
@@ -50,7 +50,7 @@ spec:
   # copied to the Secret named example-com-tls. These labels and annotations will
   # be re-reconciled if the Certificate's secretTemplate changes. secretTemplate
   # is also enforced, so relevant label and annotation changes on the Secret by a
-  # third party will be overwriten by cert-manager to match the secretTemplate.
+  # third party will be overwritten by cert-manager to match the secretTemplate.
   secretTemplate:
     annotations:
       my-secret-annotation-1: "foo"
@@ -194,10 +194,17 @@ cert-manager will attempt to honor this request, some issuers will remove, add
 defaults, or otherwise completely ignore the request.
 The `CA` and `SelfSigned` `Issuer` will always return certificates matching the usages you have requested.
 
-Unless any number of usages has been set, cert-manager will set the default
-requested usages of `digital signature`, `key encipherment`, and `server auth`.
+If `spec.usages` is unset, cert-manager requests `digital signature` and
+`key encipherment` for RSA keys, and `digital signature` only for ECDSA,
+Ed25519 and ML-DSA keys. cert-manager v1.21 and earlier also requested
+`key encipherment` for ECDSA and Ed25519 keys.
 cert-manager will not attempt to request a new certificate if the current
 certificate does not match the current key usage set.
+
+For [ML-DSA (post-quantum) private keys](./post-quantum.md), the default is
+`digital signature` only (plus `cert sign` for CA certificates), and the usages
+`key encipherment`, `data encipherment`, `key agreement`, `encipher only` and
+`decipher only` aren't allowed.
 
 An exhaustive list of supported key usages can be found in the [API reference
 documentation](../reference/api-docs.md#cert-manager.io/v1.KeyUsage).
@@ -300,7 +307,7 @@ spec:
     permitted:
       dnsDomains: ["example1.com", "example2.com"]
       ipRanges: ["10.10.0.0/16"]
-      emailAddress: ["example@example.org"]
+      emailAddresses: ["example@example.org"]
     excluded:
       ipRanges: ["10.10.0.0/24"]
 ```
@@ -322,6 +329,147 @@ It is also required that `spec.duration` > `spec.renewBefore`.
 
 Once an X.509 certificate has been issued, cert-manager will calculate the renewal time for the `Certificate`. By default this will be 2/3 through the X.509 certificate's duration. If `spec.renewBefore` or `spec.renewBeforePercentage` has been set, it will be the effective `spec.renewBefore` amount of time before expiry. cert-manager will set `Certificate`'s `status.RenewalTime` to the time when the renewal will be attempted.
 
+### Renewal policies and renewal windows
+
+In addition to `spec.renewBefore` and `spec.renewBeforePercentage`, cert-manager supports
+configuring *when* renewal is allowed to happen by using `spec.renewal`.
+
+This is useful when you want certificate renewals to happen only during approved maintenance
+periods, business hours, or other time windows.
+
+#### Overview
+
+The `spec.renewal` field supports two policies:
+
+- `RenewBefore`: cert-manager renews the certificate according to the normal renewal time
+  calculation, while also respecting any configured renewal windows.
+- `Disabled`: disables automatic renewal for the `Certificate`.
+
+A renewal window is defined by:
+
+- `cron`: a `cron` expression describing when a window starts. This uses a standard 5 field `cron` expression as shown below:
+    ```markdown
+    * * * * *
+    | | | | |
+    | | | | day of week (0-6)
+    | | | month (1-12)
+    | | day of month (1-31)
+    | hour (0-23)
+    minute (0-59)
+    ```
+   For example:
+   - `0 0 * * *` - everyday at `00:00`.
+   - `0 2 * * 1-5` - at `02:00` only on weekdays.
+- `windowDuration`: how long that window stays open.
+- `timezone`: an optional IANA timezone such as `America/Denver`. If omitted, UTC is used.
+
+```yaml
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: example-com
+  namespace: sandbox
+spec:
+  secretName: example-com-tls
+  dnsNames:
+    - example.com
+  issuerRef:
+    name: ca-issuer
+    kind: Issuer
+
+  duration: 2160h # 90d
+  renewBefore: 360h # 15d
+
+  renewal:
+    policy: RenewBefore
+    windows:
+      - cron: "0 2 * * 1-5"
+        timezone: America/Denver
+        windowDuration: 2h
+```
+
+In the above example, cert-manager calculates the certificate's normal renewal time using
+renewBefore. Renewal is then attempted in the next matching renewal window.
+
+#### How renewal windows work
+
+cert-manager first calculates the certificate's renewal time in the usual way:
+
+- by default, at 2/3 of the issued certificate's lifetime
+- or using `spec.renewBefore`
+- or using `spec.renewBeforePercentage`
+
+If `spec.renewal.windows` is configured, cert-manager will only renew the certificate during
+one of the matching windows. Each window starts at the time matched by `cron` and remains open
+for `windowDuration`.
+
+If multiple windows are configured, renewal may happen in any matching window that occurs after
+the calculated renewal time and before the certificate expires.
+
+#### Disabling automatic renewal
+
+To disable automatic renewal for a certificate, set `spec.renewal.policy` to `Disabled`.
+
+> Note: Renewal windows do not replace `renewBefore` or `renewBeforePercentage`;
+> they further restrict when renewal is allowed to happen.
+> Care should be taken to ensure that there is at least one valid renewal window between the
+> calculated renewal time and the certificate's expiry. If no valid window exists, cert-manager
+> cannot calculate a renewal time and the Certificate status will report an error. However, the renewal
+> will still happen at the calculated `desiredRenewalTime` using the `spec.renewBefore`/ `spec.renewBeforePercentage` fields.
+> This behavior is intentional and is done to avoid certificates from expiring due to window misconfiguration.
+
+#### Realistic scenarios
+
+**Renewing outside business hours:** Renewing a certificate is not always a zero-downtime
+event. Some applications cannot reload a certificate without a restart, and tools such as
+[Stakater Reloader](https://github.com/stakater/Reloader) or the
+[Strimzi](https://strimzi.io/) Kafka operator react to a renewed certificate Secret by
+restarting or rolling the workload that uses it — so whenever renewal happens, so does the
+disruption. This was the original motivation for renewal windows
+([#6754](https://github.com/cert-manager/cert-manager/issues/6754)), which describes a
+renewal at `3:15pm` on a Friday rolling a production Kafka cluster at peak load. The example
+in the overview above addresses exactly this: renewal — and the restart it triggers — can
+only begin at `02:00` on a weekday, when traffic is at its lowest.
+
+**Renewing during staffed hours:** The opposite preference is just as valid: renew while
+engineers are at their desks, so that a failed renewal or a bad rollout is noticed and fixed
+during the working day rather than paging someone at night. This mirrors the preferred
+maintenance windows offered by managed services such as Amazon RDS and Google Kubernetes
+Engine:
+
+```yaml
+spec:
+  renewal:
+    policy: RenewBefore
+    windows:
+      - cron: "0 9 * * 1-4" # 09:00, Monday to Thursday
+        timezone: Europe/London
+        windowDuration: 7h
+```
+
+> Note: schedule windows to recur comfortably more often than the effective `renewBefore`
+> period, so that at least one window always opens between the calculated renewal time and
+> expiry. Daily or weekly windows work well with the default 30 days of renewal slack; a
+> monthly window leaves no margin. Renewal windows express a preference, not a guarantee:
+> as described above, if no valid window exists before expiry, cert-manager renews at the
+> calculated renewal time anyway rather than let the certificate expire.
+
+**Manually-managed root and intermediate CAs:** A root or long-lived intermediate CA certificate
+is sometimes deliberately excluded from automated rotation because reissuing it requires an
+offline key ceremony, updating distributed trust bundles across many clusters, or other manual
+coordination that cert-manager cannot perform on its own. Setting `policy: Disabled` documents
+that intent directly on the resource and prevents cert-manager from renewing it automatically.
+(Reissuance can still be triggered by the user actions described below, such as editing the
+certificate spec or deleting the Secret.)
+
+```yaml
+spec:
+  isCA: true
+  duration: 87600h # 10y
+  renewal:
+    policy: Disabled
+```
+
 <a id="non-renewal-reissuance"></a>
 <a id="actions-triggering-private-key-rotation"></a>
 ### Reissuance triggered by user actions
@@ -338,7 +486,7 @@ A certificate object is reissued under the following circumstances:
   ```
   Note that the above command requires [cmctl](../reference/cmctl.md#renew).
 
-<div className="warning">
+:::warning
 
 **❌** Deleting the Secret resource associated with a Certificate resource is
 **not a recommended solution** for manually rotating the private key. The
@@ -350,7 +498,7 @@ of the Certificate resource with the following command (requires
 cmctl renew cert-1
 ```
 
-</div>
+:::
 
 <a id="temporary-certificates-whilst-issuing"></a>
 ## Issuance behavior: Temporary Certificates while Issuing
@@ -386,7 +534,7 @@ Adding the following annotation on an ingress will automatically set "issue-temp
 > the private key **is not** rotated automatically.
 
 With the setting `rotationPolicy: Always`, the private key Secret associated with a Certificate
-object can be configured to be rotated as soon as an the Certificate is reissued (see
+object can be configured to be rotated as soon as the Certificate is reissued (see
 [Issuance triggers](#issuance-triggers)).
 
 With `rotationPolicy: Always`, cert-manager waits until the Certificate
@@ -401,19 +549,19 @@ If your application only loads the private key and signed certificate once
 at start up, the new certificate won't immediately be served by your
 application, and you will want to either manually restart your pod with
 `kubectl rollout restart`, or automate the action by running
-[wave](https://github.com/wave-k8s/wave). Wave is a Secret controller that
+[Reloader](https://docs.stakater.com/reloader/). Reloader is a Secret controller that
 makes sure deployments get restarted whenever a mounted Secret changes.
 
-<div className="alert">
+:::danger
 
 Re-use of private keys
 
-Some issuers, like the built-in [Venafi
+Some issuers, like the built-in [CyberArk
 issuer](../configuration/venafi.md), may disallow re-using private keys.
 If this is the case, you must explicitly configure the `rotationPolicy:
 Always` setting for each of your Certificate objects accordingly.
 
-</div>
+:::
 
 In the following example, the certificate has been set with
 `rotationPolicy: Always`:
@@ -448,7 +596,7 @@ above). Note that if the private key secret already exists when creating the
 certificate object, the existing private key will not be used, since the
 rotation mechanism also includes the initial issuance.
 
-<div className="info">
+:::info
 
 👉 We recommend that you configure `rotationPolicy: Always` on your Certificate
 resources. Rotating both the certificate and the private key simultaneously
@@ -458,7 +606,7 @@ the private key rotation can be done in case of emergency. More generally, it is
 a good practice to be rotating the keys as often as possible, reducing the risk
 associated with compromised keys.
 
-</div>
+:::
 
 ## Cleaning up Secrets when Certificates are deleted
 
@@ -470,6 +618,6 @@ If you would prefer the `Secret` to be deleted automatically when the `Certifica
 
 ## Inner workings diagram for developers
 
-<object data="/images/request-certificate-debug/certificate-flow.svg"></object>
+<object class="inline" data="/images/request-certificate-debug/certificate-flow.svg"></object>
 
 [1] https://cert-manager.io/docs/usage/certificaterequest

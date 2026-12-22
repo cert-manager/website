@@ -21,15 +21,14 @@ should be stable enough to run.
 
 | Release  | Release Date | End of Life     | [Supported Kubernetes / OpenShift Versions][s] | [Tested Kubernetes Versions][test] |
 |:--------:|:------------:|:---------------:|:----------------------------------------------:|:----------------------------------:|
-| [1.18][] | Jun 10, 2025 | Release of 1.20 | 1.29 → 1.33   /   4.16 → 4.18                  | 1.29 → 1.33                        |
-| [1.17][] | Feb 03, 2025 | Release of 1.19 | 1.29 → 1.33   /   4.16 → 4.18                  | 1.29 → 1.32                        |
-
+| [1.22][] | Dec 17, 2026 | Release of 1.24 | 1.34 → 1.38 / 4.21 → 5.0                       | 1.34 → 1.37                        |
+| [1.21][] | Jul 08, 2026 | Release of 1.23 | 1.33 → 1.36 / 4.20 → 5.0                       | 1.33 → 1.36                        |
 
 ## Upcoming releases
 
 | Release  | Release Date | End of Life     | [Supported Kubernetes / OpenShift Versions][s] | [Tested Kubernetes Versions][test] |
 |:--------:|:------------:|:---------------:|:----------------------------------------------:|:----------------------------------:|
-| [1.19][] | Oct 7, 2025  | Release of 1.21 | 1.29 → 1.33 / 4.16 → 4.18                      | 1.30 → 1.33                        |
+| 1.23     | ~Apr 2027    | Release of 1.25 | TBD                                            | TBD                                |
 
 Dates in the future are not firm commitments and are subject to change.
 
@@ -49,9 +48,9 @@ Some vendors provide long term support releases commercially; the following LTS 
 
 | Release      | Vendor       | End of Life    |
 |:------------:|:------------:|:--------------:|
-| 1.17 LTS     | [CyberArk][] | Feb 03 2027    |
+| 1.17 LTS     | [Palo Alto Networks][] | Feb 03 2027    |
 
-[CyberArk]: https://docs.venafi.cloud/vaas/k8s-components/c-cm-releases/#cert-manager-long-term-support-lts-releases
+[Palo Alto Networks]: https://docs.venafi.cloud/vaas/k8s-components/c-cm-releases/#cert-manager-long-term-support-lts-releases
 
 (To add a release to this list, raise a PR and reach out on Slack)
 
@@ -223,15 +222,15 @@ newer Kubernetes features.
 The table below lists the major Kubernetes distributions we check. In parentheses next to each release is the <abbr title="End-of-life">EOL</abbr>
 for that release. EOL dates often change throughout the lifecycle of a release.
 
-The "Oldest Kubernetes Release" is the oldest release we deemed relevant to the next cert-manager release, as of 2025-06-10
+The "Oldest Kubernetes Release" is the oldest release we deemed relevant to the next cert-manager release, as of 2026-03-10
 
-| Vendor                | Oldest K8s Release    | Other Kubernetes Releases                                           |
-|:---------------------:|:---------------------:|---------------------------------------------------------------------|
-| [EKS][eks]            | 1.30 (Jul 2025)       | 1.31 (Nov 2025), 1.32 (Mar 2026), 1.33 (Jul 2026)                   |
-| [GKE][gke]            | 1.30 (Jul 2025)       | 1.31 (Jan 2026), 1.32 (Apr 2026)                                    |
-| [AKS][aks]            | 1.30 (Jul 2025)       | 1.31 (Nov 2025), 1.32 (Mar 2026), 1.33 (May 2026)                   |
-| [OpenShift 4][os]     | 1.28 (4.15, Aug 2025) | 1.29 (4.16, Dec 2025), 1.30 (4.17, Apr 2026), 1.31 (4.18, Aug 2026) |
-| [OpenShift 4 EUS][os] | 1.27 (4.14, Oct 2025) | 1.29 (4.16, Jun 2026), 1.31 (4.18, Feb 2027)                        |
+| Vendor                | Oldest K8s Release  | Other Kubernetes Releases                                     |
+|:---------------------:|:-------------------:|---------------------------------------------------------------|
+| [EKS][eks]            | 1.32 (Mar 2026)     | 1.33 (Jul 2026), 1.34 (Dec 2026)                              |
+| [GKE][gke]            | 1.32 (Apr 2026)     | 1.33 (Aug 2026), 1.34 (Oct 2026)                              |
+| [AKS][aks]            | 1.32 (Mar 2026)     | 1.33 (Jun 2026), 1.34 (Nov 2026)                              |
+| [OpenShift 4][os]     | 1.30 (4.17, Apr 26) | 1.31 (4.18, Aug 26), 1.32 (4.19, Dec 26), 1.33 (4.20, Apr 27) |
+| [OpenShift 4 EUS][os] | 1.29 (4.16, Jun 26) | 1.31 (4.18, Feb 27), 1.33 (4.20, Oct 28)                      |
 
 [eks]: https://endoflife.date/amazon-eks
 [gke]: https://endoflife.date/google-kubernetes-engine
@@ -240,26 +239,24 @@ The "Oldest Kubernetes Release" is the oldest release we deemed relevant to the 
 
 ### OpenShift
 
-cert-manager supports OpenShift 4 based on the version of Kubernetes
-that each release maps to.
+cert-manager supports OpenShift 4 and OpenShift 5 based on the version of Kubernetes
+that each release maps to. OpenShift 5.0 follows OpenShift 4.22.
 
 For convenience, the following table shows these version mappings:
 
 | OpenShift versions | Kubernetes version |
 |:------------------:|--------------------|
+| 5.0                | 1.36               |
+| 4.22, 4.22 EUS     | 1.35               |
+| 4.21               | 1.34               |
+| 4.20, 4.20 EUS     | 1.33               |
+| 4.19               | 1.32               |
 | 4.18, 4.18 EUS     | 1.31               |
 | 4.17               | 1.30               |
 | 4.16, 4.16 EUS     | 1.29               |
-| 4.15               | 1.28               |
-| 4.14, 4.14 EUS     | 1.27               |
-| 4.13               | 1.26               |
-| 4.12, 4.12 EUS     | 1.25               |
-| 4.11               | 1.24               |
-| 4.10, 4.10 EUS     | 1.23               |
-| 4.9                | 1.22               |
 
-Note that some OpenShift versions listed above may be predicted, since an updated version of OpenShift may
-not yet be available for the latest Kubernetes releases.
+The supported releases table lists only OpenShift versions which have been released. An OpenShift version
+may not yet be available for the latest Kubernetes releases that cert-manager supports.
 
 The last version of cert-manager to support OpenShift 3 was cert-manager 1.2, which is
 no longer maintained.
@@ -308,6 +305,10 @@ are no longer supported.
 
 | Release      | Release Date | EOL          | Compatible Kubernetes versions | Compatible OpenShift versions |
 |--------------|:------------:|:------------:|:------------------------------:|:-----------------------------:|
+| [1.20][]     | Mar 10, 2026 | Dec 17, 2026 | 1.32 → 1.35                    | 4.19 → 4.21                   |
+| [1.19][]     | Oct 07, 2025 | Jul 08, 2026 | 1.31 → 1.35                    | 4.18 → 4.20                   |
+| [1.18][]     | Jun 10, 2025 | Mar 10, 2026 | 1.29 → 1.33                    | 4.16 → 4.20                   |
+| [1.17][]     | Feb 03, 2025 | Oct 07, 2025 | 1.29 → 1.33                    | 4.16 → 4.20                   |
 | [1.16][]     | Oct 03, 2024 | Jun 10, 2025 | 1.25 → 1.32                    | 4.14 → 4.17                   |
 | [1.15][]     | Jun 05, 2024 | Feb 03, 2025 | 1.25 → 1.32                    | 4.12 → 4.16                   |
 | [1.14][]     | Feb 03, 2024 | Oct 03, 2024 | 1.24 → 1.31                    | 4.11 → 4.16                   |
@@ -333,11 +334,14 @@ are no longer supported.
 | [0.11][]     | Oct 10, 2019 | Jan 21, 2020 | 1.9 → 1.21                     | 3.09 → 4.7                    |
 
 
-NB: cert-manager 1.12 was a public Long Term Support (LTS) release sponsored by [Venafi](https://www.venafi.com/). It was supported for 2 years from release.
+NB: cert-manager 1.12 was a public Long Term Support (LTS) release sponsored by [CyberArk](https://www.cyberark.com/services-support/long-term-support-for-cert-manager/). It was supported for 2 years from release.
 
 [s]: #kubernetes-supported-versions
 [test]: #supported-vs-tested
-[1.19]: https://github.com/cert-manager/cert-manager/milestone/41
+[1.22]: ./release-notes/release-notes-1.22.md
+[1.21]: ./release-notes/release-notes-1.21.md
+[1.20]: ./release-notes/release-notes-1.20.md
+[1.19]: ./release-notes/release-notes-1.19.md
 [1.18]: ./release-notes/release-notes-1.18.md
 [1.17]: ./release-notes/release-notes-1.17.md
 [1.16]: ./release-notes/release-notes-1.16.md

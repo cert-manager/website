@@ -3,17 +3,36 @@ title: HTTP01
 description: 'cert-manager configuration: ACME HTTP-01 challenges'
 ---
 
-<div className="info">
+:::info
 
 📌  This page focuses on solving ACME HTTP-01 challenges. If you are looking for
 how to automatically create Certificate resources by annotating Ingress or
 Gateway resources, see [Securing Ingress Resources](../../../usage/ingress.md) and
 [Securing Gateway Resources](../../../usage/gateway.md).
 
-</div>
+:::
 
 cert-manager uses your existing Ingress or Gateway configuration in order to
 solve HTTP01 challenges.
+
+## Network Policy Considerations
+
+If your cluster enforces default-deny `NetworkPolicy` rules, make sure that the
+temporary resources created for HTTP01 challenges can still receive traffic.
+
+In particular:
+
+- allow your chosen Ingress controller or Gateway implementation to reach the
+  temporary `acmesolver` Pod and Service created by cert-manager for the
+  challenge response
+- allow the Kubernetes API server to reach the [cert-manager webhook](../../../concepts/webhook.md),
+  because creating and updating ACME resources still goes through admission
+  webhooks
+
+For an overview of the required traffic flows, including the solver path and
+webhook access, read [Network Requirements and Network Policy](../../../installation/best-practice.md#network-requirements-and-network-policy).
+If you are debugging webhook connectivity in a managed environment, also read
+the [webhook troubleshooting guide](../../../troubleshooting/webhook.md).
 
 
 ## Configuring the HTTP01 Ingress solver
@@ -54,11 +73,11 @@ documentation](../../../reference/api-docs.md#acme.cert-manager.io/v1.ACMEChalle
 
 ### `ingressClassName`
 
-<div className="info">
+:::info
 
 📌 The field `ingressClassName` was added in cert-manager 1.12.
 
-</div>
+:::
 
 If the `ingressClassName` field is specified, cert-manager will create new
 `Ingress` resources in order to route traffic to the `acmesolver` pods, which
@@ -69,6 +88,9 @@ controllers support `ingressClassName`, with the notable exception of
 ingress-gce (as per the page [Configure Ingress for external load
 balancing](https://cloud.google.com/kubernetes-engine/docs/how-to/load-balance-ingress)).
 
+> You can override the `ingressClassName` on a per-Ingress basis using the
+[`acme.cert-manager.io/http01-ingress-ingressclassname`](https://cert-manager.io/docs/reference/annotations/#acmecert-manageriohttp01-ingress-ingressclassname) annotation.
+
 ### `class`
 
 If the `class` field is specified, a new Ingress resource with a randomly
@@ -78,6 +100,9 @@ value set to the value of the `class` field.
 
 This field is only recommended with ingress-gce. ingress-gce [doesn't support the
 `ingressClassName` field](https://cloud.google.com/kubernetes-engine/docs/how-to/load-balance-ingress).
+
+> You can override the `class` on a per-Ingress basis using the
+[`acme.cert-manager.io/http01-ingress-class`](https://cert-manager.io/docs/reference/annotations/#acmecert-manageriohttp01-ingress-class) annotation.
 
 ### `name`
 
@@ -91,7 +116,7 @@ This mode should be avoided when using ingress controllers that expose a single
 IP for all ingress resources, as it can create compatibility problems with
 certain ingress-controller specific annotations.
 
-<div className="warning">
+:::warning
 
 If `class` and `ingressClassName` are not specified, and `name` is also not
 specified, cert-manager will default to create *new* `Ingress` resources but
@@ -99,7 +124,7 @@ will **not** set the ingress class on these resources, meaning *all* ingress
 controllers installed in your cluster will serve traffic for the challenge
 solver, potentially incurring additional cost.
 
-</div>
+:::
 
 <a id="ingress-service-type"></a>
 ### `serviceType`
@@ -125,9 +150,10 @@ By default, type `NodePort` will be used when you don't set HTTP01 or when you s
 You may wish to change or add to the labels and annotations of solver pods.
 These can be configured under the `metadata` field under `podTemplate`.
 
-Similarly, you can set the `nodeSelector`, tolerations and affinity of solver
-pods by configuring under the `spec` field of the `podTemplate`. No other
-spec fields can be edited.
+Similarly, you can set the `nodeSelector`, `tolerations`, `affinity`,
+`priorityClassName`, `serviceAccountName`, `securityContext`, `imagePullSecrets`
+and `resources` of solver pods by configuring under the `spec` field of
+the `podTemplate`. No other spec fields can be edited.
 
 An example of how you could configure the template is as so:
 
@@ -152,12 +178,25 @@ spec:
             spec:
               nodeSelector:
                 bar: baz
+              resources:
+                requests:
+                  cpu: 20m
+                  memory: 32Mi
+                limits:
+                  cpu: 150m
+                  memory: 64Mi
 ```
 
 The added labels and annotations will merge on top of the cert-manager defaults,
 overriding entries with the same key.
 
-No other fields of the `podTemplate` exist.
+The resources configuration **overrides** the global defaults (configured via controller flags
+`--acme-http01-solver-resource-*`) for the specific Issuer, enabling granular resource management
+in multi-tenant or restricted policy scenarios.
+
+> Note that when only specifying resource limits, ensure they are greater than or equal to the
+> corresponding global resource requests configured via controller flags. Kubernetes will reject
+> pod creation if limits are lower than requests, causing challenge failures.
 
 ### `ingressTemplate`
 
@@ -203,33 +242,36 @@ improvements over the Ingress API.
 
 [gwapi]: https://gateway-api.sigs.k8s.io
 
-<div className="info">
+:::info
 
-📌  This feature requires the installation of the [Gateway API bundle](https://gateway-api.sigs.k8s.io/guides/#installing-a-gateway-controller) and passing an
+📌  This feature requires the installation of the [Gateway API bundle](https://gateway-api.sigs.k8s.io/guides/getting-started/#installing-gateway-api) and passing an
 additional flag to the cert-manager controller.
 
-To install v1.5.1 Gateway API bundle (Gateway CRDs and webhook), run the following command:
+To install v1.4.1 Gateway API bundle (CRDs associated with a version of Gateway API), run the following command:
 
 ```sh
-kubectl apply -f "https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.0.0/standard-install.yaml"
+kubectl apply --server-side -f https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.4.1/standard-install.yaml
 ```
 
-To enable the feature in cert-manager, turn on the `GatewayAPI` feature gate:
+Since cert-manager 1.15, the Gateway API support is no longer gated behind a
+feature flag, but you still need to enable the Gateway API support.
 
-- If you are using Helm:
+To enable the Gateway API support, use the [file-based
+configuration](../../../installation/configuring-components.md#configuration-file) using the
+following `config` Helm value:
 
-  ```sh
-  helm upgrade --install cert-manager jetstack/cert-manager --namespace cert-manager \
-    --set "extraArgs={--enable-gateway-api}"
-  ```
+```yaml
+config:
+  gatewayAPI:
+    enabled: true
+```
 
-- If you are using the raw cert-manager manifests, add the following flag to the
-  cert-manager controller Deployment:
+The corresponding Helm command is:
 
-  ```yaml
-  args:
-    - --enable-gateway-api
-  ```
+```sh
+helm upgrade --install cert-manager oci://quay.io/jetstack/charts/cert-manager --namespace cert-manager \
+  --set config.gatewayAPI.enabled=true
+```
 
 The Gateway API CRDs should either be installed before cert-manager starts or
 the cert-manager Deployment should be restarted after installing the Gateway API
@@ -241,14 +283,15 @@ following command:
 kubectl rollout restart deployment cert-manager -n cert-manager
 ```
 
-</div>
+:::
 
 
-<div className="info">
+:::info
 
 🚧   cert-manager 1.14+ is tested with v1 Kubernetes Gateway API. It should also work
 with v1beta1 and v1alpha2 because of resource conversion, but has not been tested with it.
-</div>
+
+:::
 
 The Gateway API HTTPRoute HTTP-01 solver creates a temporary HTTPRoute using the
 given labels. These labels must match a Gateway that contains a listener on port
@@ -368,7 +411,7 @@ This field has the same meaning as the
 
 ## Setting Nameservers for HTTP-01 solver propagation checks
 
-cert-manager will perform reachability tests before attempting a HTT01
+cert-manager will perform reachability tests before attempting a HTTP-01
 challenge.  By default cert-manager will use the recursive nameservers taken
 from `/etc/resolv.conf` to query the challenge URL.
 

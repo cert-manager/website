@@ -21,7 +21,7 @@ function Support({ router }) {
     />
     <div className="bg-gray-1 relative overflow-hidden pb-48">
       <Hero heading={page.hero.heading} description={page.hero.description} />
-      <div className="hidden lg:block absolute top-400px right-0 z-0 overflow-hidden">
+      <div className="hidden lg:block absolute top-[400px] right-0 z-0 overflow-hidden">
         <CirclesBackground />
       </div>
       <div className="relative z-100 container">
@@ -30,20 +30,19 @@ function Support({ router }) {
             <div className="relative">
               <h2>
                 <Image
-                  src={'/images/venafi-cybr-logo.png'}
-                  alt="Venafi, A Cyberark Company"
-                  width={145}
-                  height={47}
+                  src={'/images/paloalto-logo-dark.svg'}
+                  alt="Palo Alto Networks"
+                  height={56}
+                  width={300}
                 />
               </h2>
             </div>
           </div>
-          <p className="text-lg mb-8">Venafi, a <a target="_blank" href="https://www.cyberark.com">CyberArk</a> Company, is the principal maintainer of the cert-manager project and works directly with the CNCF. Commercial support and FIPS builds for cert-manager are available as part of Venafi&apos;s Long Term Support (LTS) offering, including access to expertise to help organisations scale effectively and securely with cert-manager.</p>
-          <div className="overflow-hidden"><a target="_blank" className="font-montserrat font-bold uppercase text-sm leading-20px btn-primary rounded-5px inline-flex items-center gap-3 px-8 py-4 " href="https://venafi.com/lts-for-cert-manager/"><span>Find Out More</span></a></div>
+          <p className="text-lg mb-8"><a target="_blank" href="https://www.paloaltonetworks.com">Palo Alto Networks</a> is the principal maintainer of the cert-manager project and works directly with the CNCF. Commercial support and FIPS builds for cert-manager are available as part of Palo Alto Networks&apos; Long Term Support (LTS) offering, including access to expertise to help organisations scale effectively and securely with cert-manager.</p>
+          <div className="overflow-hidden"><a target="_blank" className="font-montserrat font-bold uppercase text-sm leading-[20px] btn-primary rounded-[5px] inline-flex items-center gap-3 px-8 py-4 " href="https://www.paloaltonetworks.com"><span>Find Out More</span></a></div>
         </div>
       </div>
     </div>
-    <img referrerPolicy="no-referrer-when-downgrade" src="https://static.scarf.sh/a.png?x-pxid=34e46cb4-8956-48fc-a9a2-a8d634b8968c" />
   </>;
 }
 

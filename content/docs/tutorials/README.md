@@ -29,10 +29,11 @@ Kubernetes Ingress is in a feature freeze state in favor of the Kubernetes Gatew
   Tutorial on how to resolve DNS ownership validation using HTTP01 challenges.
 - [Migrating from kube-lego](./acme/migrating-from-kube-lego.md): Tutorial on
   how to migrate from the now deprecated kube-lego project.
-- [Securing an EKS Cluster with Venafi](./venafi/venafi.md): Tutorial for
-  creating an EKS cluster and securing an NGINX deployment with a Venafi issued
+- [Securing an EKS Cluster with CyberArk Certificate Manager](./venafi/venafi.md): Tutorial for
+  creating an EKS cluster and securing an NGINX deployment with a CyberArk Certificate Manager issued
   certificate.
 - [Obtaining SSL certificates with the ZeroSSL](./zerossl/zerossl.md): Tutorial describing usage of the ZeroSSL as external ACME server.
+- [Issuing public certificates from AWS Certificate Manager using ACME](./aws-acm-acme/README.md): Tutorial on using an ACM ACME endpoint, with External Account Binding and pre-approved domains, as an external ACME server.
 - [Managing public trust in Kubernetes with trust-manager](./getting-started-with-trust-manager/README.md): Learn how to deploy and configure trust-manager to automatically distribute your approved Public CA configuration to your Kubernetes cluster.
 - [Learn how to set Certificate defaults automatically](./certificate-defaults/README.md): Learn how to use Kyverno `ClusterPolicy` to set default values for cert-manager `Certificates`.
 
@@ -41,3 +42,4 @@ Kubernetes Ingress is in a feature freeze state in favor of the Kubernetes Gatew
 - A great AWS blog post on using cert-manager for end-to-end encryption in EKS. See [Setting up end-to-end TLS encryption on Amazon EKS](https://aws.amazon.com/blogs/containers/setting-up-end-to-end-tls-encryption-on-amazon-eks-with-the-new-aws-load-balancer-controller/)
 - A full cert-manager installation demo on a GKE Cluster. See [How-To: Automatic SSL Certificate Management for your Kubernetes Application Deployment](https://medium.com/contino-engineering/how-to-automatic-ssl-certificate-management-for-your-kubernetes-application-deployment-94b64dfc9114)
 - A video tutorial for beginners showing cert-manager in action. See [Free SSL for Kubernetes with cert-manager](https://www.youtube.com/watch?v=hoLUigg4V18)
+- Issuing certificates from an internal FreeIPA CA through its built-in ACME server, using RFC2136 for DNS01 challenges. See [Using FreeIPA CA as an ACME Provider for cert-manager](https://www.hamzahkhan.com/using-freeipa-ca-as-an-acme-provider-for-cert-manager)

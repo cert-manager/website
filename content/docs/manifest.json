@@ -21,32 +21,44 @@
               "path": "/docs/releases/README.md"
             },
             {
-              "title": "1.18",
-              "path": "/docs/releases/release-notes/release-notes-1.18.md"
+              "title": "1.22",
+              "path": "/docs/releases/release-notes/release-notes-1.22.md"
+            },
+            {
+              "title": "Upgrade 1.21 to 1.22",
+              "path": "/docs/releases/upgrading/upgrading-1.21-1.22.md"
+            },
+            {
+              "title": "1.21",
+              "path": "/docs/releases/release-notes/release-notes-1.21.md"
+            },
+            {
+              "title": "Upgrade 1.20 to 1.21",
+              "path": "/docs/releases/upgrading/upgrading-1.20-1.21.md"
+            },
+            {
+              "title": "1.20",
+              "path": "/docs/releases/release-notes/release-notes-1.20.md"
+            },
+            {
+                "title": "Upgrade 1.19 to 1.20",
+                "path": "/docs/releases/upgrading/upgrading-1.19-1.20.md"
+            },
+            {
+                "title": "1.19",
+                "path": "/docs/releases/release-notes/release-notes-1.19.md"
+            },
+            {
+                "title": "Upgrade 1.18 to 1.19",
+                "path": "/docs/releases/upgrading/upgrading-1.18-1.19.md"
+            },
+            {
+                "title": "1.18",
+                "path": "/docs/releases/release-notes/release-notes-1.18.md"
             },
             {
               "title": "Upgrade 1.17 to 1.18",
               "path": "/docs/releases/upgrading/upgrading-1.17-1.18.md"
-            },
-            {
-              "title": "1.17",
-              "path": "/docs/releases/release-notes/release-notes-1.17.md"
-            },
-            {
-              "title": "Upgrade 1.16 to 1.17",
-              "path": "/docs/releases/upgrading/upgrading-1.16-1.17.md"
-            },
-            {
-              "title": "1.16",
-              "path": "/docs/releases/release-notes/release-notes-1.16.md"
-            },
-            {
-              "title": "Upgrading from 1.12",
-              "path": "/docs/releases/upgrading/upgrading-1.12.md"
-            },
-            {
-              "title": "1.12",
-              "path": "/docs/releases/release-notes/release-notes-1.12.md"
             },
             {
               "title": "Older releases",
@@ -58,6 +70,18 @@
                 {
                   "title": "Migrating Deprecated API Resources",
                   "path": "/docs/releases/upgrading/remove-deprecated-apis.md"
+                },
+                {
+                  "title": "1.17",
+                  "path": "/docs/releases/release-notes/release-notes-1.17.md"
+                },
+                {
+                  "title": "Upgrade 1.16 to 1.17",
+                  "path": "/docs/releases/upgrading/upgrading-1.16-1.17.md"
+                },
+                {
+                  "title": "1.16",
+                  "path": "/docs/releases/release-notes/release-notes-1.16.md"
                 },
                 {
                   "title": "Upgrade 1.15 to 1.16",
@@ -83,6 +107,15 @@
                   "title": "1.13",
                   "path": "/docs/releases/release-notes/release-notes-1.13.md"
                 },
+                {
+                  "title": "Upgrading from 1.12",
+                  "path": "/docs/releases/upgrading/upgrading-1.12.md"
+                },
+                {
+                  "title": "1.12",
+                  "path": "/docs/releases/release-notes/release-notes-1.12.md"
+                },
+
                 {
                   "title": "Upgrade 1.11 to 1.12",
                   "path": "/docs/releases/upgrading/upgrading-1.11-1.12.md"
@@ -375,7 +408,7 @@
                   "path": "/docs/configuration/vault.md"
                 },
                 {
-                  "title": "Venafi",
+                  "title": "CyberArk",
                   "path": "/docs/configuration/venafi.md"
                 },
                 {
@@ -475,6 +508,10 @@
             {
               "title": "CertificateSigningRequests",
               "path": "/docs/usage/kube-csr.md"
+            },
+            {
+              "title": "Post-quantum certificates",
+              "path": "/docs/usage/post-quantum.md"
             },
             {
               "title": "Service Mesh",
@@ -612,7 +649,7 @@
               "path": "/docs/tutorials/acme/cilium-gateway-api.md"
             },
             {
-              "title": "Securing NGINX-ingress",
+              "title": "Securing ingress-nginx",
               "path": "/docs/tutorials/acme/nginx-ingress.md"
             },
             {
@@ -644,12 +681,16 @@
               "path": "/docs/tutorials/acme/pomerium-ingress.md"
             },
             {
-              "title": "EKS + Ingress + Venafi",
+              "title": "EKS + Ingress + CyberArk",
               "path": "/docs/tutorials/venafi/venafi.md"
             },
             {
               "title": "Securing Ingresses with ZeroSSL",
               "path": "/docs/tutorials/zerossl/zerossl.md"
+            },
+            {
+              "title": "AWS ACM ACME",
+              "path": "/docs/tutorials/aws-acm-acme/README.md"
             },
             {
               "title": "Managing public trust in kubernetes with trust-manager",
@@ -667,6 +708,10 @@
             {
               "title": "Installing on a Cloud Provider",
               "path": "/docs/installation/compatibility.md"
+            },
+            {
+              "title": "Threat Model",
+              "path": "/docs/devops-tips/threat-modelling.md"
             },
             {
               "title": "Prometheus Metrics",
@@ -748,6 +793,10 @@
               "path": "/docs/contributing/e2e.md"
             },
             {
+              "title": "OSS-Fuzz Tests",
+              "path": "/docs/contributing/oss-fuzz.md"
+            },
+            {
               "title": "Implementing External Issuers",
               "path": "/docs/contributing/external-issuers.md"
             },
@@ -812,6 +861,31 @@
             {
               "title": "Importing cert-manager in Go",
               "path": "/docs/contributing/importing.md"
+            },
+            {
+              "title": "ContribFest KubeCon EU 2026",
+              "routes": [
+                {
+                  "title": "Introduction",
+                  "path": "/docs/contributing/contribfest-kubecon-eu-2026/README.md"
+                },
+                {
+                  "title": "Good First Issues Shortlist",
+                  "path": "/docs/contributing/contribfest-kubecon-eu-2026/shortlist.md"
+                },
+                {
+                  "title": "Setup Guide",
+                  "path": "/docs/contributing/contribfest-kubecon-eu-2026/setup.md"
+                },
+                {
+                  "title": "Session Agenda",
+                  "path": "/docs/contributing/contribfest-kubecon-eu-2026/agenda.md"
+                },
+                {
+                  "title": "Methods",
+                  "path": "/docs/contributing/contribfest-kubecon-eu-2026/methods.md"
+                }
+              ]
             }
           ]
         },
@@ -867,6 +941,11 @@
             {
               "title": "API Reference",
               "path": "/docs/reference/api-docs.md"
+            },
+
+            {
+              "title": "Annotations",
+              "path": "/docs/reference/annotations.md"
             },
 
             {

@@ -3,17 +3,31 @@ title: Best Practice
 description: |
     Learn about best practices for deploying cert-manager in production,
     and how to configure cert-manager to comply with popular security standards
-    such as those produced by the CIS, NSA, and BSI.
+    such as those produced by the CIS, NSA, and BSI, and with regulatory
+    frameworks such as NIS2.
 ---
 
-In this section you will learn how to configure cert-manager to comply with popular security standards such as
-the [CIS Kubernetes Benchmark](https://www.cisecurity.org/benchmark/kubernetes/),
-the [NSA Kubernetes Hardening Guide](https://media.defense.gov/2022/Aug/29/2003066362/-1/-1/0/CTR_KUBERNETES_HARDENING_GUIDANCE_1.2_20220829.PDF), or
-the [BSI Kubernetes Security Recommendations](https://www.bsi.bund.de/SharedDocs/Downloads/EN/BSI/Grundschutz/International/bsi_it_gs_comp_2022.pdf?__blob=publicationFile&v=2#page=475).
+In this section you will learn how to configure cert-manager to comply with popular security standards
+and hardening guidelines for Kubernetes, such as:
 
-And you will learn about best practices for deploying cert-manager in production;
-such as those enforced by tools like [Datree and its built in rules](https://hub.datree.io/built-in-rules),
-and those documented by the likes of [Learnk8s in their "Kubernetes production best practices" checklist](https://learnk8s.io/production-best-practices/).
+- [CIS Kubernetes Benchmark](https://www.cisecurity.org/benchmark/kubernetes/), published by the
+  Center for Internet Security, covering secure configuration of Kubernetes components including TLS,
+  RBAC, and network policies.
+- [NSA/CISA Kubernetes Hardening Guide](https://media.defense.gov/2022/Aug/29/2003066362/-1/-1/0/CTR_KUBERNETES_HARDENING_GUIDANCE_1.2_20220829.PDF),
+  joint guidance from the United States National Security Agency and CISA on hardening
+  Kubernetes clusters against supply chain, threat actor, and insider risks.
+- [BSI IT-Grundschutz Compendium](https://www.bsi.bund.de/SharedDocs/Downloads/EN/BSI/Grundschutz/International/bsi_it_gs_comp_2022.pdf?__blob=publicationFile&v=2),
+  Germany's Federal Office for Information Security (BSI) baseline protection framework, including
+  module APP.4.4 for Kubernetes.
+
+cert-manager can also help your organization comply with broader regulatory frameworks such as the
+[NIS2 Directive (EU 2022/2555)](https://eur-lex.europa.eu/eli/dir/2022/2555).
+The [ENISA NIS2 Technical Implementation Guidance](https://www.enisa.europa.eu/publications/nis2-technical-implementation-guidance),
+published by the EU Agency for Cybersecurity in support of
+[Commission Implementing Regulation (EU) 2024/2690](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32024R2690),
+covers organizational cryptographic policy rather than Kubernetes-specific hardening,
+but its cryptography section requires policies and procedures for managing the lifecycle of
+public key certificates (section 9.2.c), which cert-manager automates.
 
 ## Overview
 
@@ -21,6 +35,9 @@ The default cert-manager resources in the Helm chart or YAML manifests (Deployme
 are designed for backwards compatibility rather than for best practice or maximum security.
 You may find that the default resources do not comply with the security policy on your Kubernetes cluster
 and in that case you can modify the installation configuration using Helm chart values to override the defaults.
+
+This guide presents many practical ways to improve and harden cert-manager. An additional hardening guide and threat model
+was created by ControlPlane, and can be read [here](https://cert-manager.io/docs/announcements/controlplane-2026-cert-manager-hardening-guide.pdf).
 
 ## Network Requirements and Network Policy
 
@@ -46,6 +63,44 @@ Or you may prefer to use the custom resources provided by your CNI software.
 
 > 📖 Learn about the [Kubernetes builtin NetworkPolicy API](https://kubernetes.io/docs/concepts/services-networking/network-policies/)
 > and see [some example policies](https://kubernetes.io/docs/concepts/services-networking/network-policies/#default-policies).
+
+The cert-manager Helm chart allows you to create a `NetworkPolicy` resource for
+each `Deployment`.
+
+By default, it allows inbound traffic to all the listening ports of each component.
+And by default, it allows outbound traffic to:
+- TCP port 443: For connections to the Kubernetes API server and other
+  in-cluster and external HTTPS API servers.
+- TCP port 6443: For connections to the Kubernetes API server on OpenShift.
+- TCP and UDP port 53: To resolve DNS names using the in-cluster DNS and
+  external DNS servers when using DNS01.
+- TCP port 80: So that the controller can perform ACME HTTP01 self-checks before
+  accepting the ACME server challenge.
+
+These are over-permissive defaults to provide a good installation experience.
+
+You should customize the `ingress` and `egress` rules to restrict the inbound
+and outbound traffic to allow only those connections which are necessary for
+your cert-manager configuration.
+
+Example Helm values:
+
+```yaml
+# helm-values.yaml
+networkPolicy:
+  enabled: true
+
+webhook:
+  networkPolicy:
+    enabled: true
+
+cainjector:
+  networkPolicy:
+    enabled: true
+```
+
+There are examples of extended egress rules in the example Helm chart values
+file at the end of this document.
 
 ### Network Requirements
 
@@ -74,10 +129,10 @@ Here is an overview of the network requirements:
    The target host and port of the Vault endpoints
    are configured in Issuer or ClusterIssuer resources.
 
-1. **TCP: cert-manager (controller) -> Venafi TLS Protect (authentication and resource API endpoints)**:
-   The cert-manager controller may establish HTTPS connections to one or more Venafi API endpoints,
-   if you are using the [Venafi Issuer](../configuration/venafi.md).
-   The target host and port of the Venafi API endpoints
+1. **TCP: cert-manager (controller) -> CyberArk Certificate Manager (authentication and resource API endpoints)**:
+   The cert-manager controller may establish HTTPS connections to one or more CyberArk Certificate Manager API endpoints,
+   if you are using the [CyberArk Issuer](../configuration/venafi.md).
+   The target host and port of the CyberArk Certificate Manager endpoints
    are configured in Issuer or ClusterIssuer resources.
 
 1. **TCP: cert-manager (controller) -> DNS API endpoints (for ACME DNS01)**:
@@ -104,16 +159,15 @@ Here is an overview of the network requirements:
 1. **TCP: ACME (Let's Encrypt) -> cert-manager (acmesolver)**:
    If you use an ACME Issuer configured for HTTP01,
    cert-manager will deploy an `acmesolver` Pod, a Service and an Ingress (or Gateway API) resource
-   in the namespace of the Issuer
-   or in the cert-manager namespace if it is a ClusterIssuer.
+   in the namespace of the Challenge resource.
    The ACME implementation will establish an HTTP connection to this Pod via your chosen ingress load balancer,
    so your network policy must allow this.
 
    > ℹ️ The acmesolver Pod **does not** require access to the Kubernetes API server.
 
-1. **TCP: Metrics Server -> cert-manager (controller)**:
-   The cert-manager controller has a metrics server which listens for HTTP connections on TCP port 9402.
-   Create a network policy which allows access to this service from your chosen metrics collector.
+1. **TCP: Metrics Collector -> cert-manager (controller, webhook, cainjector)**:
+   The cert-manager controller, webhook, and cainjector have metrics servers which listen for HTTP connections on TCP port 9402.
+   Create a network policy which allows access to these services from your chosen metrics collector.
 
 ## Isolate cert-manager on dedicated node pools
 
@@ -430,7 +484,7 @@ cainjector:
   - --enable-certificates-data-source=false
 ```
 
-> ⚠️️ This optimization is only appropriate if `cainjector` is being used exclusively for the the cert-manager webhook.
+> ⚠️️ This optimization is only appropriate if `cainjector` is being used exclusively for the cert-manager webhook.
 > It is not appropriate if `cainjector` is also being used to manage the TLS certificates for webhooks of other software.
 > For example, some Kubebuilder derived projects may depend on `cainjector`
 > to [inject TLS certificates for their webhooks](https://book.kubebuilder.io/cronjob-tutorial/running-webhook.html#cert-manager).
@@ -551,5 +605,6 @@ Download the following Helm chart values file and supply it to `helm install`, `
 
 ## Other
 
-This list of recommendations is a work-in-progress.
+This list of recommendations is a living document!
+
 If you have other best practice recommendations please [contribute to this page](../contributing/contributing-flow.md).

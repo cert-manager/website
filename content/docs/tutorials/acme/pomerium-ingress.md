@@ -130,7 +130,7 @@ Pomerium should now be installed and running in your cluster. You can verify by 
 
 ## Define a Test Service
 
-To test our new Ingress Controller, we will add the [kuard](https://github.com/kubernetes-up-and-running/kuard) app to our cluster and define an Ingress for it.
+To test our new Ingress Controller, we will add a small demo app named `kuard` to our cluster and define an Ingress for it. It runs [whoami](https://github.com/traefik/whoami), which echoes back the details of each request.
 
 1. Define the kuard deployment and associated service:
 

@@ -1,7 +1,14 @@
-const WindiCSSWebpackPlugin = require('windicss-webpack-plugin')
-const path = require('path')
+const withMDX = require('@next/mdx')({
+  extension: /\.mdx$/,
+  options: {
+    remarkPlugins: [],
+    rehypePlugins: [],
+  },
+})
 
-module.exports = {
+module.exports = withMDX({
+  pageExtensions: ['js', 'jsx', 'ts', 'tsx', 'mdx'],
+
   output: 'export',
 
   reactStrictMode: true,
@@ -24,17 +31,10 @@ module.exports = {
   // More documentation can be found here:
   // https://nextjs.org/docs/upgrading#next-export-no-longer-exports-pages-as-indexhtml
   trailingSlash: true,
-  sassOptions: {
-    includePaths: [path.join(__dirname, 'styles')]
-  },
-  webpack: (config) => {
-    config.plugins.push(new WindiCSSWebpackPlugin())
-    return config
-  },
   eslint: {
     ignoreDuringBuilds: true
   },
   images: {
     unoptimized: true
   }
-}
+})

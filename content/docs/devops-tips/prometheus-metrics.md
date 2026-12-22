@@ -179,6 +179,56 @@ Check the health of the cert-manager scrape targets on the Prometheus status pag
 
 ![](/docs/devops-tips/prometheus-metrics/prometheus-status-targets.png)
 
+## Build info metric
+
+This metric is available in cert-manager >= v1.22.0.
+
+The controller, webhook and cainjector each expose `certmanager_build_info`, a gauge with a constant value of `1` whose labels identify the running binary:
+
+| Label | Description |
+|-------|-------------|
+| `version` | The cert-manager version. |
+| `revision` | The git commit cert-manager was built from. Local builds without a commit set fall back to the commit Go embeds, with a `-modified` suffix if the tree had uncommitted changes, or to `unknown` if Go embedded no commit. |
+| `goversion` | The Go version cert-manager was built with. |
+| `goos`, `goarch` | The operating system and architecture of the build. |
+| `tags` | The Go build tags. cert-manager releases are built without build tags, so this is `unknown`. |
+| `branch` | Always empty: cert-manager does not record the git branch at build time. |
+
+For example, `count by (version) (certmanager_build_info)` lists the running versions, with the number of cert-manager Pods reporting each one, and an alert can use it to catch unsupported or mixed versions. For example:
+
+- `certmanager_build_info{version!~"v1\\.(21|22)\\..*"}` returns the Pods that run an unsupported minor version. The regular expression has to be updated at each release.
+- `count(count by (version) (certmanager_build_info)) > 1` fires when Pods report more than one version, for example after a stalled upgrade.
+
+## Dynamic serving certificate metrics
+
+These metrics are available in cert-manager >= v1.22.0.
+
+The controller, webhook and cainjector expose the following metrics for the serving certificates that they generate dynamically: the webhook serving certificate and, if [dynamic certificates](#dynamic-certificates) are enabled for the metrics endpoint, the metrics serving certificate.
+
+| Metric | Type | Labels | Description |
+|--------|------|--------|-------------|
+| `certmanager_dynamic_serving_ca_expiration_timestamp_seconds` | Gauge | `secret_namespace`, `secret_name` | The time after which the CA certificate used to sign the serving certificates expires, expressed in Unix Epoch Time. |
+| `certmanager_dynamic_serving_certificate_expiration_timestamp_seconds` | Gauge | `secret_namespace`, `secret_name`, `server` | The time after which the most recently signed serving certificate expires, expressed in Unix Epoch Time. |
+| `certmanager_dynamic_serving_certificate_signings_total` | Counter | `secret_namespace`, `secret_name`, `server`, `status` (`success` \| `failure`) | Total number of attempts to sign a serving certificate. Attempts made before the CA is available are not counted. |
+
+The `secret_namespace` and `secret_name` labels identify the Secret storing the CA. The `server` label identifies the server using the certificate: `webhook` for the webhook server or `metrics` for the metrics server.
+
+These metrics can be used to alert on a serving certificate that is about to expire or is failing to be renewed. For example:
+
+- `certmanager_dynamic_serving_certificate_expiration_timestamp_seconds - time() < 86400` returns the serving certificates that expire in less than a day. By default a serving certificate is valid for 7 days and is renewed when a third of that time remains.
+- `increase(certmanager_dynamic_serving_certificate_signings_total{status="failure"}[1h]) > 0` fires when signing a serving certificate has failed in the last hour.
+
+## Venafi metrics
+
+cert-manager exposes the following Prometheus metrics for Venafi OAuth token requests. These are emitted by the controller whenever a Venafi `Issuer` or `ClusterIssuer` authenticates against a TPP, Cloud, or Next-Gen Trust Security (NGTS) endpoint.
+
+| Metric | Type | Labels | Description |
+|--------|------|--------|-------------|
+| `certmanager_venafi_oauth_token_requests_total` | Counter | `status` (`success` \| `failure`) | Total number of Venafi OAuth token requests made by cert-manager. |
+| `certmanager_venafi_oauth_token_request_duration_seconds` | Histogram | — | Duration of Venafi OAuth token requests. Buckets cover typical token-exchange latencies from 10ms to 30s. |
+
+These metrics can be used to alert on elevated token request failure rates or unexpected latency increases in the authentication flow.
+
 ## Monitoring Mixin
 
 Monitoring mixins are a way to bundle common alerts, rules, and dashboards for an application in a configurable and extensible way, using the Jsonnet data templating language. A cert-manager monitoring mixin can be found here https://github.com/imusmanmalik/cert-manager-mixin. Documentation on usage can be found with the `cert-manager-mixin` project.

@@ -67,11 +67,9 @@ We install cert-manager [using helm](https://cert-manager.io/docs/installation/h
 kind create cluster
 
 # Helm setup
-helm repo add jetstack https://charts.jetstack.io --force-update
-
 # install cert-manager; this might take a little time
 helm install \
-  cert-manager jetstack/cert-manager \
+  cert-manager oci://quay.io/jetstack/charts/cert-manager \
   --namespace cert-manager \
   --create-namespace \
   --version [[VAR::cert_manager_latest_version]] \
@@ -100,6 +98,11 @@ some specific scenarios involving other security holes, enabling [signer hijacki
 
 As such, we'll export our Root CA and configure Istio later using that static cert.
 
+When `app.tls.rootCAFile` is unset, istio-csr uses the CA that the issuer returns
+with the serving certificate. If the issuer does not return a CA, istio-csr
+logs `root CA certificate is not defined` and retries setup. Mount a trusted CA
+bundle and set `app.tls.rootCAFile` to its path to configure the CA explicitly.
+
 ```console
 # Export our cert from the secret it's stored in, and base64 decode to get the PEM data.
 kubectl get -n istio-system secret istio-ca -ogo-template='{{index .data "tls.crt"}}' | base64 -d > ca.pem
@@ -117,10 +120,8 @@ istio-csr is best installed via Helm, and it should be simple and quick to insta
 are a bunch of other configuration options for the helm chart, which you can check out [here](../../usage/istio-csr/README.md).
 
 ```console
-helm repo add jetstack https://charts.jetstack.io --force-update
-
 # We set a few helm template values so we can point at our static root CA
-helm upgrade cert-manager-istio-csr jetstack/cert-manager-istio-csr \
+helm upgrade cert-manager-istio-csr oci://quay.io/jetstack/charts/cert-manager-istio-csr \
   --install \
   --namespace cert-manager \
   --wait \
@@ -154,7 +155,7 @@ The custom manifest does the following:
 First we download our demo manifest and then we apply it.
 
 ```console
-curl -sSL https://raw.githubusercontent.com/cert-manager/website/7f5b2be9dd67831574b9bde2407bed4a920b691c/content/docs/tutorials/istio-csr/example/istio-config-getting-started.yaml > istio-install-config.yaml
+curl -sSL https://raw.githubusercontent.com/cert-manager/website/master/content/docs/usage/istio-csr/example/istio-config-getting-started.yaml > istio-install-config.yaml
 ```
 
 You may wish to inspect and tweak `istio-install-config.yaml` if you know what you're doing,
@@ -341,7 +342,7 @@ app:
 If cert-manager is already installed, you can use the same `helm upgrade` command as above but also specifying the name of the runtime configuration ConfigMap:
 
 ```bash
-helm upgrade cert-manager-istio-csr jetstack/cert-manager-istio-csr \
+helm upgrade cert-manager-istio-csr oci://quay.io/jetstack/charts/cert-manager-istio-csr \
   --install \
   --namespace cert-manager \
   --wait \
@@ -388,7 +389,7 @@ volumes:
 This file could then be used with the following command:
 
 ```bash
-helm upgrade cert-manager-istio-csr jetstack/cert-manager-istio-csr \
+helm upgrade cert-manager-istio-csr oci://quay.io/jetstack/charts/cert-manager-istio-csr \
   --install \
   --namespace cert-manager \
   --wait \
