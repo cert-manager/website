@@ -1,119 +1,267 @@
 ---
 title: Securing Cilium Gateway API
-description: 'cert-manager tutorials: Using Cilium Gateway API to solve Automatic Certificate Management Environment (ACME) challenges'
+description: 'cert-manager tutorials: Using Cilium Gateway API to solve an ACME HTTP-01 challenge'
 ---
 
-This tutorial will specify how to automate ingress traffic encryption to your Kubernetes cluster with `Kubernetes Gateway API`, `Cilium` and `cert-manager`.
+In this tutorial you will expose a web server with the [Kubernetes Gateway API](https://gateway-api.sigs.k8s.io/) and [Cilium](https://cilium.io/),
+and use cert-manager to secure it with a certificate from [Let's Encrypt](https://letsencrypt.org/).
 
-## Steps
+cert-manager proves that you control the domain name with an [HTTP-01 challenge](../../configuration/acme/http01/README.md),
+which it answers through the same Gateway that serves your website.
 
-* [Step 1 - Install Helm](#step-1---install-helm)
-* [Step 2 - Deploy Kubernetes Gateway API](#step-2---deploy-kubernetes-gateway-api)
-* [Step 3 - Deploy Cilium](#step-3---deploy-cilium)
-* [Step 4 - Deploy cert-manager and Configure an Issuer](#step-4---deploy-cert-manager-and-configure-an-issuer)
-* [Step 5 - Configure a Gateway and HTTPRoute](#step-5---configure-a-gateway-and-httproute)
+This tutorial was tested with cert-manager `v1.22.0`, Cilium `1.20.6` and Gateway API `v1.6.3`.
 
-## Step 1 - Install Helm
+## Prerequisites
 
-> *Skip this step if you have helm already installed on your client.*
+- A new Kubernetes cluster **without a CNI plugin**, because you will install Cilium as the CNI plugin.
+  If your cluster already runs Cilium, see the note in [Step 2](#step-2---install-cilium).
+- Support for Services of type `LoadBalancer`, with an IP address that is reachable from the internet on ports 80 and 443.
+- A domain name, and permission to change its DNS records.
+- [`kubectl`](https://kubernetes.io/docs/tasks/tools/) and [Helm](https://helm.sh/docs/intro/install/).
 
-The easiest way to install and manage `cert-manager` and `Cilium` is to use [`Helm`](https://helm.sh), a templating and deployment tool for Kubernetes resources.
+> ⚠️ Do not install Cilium on a cluster that already uses another CNI plugin. It can break the network of the running Pods.
 
-First, ensure the Helm client is installed on your client by following the [Helm installation instructions](https://helm.sh/docs/intro/install/).
+The examples use the domain name `www.example.com`. Replace it with your own domain name everywhere.
 
-For example, on MacOS:
+## Step 1 - Install the Gateway API CRDs
 
-```shell
-$ brew install helm
+Install the Gateway API Custom Resource Definitions (CRDs) before Cilium and cert-manager,
+because both check for them when they start:
+
+```bash
+kubectl apply --server-side -f https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.6.3/standard-install.yaml
 ```
 
-For a detailed description read the documentation provided at: https://helm.sh/docs/intro/install/
+If you use a different version of Cilium, check which Gateway API version it supports in the
+[Cilium Gateway API documentation](https://docs.cilium.io/en/stable/network/servicemesh/gateway-api/gateway-api/).
 
-## Step 2 - Deploy Kubernetes Gateway API
+## Step 2 - Install Cilium
 
-> *In this tutorial we are focusing on Cilium version `1.17.5`, which supports Gateway API version `1.2.0`.*
+Install Cilium with its Gateway API support turned on. This requires the Cilium replacement for `kube-proxy`:
 
-Install the Gateway API Custom Resource Definitions (CRDs):
-
-```shell
-$ kubectl apply -f https://raw.githubusercontent.com/kubernetes-sigs/gateway-api/v1.2.0/config/crd/standard/gateway.networking.k8s.io_gatewayclasses.yaml
-$ kubectl apply -f https://raw.githubusercontent.com/kubernetes-sigs/gateway-api/v1.2.0/config/crd/standard/gateway.networking.k8s.io_gateways.yaml
-$ kubectl apply -f https://raw.githubusercontent.com/kubernetes-sigs/gateway-api/v1.2.0/config/crd/standard/gateway.networking.k8s.io_httproutes.yaml
-$ kubectl apply -f https://raw.githubusercontent.com/kubernetes-sigs/gateway-api/v1.2.0/config/crd/standard/gateway.networking.k8s.io_referencegrants.yaml
-$ kubectl apply -f https://raw.githubusercontent.com/kubernetes-sigs/gateway-api/v1.2.0/config/crd/standard/gateway.networking.k8s.io_grpcroutes.yaml
-```
-
-Optionally the *experimental* TLSRoute CRD:
-
-```shell
-$ kubectl apply -f https://raw.githubusercontent.com/kubernetes-sigs/gateway-api/v1.2.0/config/crd/experimental/gateway.networking.k8s.io_tlsroutes.yaml
-```
-
-This is also described in the [cilium docs](https://docs.cilium.io/en/stable/network/servicemesh/gateway-api/gateway-api/#prerequisites).
-
-## Step 3 - Deploy Cilium
-
-Install the cilium cli either via your package manager or GitHub releases. For example:
-
-```shell
- $ brew install cilium-cli
-```
-
-Install cilium on a newly deployed Kubernetes cluster with the Gateway API integration enabled:
-
-```shell
-$ cilium install \
+```bash
+helm install \
+  cilium oci://quay.io/cilium/charts/cilium \
+  --version 1.20.6 \
+  --namespace kube-system \
   --set kubeProxyReplacement=true \
   --set gatewayAPI.enabled=true
-
-$ cilium status --wait
 ```
 
-There is a detailed description in the [cilium docs](https://docs.cilium.io/en/stable/gettingstarted/k8s-install-default/).
+> ℹ️ Some platforms need extra settings, as do clusters without `kube-proxy`.
+> See the [Cilium Helm installation guide](https://docs.cilium.io/en/stable/installation/k8s-install-helm/).
+>
+> If your cluster already runs Cilium, follow the
+> [Cilium Gateway API documentation](https://docs.cilium.io/en/stable/network/servicemesh/gateway-api/gateway-api/)
+> to turn on Gateway API support instead.
 
-## Step 4 - Deploy cert-manager and Configure an Issuer
+Wait for Cilium to start, then check that it has accepted the `cilium` GatewayClass:
 
-Install the Helm repository:
-
-```shell
-$ helm repo add jetstack https://charts.jetstack.io --force-update
+```bash
+kubectl -n kube-system rollout status daemonset/cilium
+kubectl get gatewayclass
 ```
 
-Install cert-manager:
+```text
+NAME     CONTROLLER                     ACCEPTED   AGE
+cilium   io.cilium/gateway-controller   True       49s
+```
 
-```shell
-$ helm install \
-  cert-manager jetstack/cert-manager \
+## Step 3 - Install cert-manager
+
+Install cert-manager with its Gateway API support turned on:
+
+```bash
+helm install \
+  cert-manager oci://quay.io/jetstack/charts/cert-manager \
+  --version [[VAR::cert_manager_latest_version]] \
   --namespace cert-manager \
   --create-namespace \
-  --set crds.enabled=true
+  --set crds.enabled=true \
+  --set config.gatewayAPI.enabled=true
 ```
 
-There is also a detailed installation documentation with [Helm](/docs/installation/helm/).
+For other options, see the [Helm installation guide](../../installation/helm.md).
 
-Defining a letsencrypt ACME HTTP01 cluster issuer:
+## Step 4 - Deploy an example web server
 
-`custerissuer-letsencrypt.yaml`
+Deploy a small web server and a Service for it:
+
+```bash
+kubectl apply -f https://raw.githubusercontent.com/cert-manager/website/master/content/docs/tutorials/acme/example/deployment.yaml
+kubectl apply -f https://raw.githubusercontent.com/cert-manager/website/master/content/docs/tutorials/acme/example/service.yaml
+```
+
+## Step 5 - Create a Let's Encrypt Issuer
+
+Start with the Let's Encrypt staging server. The production server has strict
+[rate limits](https://letsencrypt.org/docs/rate-limits/), which are easy to reach while you experiment.
+
+Save this as `issuer-staging.yaml`:
+
 ```yaml
 apiVersion: cert-manager.io/v1
-kind: ClusterIssuer
+kind: Issuer
 metadata:
-  name: letsencrypt
+  name: letsencrypt-staging
 spec:
   acme:
-    email: noreply@example.com
+    server: https://acme-staging-v02.api.letsencrypt.org/directory
     privateKeySecretRef:
-      name: letsencrypt-clusterissuer
-    server: https://acme-v02.api.letsencrypt.org/directory
+      name: letsencrypt-staging
     solvers:
       - http01:
-          ingress: {}
+          gatewayHTTPRoute: {}
 ```
 
-Apply it to the cluster:
-```shell
-$ kubectl apply -f clusterissuer-letsencrypt.yaml
+`gatewayHTTPRoute` tells cert-manager to answer the challenge with a temporary HTTPRoute.
+You do not need to set `parentRefs` here, because cert-manager uses the Gateway that you annotate in the next step.
+
+Create the Issuer and check that it is ready:
+
+```bash
+kubectl apply -f issuer-staging.yaml
+kubectl get issuer letsencrypt-staging
 ```
 
-## Step 5 - Configure a Gateway and HTTPRoute
+## Step 6 - Create a Gateway and an HTTPRoute
 
+Save this as `gateway.yaml`:
+
+```yaml
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: example
+  annotations:
+    cert-manager.io/issuer: letsencrypt-staging
+spec:
+  gatewayClassName: cilium
+  listeners:
+    - name: http
+      protocol: HTTP
+      port: 80
+    - name: https
+      hostname: www.example.com
+      protocol: HTTPS
+      port: 443
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - name: www-example-com-tls
+```
+
+- The `cert-manager.io/issuer` annotation tells cert-manager to create a Certificate for the `https` listener,
+  and to store it in the Secret named in `certificateRefs`.
+- The `http` listener on port 80 is required, because Let's Encrypt starts every HTTP-01 challenge on that port.
+
+Save this as `httproute.yaml`. It sends the traffic from both listeners to the example web server:
+
+```yaml
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: kuard
+spec:
+  parentRefs:
+    - name: example
+  hostnames:
+    - www.example.com
+  rules:
+    - backendRefs:
+        - name: kuard
+          port: 80
+```
+
+Create both resources:
+
+```bash
+kubectl apply -f gateway.yaml -f httproute.yaml
+```
+
+The `https` listener is not ready until cert-manager has created the Secret. The `http` listener works in the meantime.
+
+## Step 7 - Create a DNS record
+
+Get the IP address of the Gateway:
+
+```bash
+kubectl get gateway example
+```
+
+```text
+NAME      CLASS    ADDRESS       PROGRAMMED   AGE
+example   cilium   203.0.113.2   True         26s
+```
+
+If `ADDRESS` is empty, your cluster has not assigned an IP address to the `cilium-gateway-example` Service.
+
+Create a DNS record that points your domain name to this address. Then check that the web server responds over HTTP:
+
+```bash
+curl http://www.example.com
+```
+
+## Step 8 - Check the certificate
+
+cert-manager keeps checking your domain name until the challenge response is reachable,
+and only then asks Let's Encrypt to validate it. Wait for the Certificate to become ready:
+
+```bash
+kubectl get certificate
+```
+
+```text
+NAME                  READY   SECRET                AGE
+www-example-com-tls   True    www-example-com-tls   50s
+```
+
+Now connect over HTTPS. Use `--insecure`, because clients do not trust certificates from the staging server:
+
+```bash
+curl --insecure https://www.example.com
+```
+
+If the Certificate does not become ready, follow the
+[ACME troubleshooting guide](../../troubleshooting/acme.md).
+
+## Step 9 - Switch to the production server
+
+Save this as `issuer-prod.yaml`:
+
+```yaml
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata:
+  name: letsencrypt-prod
+spec:
+  acme:
+    server: https://acme-v02.api.letsencrypt.org/directory
+    privateKeySecretRef:
+      name: letsencrypt-prod
+    solvers:
+      - http01:
+          gatewayHTTPRoute: {}
+```
+
+Create the Issuer. Then change the `cert-manager.io/issuer` annotation in `gateway.yaml` to `letsencrypt-prod` and apply it again:
+
+```bash
+kubectl apply -f issuer-prod.yaml
+kubectl apply -f gateway.yaml
+```
+
+cert-manager requests a new certificate and replaces the contents of the Secret.
+Wait for the Certificate to become ready again, then connect without `--insecure`:
+
+```bash
+kubectl get certificate
+curl https://www.example.com
+```
+
+cert-manager will renew the certificate automatically before it expires.
+
+## Next steps
+
+- [Annotated Gateway resource](../../usage/gateway.md): all the supported annotations, and how to use ListenerSets.
+- [HTTP-01 challenges](../../configuration/acme/http01/README.md): more options for the solver.
