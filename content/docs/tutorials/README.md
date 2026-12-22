@@ -6,6 +6,8 @@ description: 'cert-manager tutorials: Overview'
 Step-by-step tutorials are a great way to get started with cert-manager, and we provide a few
 for you to learn from. Take a look!
 
+- [Securing Cilium Gateway API](./acme/cilium-gateway-api.md): Tutorial for exposing a web server with the Kubernetes Gateway API
+  and Cilium, and securing it with a certificate from Let's Encrypt.
 - [Securing Ingresses with NGINX-Ingress and cert-manager](./acme/nginx-ingress.md): Tutorial for deploying NGINX into your
   cluster and securing incoming connections with a certificate from Let's Encrypt.
 - [GKE + Ingress + Let's Encrypt](./getting-started-with-cert-manager-on-google-kubernetes-engine-using-lets-encrypt-for-ingress-ssl/README.md):
