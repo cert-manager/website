@@ -27,6 +27,7 @@ The following list contains all known cert-manager issuer integrations.
 | 🥈   | horizon-issuer              | [📄][config:horizon-issuer]         | [EVERTRUST Horizon][ca:horizon-issuer]                                 | -                                                 | [✔️][release:horizon-issuer]         | ✔️             |
 | 🥈   | ncm-issuer                  | [📄][config:ncm-issuer]             | [Nokia Netguard Certificate Manager][ca:ncm-issuer]                    | -                                                 | [✔️][release:ncm-issuer]             | ✔️             |
 | 🥈   | scep-issuer | [📄][config:scep-issuer]        | SCEP Issuers | -                                                 | [✔️][release:scep-issuer]      | ✔️             |
+| 🥈   | sectrailcm-issuer           | [📄][config:sectrailcm-issuer]      | [SecTrail Certificate Manager][ca:sectrailcm-issuer]                   | -                                                 | [✔️][release:sectrailcm-issuer]      | ✔️             |
 | 🥈   | selfsigned-issuer (in-tree) | [📄][config:selfsigned-issuer]      | Self-Signed issuer                                                     | -                                                 | [✔️][release:cert-manager]           | ✔️             |
 | 🥈   | step-issuer                 | [📄][config:step-issuer]            | [Certificate Authority server][ca:step-issuer]                         | -                                                 | [✔️][release:step-issuer]            | ✔️             |
 | 🥈   | vault-issuer (in-tree)      | [📄][config:vault-issuer]           | [HashiCorp Vault][ca:vault-issuer]                                     | -                                                 | [✔️][release:cert-manager]           | ✔️             |
@@ -77,6 +78,7 @@ The following list contains all known cert-manager issuer integrations.
 [config:keyvault-issuer]: https://github.com/gonicus/azure-keyvault-issuer
 [config:digi-issuer]: https://github.com/digicert/digi-issuer
 [config:scep-issuer]: https://github.com/HadesShade/cert-manager-scep-issuer
+[config:sectrailcm-issuer]: https://www.sectrail.com/cm/docs/en/integrations/integration-cert-manager/
 
 [//]: # (CA docs)
 
@@ -106,6 +108,7 @@ The following list contains all known cert-manager issuer integrations.
 [ca:czertainly-issuer]: https://www.czertainly.com
 [ca:keyvault-issuer]: https://learn.microsoft.com/en-us/azure/key-vault/keys/about-keys
 [ca:digi-issuer]: https://www.digicert.com/
+[ca:sectrailcm-issuer]: https://www.sectrail.com/
 
 [//]: # (Release pages)
 
@@ -134,6 +137,7 @@ The following list contains all known cert-manager issuer integrations.
 [release:keyvault-issuer]: https://github.com/gonicus/azure-keyvault-issuer/releases
 [release:digi-issuer]: https://github.com/digicert/digi-issuer/releases
 [release:scep-issuer]: https://github.com/HadesShade/cert-manager-scep-issuer/releases
+[release:sectrailcm-issuer]: https://github.com/bntpro-dev/sectrailcm-issuer/releases
 
 - The issuers are sorted by their tier and then alphabetically.
 - "in-tree" issuers are issuers that are shipped with cert-manager itself.
