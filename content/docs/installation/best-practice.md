@@ -491,7 +491,7 @@ cainjector:
 
 #### CPU
 
-Use vertical scaling to assign sufficient CPU resources to the these components.
+Use vertical scaling to assign sufficient CPU resources to these components.
 The CPU requirements will be higher on clusters where there are very frequent updates to the resources which are reconciled by these components.
 Whenever a resource changes, it will be queued to be re-reconciled by the component.
 Higher CPU resources allow the component to process the queue faster.

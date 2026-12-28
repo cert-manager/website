@@ -307,7 +307,7 @@ spec:
     permitted:
       dnsDomains: ["example1.com", "example2.com"]
       ipRanges: ["10.10.0.0/16"]
-      emailAddress: ["example@example.org"]
+      emailAddresses: ["example@example.org"]
     excluded:
       ipRanges: ["10.10.0.0/24"]
 ```
@@ -534,7 +534,7 @@ Adding the following annotation on an ingress will automatically set "issue-temp
 > the private key **is not** rotated automatically.
 
 With the setting `rotationPolicy: Always`, the private key Secret associated with a Certificate
-object can be configured to be rotated as soon as an the Certificate is reissued (see
+object can be configured to be rotated as soon as the Certificate is reissued (see
 [Issuance triggers](#issuance-triggers)).
 
 With `rotationPolicy: Always`, cert-manager waits until the Certificate

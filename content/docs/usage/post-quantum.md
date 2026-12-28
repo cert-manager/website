@@ -87,9 +87,15 @@ cert-manager never falls back to a classical algorithm. If an issuer can't sign 
 ML-DSA request, the CertificateRequest fails and the Certificate stays not Ready.
 
 The cert-manager subprojects (csi-driver, csi-driver-spiffe, istio-csr,
-trust-manager and approver-policy) don't support ML-DSA yet, and nor do the cmctl
-commands that generate keys, such as `cmctl create certificaterequest`. Other cmctl
-commands, such as `cmctl renew`, work with ML-DSA Certificates.
+trust-manager and approver-policy) don't support ML-DSA yet.
+
+The cmctl commands that generate keys, `cmctl create certificaterequest` and the
+experimental `cmctl x create certificatesigningrequest`, support ML-DSA from cmctl
+v2.7.0. Earlier versions can't generate ML-DSA keys.
+`cmctl x create certificatesigningrequest` also needs a Kubernetes API server that
+can check ML-DSA signatures (see
+[Kubernetes CertificateSigningRequests](#kubernetes-certificatesigningrequests)).
+Other cmctl commands, such as `cmctl renew`, work with ML-DSA Certificates.
 
 ## Enabling ML-DSA
 

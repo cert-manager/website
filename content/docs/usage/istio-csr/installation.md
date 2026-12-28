@@ -98,6 +98,11 @@ some specific scenarios involving other security holes, enabling [signer hijacki
 
 As such, we'll export our Root CA and configure Istio later using that static cert.
 
+When `app.tls.rootCAFile` is unset, istio-csr uses the CA that the issuer returns
+with the serving certificate. If the issuer does not return a CA, istio-csr
+logs `root CA certificate is not defined` and retries setup. Mount a trusted CA
+bundle and set `app.tls.rootCAFile` to its path to configure the CA explicitly.
+
 ```console
 # Export our cert from the secret it's stored in, and base64 decode to get the PEM data.
 kubectl get -n istio-system secret istio-ca -ogo-template='{{index .data "tls.crt"}}' | base64 -d > ca.pem

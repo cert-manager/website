@@ -1,5 +1,5 @@
 ---
-title: Securing NGINX-ingress
+title: Securing ingress-nginx
 description: 'cert-manager tutorials: Using ingress-nginx to solve an ACME HTTP-01 challenge'
 ---
 
@@ -10,7 +10,7 @@ description: 'cert-manager tutorials: Using ingress-nginx to solve an ACME HTTP-
 > for migration guidance.
 
 This tutorial will detail how to install and secure ingress to your cluster
-using NGINX.
+using ingress-nginx.
 
 ## Step 1 - Install Helm
 
@@ -28,7 +28,7 @@ For example, on MacOS:
 brew install kubernetes-helm
 ```
 
-## Step 2 - Deploy the NGINX Ingress Controller
+## Step 2 - Deploy the ingress-nginx Controller
 
 A [`kubernetes ingress controller`](https://kubernetes.io/docs/concepts/services-networking/ingress) is
 designed to be the access point for HTTP and HTTPS traffic to the software
@@ -101,8 +101,8 @@ will do so.
 
 Your service may have its own chart, or you may be deploying it directly with
 manifests. This quick-start uses manifests to create and expose a sample service.
-The example service uses [`kuard`](https://github.com/kubernetes-up-and-running/kuard),
-a demo application.
+The example service is named `kuard` and runs [`whoami`](https://github.com/traefik/whoami),
+a small demo application that echoes back the details of each request.
 
 The quick-start example uses three manifests for the sample. The first two are a
 sample deployment and an associated service:
@@ -120,10 +120,10 @@ the following:
 
 ```bash
 kubectl apply -f https://raw.githubusercontent.com/cert-manager/website/master/content/docs/tutorials/acme/example/deployment.yaml
-# expected output: deployment.extensions "kuard" created
+# expected output: deployment.apps/kuard created
 
 kubectl apply -f https://raw.githubusercontent.com/cert-manager/website/master/content/docs/tutorials/acme/example/service.yaml
-# expected output: service "kuard" created
+# expected output: service/kuard created
 ```
 
 An [Ingress resource](https://kubernetes.io/docs/concepts/services-networking/ingress/) is

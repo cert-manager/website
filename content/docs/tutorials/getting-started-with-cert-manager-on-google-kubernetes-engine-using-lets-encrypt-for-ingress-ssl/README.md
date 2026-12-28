@@ -349,7 +349,8 @@ spec:
 kubectl apply -f issuer-lets-encrypt-staging.yaml
 ```
 
-> ℹ️ The email address is only used by Let's Encrypt to remind you to renew the certificate after 30 days before expiry. You will only receive this email if something goes wrong when renewing the certificate with cert-manager.
+> ℹ️ Let's Encrypt [ended certificate expiration emails](https://letsencrypt.org/2025/06/26/expiration-notification-service-has-ended) on June 4, 2025.
+> Set up separate certificate monitoring if you need expiration alerts.
 
 You can check the status of the Issuer:
 

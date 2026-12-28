@@ -513,7 +513,8 @@ Status:
 > ℹ️ Let's Encrypt uses the Automatic Certificate Management Environment (ACME) protocol
 > which is why the configuration above is under a key called `acme`.
 >
-> ℹ️ The email address is only used by Let's Encrypt to remind you to renew the certificate after 30 days before expiry. You will only receive this email if something goes wrong when renewing the certificate with cert-manager.
+> ℹ️ Let's Encrypt [ended certificate expiration emails](https://letsencrypt.org/2025/06/26/expiration-notification-service-has-ended) on June 4, 2025.
+> Set up separate certificate monitoring if you need expiration alerts.
 >
 > ℹ️ The Let's Encrypt production issuer has [very strict rate limits](https://letsencrypt.org/docs/rate-limits/).
 > When you're experimenting and learning, it can be very easy to hit those limits. Because of that risk,

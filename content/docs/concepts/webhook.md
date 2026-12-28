@@ -1,11 +1,11 @@
 ---
 title: All About the cert-manager Webhook
 description: |
-    Learn about the webhook component of cert-manager, which validates, converts and sets default values for the cert-manager custom resources
+    Learn about the webhook component of cert-manager, which validates and sets default values for the cert-manager custom resources
 ---
 
 cert-manager extends the Kubernetes API using Custom Resource Definitions.
-It installs a webhook which has three main functions:
+It installs a webhook which has two main functions:
 
 - [Validation](https://kubernetes.io/docs/reference/access-authn-authz/admission-controllers/#validatingadmissionwebhook):
   Ensures that when cert-manager resources are created or updated, they conform
@@ -17,15 +17,14 @@ It installs a webhook which has three main functions:
 - [Mutation / Defaulting](https://kubernetes.io/docs/reference/access-authn-authz/admission-controllers/#mutatingadmissionwebhook):
   Changes the contents of resources during create and update operations, for
   example to set default values.
-- [Conversion](https://kubernetes.io/docs/tasks/extend-kubernetes/custom-resources/custom-resource-definition-versioning/#webhook-conversion):
-  The webhook is also responsible for implementing a conversion over versions
-  in the cert-manager `CustomResources` (`cert-manager.io`). This means that
-  multiple API versions can be supported simultaneously; from `v1alpha2` through to `v1`.
-  This makes it possible to rely on a particular version of our
-  configuration schema.
 
 > ℹ️ This is known as Dynamic Admission Control.
 > Read more about [Dynamic Admission Control](https://kubernetes.io/docs/reference/access-authn-authz/extensible-admission-controllers/) in the Kubernetes documentation.
+
+> ℹ️ Older releases of the webhook also did [CRD conversion](https://kubernetes.io/docs/tasks/extend-kubernetes/custom-resources/custom-resource-definition-versioning/#webhook-conversion)
+> between the `v1alpha2`, `v1alpha3`, `v1beta1` and `v1` API versions.
+> Those older API versions were [removed in cert-manager 1.7](../releases/upgrading/upgrading-1.6-1.7.md),
+> and since then the cert-manager CRDs only serve `v1`, so no conversion webhook is needed.
 
 ## Overview
 
