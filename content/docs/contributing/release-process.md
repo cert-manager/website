@@ -541,7 +541,29 @@ page if a step is missing or if it is outdated.
 
     :::
 
-17. **(final release only)** Show the release to the world:
+17. (**optional**, recommended for pre-releases and final releases) Ask the
+    contributors to try their change. Run
+    [`hack/ping-release-prs.sh`](https://github.com/cert-manager/release/blob/master/hack/ping-release-prs.sh)
+    from the `cert-manager/release` repository. It reads the PRs from the
+    GitHub release description, and posts a comment on each PR, and on each
+    issue the PR closes, asking the author or reporter to install the release
+    and check the change. It follows cherry-pick PRs back to the original PR,
+    and it skips anything it has already commented on, so you can safely run
+    it again.
+
+    ```bash
+    # Check what will be posted first.
+    ./hack/ping-release-prs.sh --release "$RELEASE_VERSION" --dry-run
+    # Then post the comments. For a pre-release, add
+    # --feedback-url <release tracking issue URL> to collect the results in one place.
+    ./hack/ping-release-prs.sh --release "$RELEASE_VERSION"
+    ```
+
+    A minor release posts over 100 comments, which takes about 10 minutes,
+    because the script waits 2 seconds after each one. A patch release posts
+    a few.
+
+18. **(final release only)** Show the release to the world:
 
     1. Send an email to
        [`cert-manager-dev@googlegroups.com`](https://groups.google.com/g/cert-manager-dev)
@@ -557,7 +579,7 @@ page if a step is missing or if it is outdated.
     4. Create a post on the cert-manager BlueSky account! Login details are in the cert-manager 1password.
        ([Example post](https://bsky.app/profile/cert-manager.bsky.social/post/3lhdtn7c2222u))
 
-18. Proceed to the post-release "testing and release" steps:
+19. Proceed to the post-release "testing and release" steps:
 
     1. **(initial beta only)** Create a PR on
        [cert-manager/testing](https://github.com/cert-manager/testing) in order to
