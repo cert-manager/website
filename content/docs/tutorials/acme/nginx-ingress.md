@@ -256,9 +256,9 @@ we'll switch to the production issuer.
 
 Note that you'll see a warning about untrusted certificates from the staging issuer, but that's totally expected.
 
-Create this definition locally and update the email address to your own. This
-email is required by Let's Encrypt and used to notify you of certificate
-expiration and updates.
+Create this definition locally and update the email address to your own.
+Let's Encrypt [ended certificate expiration emails](https://letsencrypt.org/2025/06/26/expiration-notification-service-has-ended) on June 4, 2025.
+Set up separate certificate monitoring if you need expiration alerts.
 
 ```yaml file=./example/staging-issuer.yaml
 ```
