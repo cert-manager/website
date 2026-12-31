@@ -150,7 +150,7 @@ cert-manager now supports the `ingressClassName` field in the HTTP-01 solver. We
 recommend using `ingressClassName` instead of the field `class` in your Issuers
 and ClusterIssuers.
 
-> 📖 Read more about `ingressClassName` in the documentation page [HTTP01](../../configuration/acme/http01/#ingressclassname).
+> 📖 Read more about `ingressClassName` in the documentation page [HTTP01](../../configuration/acme/http01/README.md#ingressclassname).
 
 ### Liveness probe and healthz endpoint in the controller
 

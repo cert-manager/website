@@ -31,7 +31,7 @@ helm install cert-manager oci://quay.io/jetstack/charts/cert-manager \
 If you're running cert-manager without the default approver, see [approver-policy Integration](#approver-policy-integration)
 for details on how to avoid a stuck installation.
 
-If you don't want to rely on cert-manager, you can install using a Helm-generated cert; see [Installing trust-manager without cert-manager](./installation.md#install-without-cert-manager).
+If you don't want to rely on cert-manager, you can install using a Helm-generated cert; see [Installing trust-manager without cert-manager](#installing-trust-manager-without-cert-manager).
 
 ### 3. Install trust-manager
 
