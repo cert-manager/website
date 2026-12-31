@@ -105,7 +105,7 @@ contains an attribute which is _not_ present in the allowed block.
 An allowed attribute can be marked as `required`, which if true, will enforce
 that the attribute has been defined in the request. A field can only be marked
 as `required` if the corresponding field is also defined. The `required` field
-is not available for `isCA` or `usages`.
+is not available for `isCA`, `usages` or `otherUsages`.
 
 In the following CertificateRequestPolicy, a request will be permitted if it
 does not request a DNS name, requests the DNS name `"example.com"`, but will be
@@ -198,6 +198,77 @@ spec:
       serialNumber:
         value: "*"
   ...
+```
+
+#### Extended key usages without a name
+
+> ℹ️ `allowed.otherUsages` is available in approver-policy >= `v0.30.0`.
+
+A certificate can contain extended key usages that cert-manager has no name for,
+such as Microsoft Smart Card Logon (`1.3.6.1.4.1.311.20.2.2`). `spec.usages` in a
+CertificateRequest accepts only names such as `client auth`, so these usages can
+only appear in the CSR, as OIDs.
+
+approver-policy reads these OIDs from the CSR. It denies the request unless the
+policy lists every one of them in `otherUsages`:
+
+```yaml
+spec:
+  ...
+  allowed:
+    usages:
+    - "client auth"
+    otherUsages:
+    - "1.3.6.1.4.1.311.20.2.2" # Microsoft Smart Card Logon
+  ...
+```
+
+**Why this matters:** some systems grant access based on one of these OIDs. For
+example, Active Directory can accept a certificate with Smart Card Logon as proof
+of a user's identity. Some issuers, such as the cert-manager CA issuer, copy the
+OID from the CSR into the certificate.
+
+##### When to use `otherUsages`
+
+| Your situation | What to do |
+| --- | --- |
+| All your certificates come from Certificate resources | Nothing. cert-manager never puts these OIDs in the CSR |
+| Users or tools create CertificateRequest resources, and nobody needs these OIDs | Nothing. Requests that contain them are denied |
+| Users or tools need a certificate with one of these OIDs | List the OID in `otherUsages` |
+| The CSR contains one of these OIDs, but your issuer ignores it | Remove the OID from the CSR, or list it in `otherUsages` |
+
+> ⚠️ Everyone who can use the policy can request the OIDs that it lists. If only
+> some users need an OID, list it in a separate policy and use
+> [RBAC](#configuration) to limit who can use that policy.
+
+##### Find the OID to add
+
+The message on a denied CertificateRequest names the OID:
+
+```text
+spec.allowed.otherUsages: Invalid value: "1.3.6.1.4.1.311.20.2.2": extended key usage OID is not allowed
+```
+
+Add the OID to the policy, then create a new CertificateRequest. A denied
+CertificateRequest cannot be approved later.
+
+Each entry must be an exact OID. Wildcards are not supported. If an OID has a
+name, such as `server auth`, use `usages` instead. The approver-policy webhook
+rejects a policy that lists such an OID in `otherUsages`.
+
+##### Upgrade from an earlier version
+
+Before `v0.30.0`, approver-policy did not check these OIDs, so it approved
+requests that are now denied. If you need any of these OIDs, add them to your
+policies immediately after you upgrade. You cannot add them before you upgrade,
+because the earlier version does not have the `otherUsages` field.
+
+To see which usages an existing CertificateRequest asks for, print its CSR:
+
+```terminal
+kubectl get certificaterequest <name> -o jsonpath='{.spec.request}' \
+  | base64 -d \
+  | openssl req -noout -text
 ```
 
 #### Validations
