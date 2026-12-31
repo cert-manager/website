@@ -102,6 +102,10 @@ See [Post-quantum cryptography](../../usage/post-quantum.md) for how to enable i
 - **Wildcard CNAMEs:** `cnameStrategy: Follow` no longer follows a CNAME that a wildcard record such as `*.example.com` synthesizes.
   If you delegate DNS-01 challenges with a wildcard record, create an explicit CNAME at `_acme-challenge.<domain>` instead, with a different target from the wildcard record, because cert-manager does not follow a CNAME whose target matches the wildcard record's
   ([cert-manager/cert-manager#8639](https://github.com/cert-manager/cert-manager/pull/8639)).
+- **Failed CNAME lookups:** when the nameserver answers the CNAME lookup of a DNS-01 challenge name with an error such as `SERVFAIL` or `REFUSED`, cert-manager now reports the error and retries. Earlier versions ignored the error.
+  This applies to the propagation check of every DNS-01 challenge, and to solvers that set `cnameStrategy: Follow`.
+  If you maintain a DNS-01 webhook solver, the DNS server in your conformance tests must not answer `SERVFAIL` to a CNAME query; see the [upgrade notes](../upgrading/upgrading-1.21-1.22.md)
+  ([cert-manager/cert-manager#9204](https://github.com/cert-manager/cert-manager/pull/9204)).
 - **Solver log format:** HTTP-01 solver Pods now use the controller's log format.
   Solver images older than v1.22 do not accept the new flag.
   If you pin `--acme-http01-solver-image` to an older tag and use a non-default log format, the solver Pod will crash-loop
