@@ -73,11 +73,24 @@ The approver ensures that requests have:
    identifiable attributes except a single [URI SAN](https://en.wikipedia.org/wiki/Uniform_Resource_Identifier);
 4. a URI SAN which is the SPIFFE identity of the ServiceAccount which created
    the CertificateRequest;
-5. a SPIFFE ID Trust Domain matching the one that was configured at startup.
+5. a SPIFFE ID Trust Domain matching the one that was configured at startup;
+6. an `issuerRef` which is the issuer that csi-driver-spiffe is configured to use.
 
 The approver only considers CertificateRequests which have the
 `spiffe.csi.cert-manager.io/identity` annotation, which is added by csi-driver-spiffe
  to all requests it creates.
+
+#### Only One Installation per Cluster Is Supported
+
+Install csi-driver-spiffe only once in each cluster.
+All Pods which use the driver get their certificates from the same issuer.
+A Pod cannot choose a different issuer.
+
+A second installation with a different issuer does not work.
+Each approver handles every CertificateRequest which has the
+`spiffe.csi.cert-manager.io/identity` annotation,
+and denies a request which does not target its own issuer.
+Each approver therefore denies the requests of the other installation.
 
 ## Installation
 
