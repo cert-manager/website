@@ -219,7 +219,7 @@ spec:
     usages:
     - "client auth"
     otherUsages:
-    - "1.3.6.1.4.1.311.20.2.2" # Microsoft Smart Card Logon
+    - oid: "1.3.6.1.4.1.311.20.2.2" # Microsoft Smart Card Logon
   ...
 ```
 
@@ -252,7 +252,7 @@ spec.allowed.otherUsages: Invalid value: "1.3.6.1.4.1.311.20.2.2": extended key 
 Add the OID to the policy, then create a new CertificateRequest. A denied
 CertificateRequest cannot be approved later.
 
-Each entry must be an exact OID. Wildcards are not supported. If an OID has a
+Each `oid` must be an exact OID. Wildcards are not supported. If an OID has a
 name, such as `server auth`, use `usages` instead. The approver-policy webhook
 rejects a policy that lists such an OID in `otherUsages`.
 
