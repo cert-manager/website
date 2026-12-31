@@ -8,6 +8,9 @@ This section contains reference material including TLS terminology, API document
 * [TLS Terminology](./tls-terminology.md):
   Learn about the TLS terminology used in the cert-manager documentation such as `publicly trusted`, `self-signed`, `root`, `intermediate` and `leaf` _certificate_.
 
+* [Cryptography](./cryptography.md):
+  Learn about the keys, certificates, credentials and cryptographic algorithms that cert-manager uses.
+
 * [Components / Docker Images](../cli/README.md):
   Learn about the command line flags of the cert-manager Docker images: `controller`, `webhook`, `cainjector`, `acmesolver`, which run in containers in your cluster.
 

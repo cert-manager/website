@@ -900,6 +900,10 @@
               "title": "TLS Terminology",
               "path": "/docs/reference/tls-terminology.md"
             },
+            {
+              "title": "Cryptography",
+              "path": "/docs/reference/cryptography.md"
+            },
 
             {
               "title": "Components / Docker Images",
