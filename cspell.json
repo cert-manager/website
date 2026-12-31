@@ -16,7 +16,8 @@
   ],
   "ignoreRegExpList": [
     "/\\b[A-Z]{2,}\\b/g",
-    "/\\b\\d+(\\.\\d+)*\\b/g"
+    "/\\b\\d+(\\.\\d+)*\\b/g",
+    "/`[^`\\n]+`/g"
   ],
   "dictionaryDefinitions": [
     {
