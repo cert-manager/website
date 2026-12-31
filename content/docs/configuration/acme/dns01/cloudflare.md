@@ -82,6 +82,38 @@ spec:
             key: api-key
 ```
 
+## Cloudflare for Government
+
+> ℹ️ This feature is available in cert-manager `>= v1.23.0`.
+
+By default, cert-manager uses the commercial Cloudflare API.
+If your zones are hosted on [Cloudflare for Government](https://www.cloudflare.com/cloudflare-for-government/) (FedRAMP High),
+set `environment` to `FedRAMPHigh` in your `Issuer` manifest:
+
+```yaml
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata:
+  name: example-issuer
+spec:
+  acme:
+    ...
+    solvers:
+    - dns01:
+        cloudflare:
+          environment: FedRAMPHigh
+          apiTokenSecretRef:
+            name: cloudflare-api-token-secret
+            key: api-token
+```
+
+The `environment` field works with both API tokens and API keys. It accepts these values:
+
+| `environment`           | API endpoint                               |
+|-------------------------|--------------------------------------------|
+| `Commercial` (default)  | `https://api.cloudflare.com/client/v4`     |
+| `FedRAMPHigh`           | `https://api.fed.cloudflare.com/client/v4` |
+
 ## Troubleshooting
 
 ### Actor `com.cloudflare.api.token.xxxx` requires permission `com.cloudflare.api.account.zone.list` to list zones
