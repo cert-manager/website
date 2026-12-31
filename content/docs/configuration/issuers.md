@@ -29,6 +29,7 @@ The following list contains all known cert-manager issuer integrations.
 | 🥈   | scep-issuer | [📄][config:scep-issuer]        | SCEP Issuers | -                                                 | [✔️][release:scep-issuer]      | ✔️             |
 | 🥈   | selfsigned-issuer (in-tree) | [📄][config:selfsigned-issuer]      | Self-Signed issuer                                                     | -                                                 | [✔️][release:cert-manager]           | ✔️             |
 | 🥈   | step-issuer                 | [📄][config:step-issuer]            | [Certificate Authority server][ca:step-issuer]                         | -                                                 | [✔️][release:step-issuer]            | ✔️             |
+| 🥈   | trstctl agent               | [📄][config:trstctl-issuer]         | [trstctl][ca:trstctl-issuer]                                           | -                                                 | [✔️][release:trstctl-issuer]         | ❌              |
 | 🥈   | vault-issuer (in-tree)      | [📄][config:vault-issuer]           | [HashiCorp Vault][ca:vault-issuer]                                     | -                                                 | [✔️][release:cert-manager]           | ✔️             |
 | 🥈   | venafi-issuer (in-tree)     | [📄][config:venafi-issuer]          | [Venafi TLS Protect][ca:venafi-issuer]                                 | -                                                 | [✔️][release:cert-manager]           | ✔️             |
 | 🥈   | cfssl-issuer                | [📄][config:cfssl-issuer]           | [CFSSL][ca:cfssl-issuer]                                               | -                                                 | [✔️][release:cfssl-issuer]           | ✔️             |
@@ -56,6 +57,7 @@ The following list contains all known cert-manager issuer integrations.
 [config:vault-issuer]: ./vault.md
 [config:venafi-issuer]: ./venafi.md
 [config:step-issuer]: https://github.com/smallstep/step-issuer
+[config:trstctl-issuer]: https://github.com/ctlplne/trstctl/blob/v0.7.5/docs/journeys/kubernetes-workload-identity.md
 [config:origin-ca-issuer]: https://github.com/cloudflare/origin-ca-issuer
 [config:ncm-issuer]: https://github.com/nokia/ncm-issuer
 [config:tcs-issuer]: https://github.com/intel/trusted-certificate-issuer
@@ -92,6 +94,7 @@ The following list contains all known cert-manager issuer integrations.
 [ca:horizon-issuer]: https://evertrust.fr/horizon
 [ca:ncm-issuer]: https://www.nokia.com/networks/security-portfolio/netguard/certificate-manager
 [ca:step-issuer]: https://github.com/smallstep/certificates
+[ca:trstctl-issuer]: https://github.com/ctlplne/trstctl
 [ca:tcs-issuer]: https://www.intel.com/content/www/us/en/developer/tools/software-guard-extensions/overview.html
 [ca:vault-issuer]: https://www.vaultproject.io/
 [ca:venafi-issuer]: https://www.cyberark.com/products/certificate-manager/
@@ -113,6 +116,7 @@ The following list contains all known cert-manager issuer integrations.
 [release:cert-manager]: ../releases/README.md
 [release:aws-privateca-issuer]: https://github.com/cert-manager/aws-privateca-issuer/releases
 [release:step-issuer]: https://github.com/smallstep/step-issuer/releases
+[release:trstctl-issuer]: https://github.com/ctlplne/trstctl/releases/tag/v0.7.5
 [release:origin-ca-issuer]: https://github.com/cloudflare/origin-ca-issuer/releases
 [release:ncm-issuer]: https://github.com/nokia/ncm-issuer/releases
 [release:tcs-issuer]: https://github.com/intel/trusted-certificate-issuer/releases
