@@ -28,3 +28,6 @@ REPO_ROOT="${REPO_ROOT:-$(cd "$(dirname "$0")/.." && pwd)}"
 cd "${REPO_ROOT}"
 
 npm run build
+
+# Redirect each annotation key to its documentation.
+./scripts/annotation-keys/verify --redirects >>out/_redirects
