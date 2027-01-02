@@ -14,7 +14,9 @@ import InlineCode from 'components/docs/InlineCode.jsx'
 import Toc from 'components/docs/Toc'
 
 import getCurrentUrl from 'lib/currentUrl'
-import { getArticles, pageProps } from 'lib/announcements'
+import { pageProps } from 'lib/announcements'
+import { getArticles } from 'lib/articles'
+import { feedPath } from 'lib/feed'
 
 import { meta as page } from 'content/pages/article.mdx'
 
@@ -78,6 +80,9 @@ function AnnouncementIndex({articles}) {
           title: page.title,
           description: page.description
         }}
+        additionalLinkTags={[
+          { rel: 'alternate', type: 'application/rss+xml', href: feedPath }
+        ]}
       />
       <div className="container mt-6 pb-48">
       <div className="w-full md:grid grid-cols-12 gap-12 xl:gap-16">
@@ -85,6 +90,10 @@ function AnnouncementIndex({articles}) {
         <main className="col-span-8 lg:col-span-9 xl:col-span-7 docs">
           <div className="mx-auto md:mx-0 prose max-w-full main-docs-section">
               <h1>Announcements</h1>
+              <p>
+                Subscribe to the <a href={feedPath}>RSS feed</a> to get new
+                announcements as they are published.
+              </p>
               {articles.map((article) => (
                 <a key={article.path} href={article.path} className="block my-2 no-underline! p-6 bg-white border border-gray-200 rounded-lg shadow-md hover:bg-gray-100">
                     <h5 className="mb-2 text-2xl font-bold tracking-tight text-gray-900">{article.title}</h5>

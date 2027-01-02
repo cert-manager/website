@@ -16,7 +16,8 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build --webpack",
-    "postbuild": "npm run generate:sitemap",
+    "postbuild": "npm run generate:sitemap && npm run generate:feed",
+    "generate:feed": "node scripts/generate-feed.mjs",
     "generate:sitemap": "next-sitemap",
     "start": "next start",
     "check": "concurrently --group --timings npm:check:* # Run all the npm check:* scripts in parallel",
